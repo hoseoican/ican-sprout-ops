@@ -11964,8 +11964,9 @@ async function spSheetUpdate(btn, el) {
   const lab = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="sp-spin" aria-hidden="true"></span>시트에서 가져오는 중…';
   try {
     let book;
-    if (CONFIG.API_URL) { const r = await fetch(`${CONFIG.API_URL}?action=spSheet`); const j = await r.json(); if (!j.ok) throw new Error(j.error || '시트를 읽지 못했어요'); book = j.sheets; }
-    else { if (!SP_SHEET_SAMPLE) throw new Error('서버(Apps Script) 주소를 config.js 에 넣으면 시트를 읽어요'); await new Promise(r => setTimeout(r, 700)); book = SP_SHEET_SAMPLE; }
+    const SAPI = window.ICAN_SHEET_API || '';   /* 운영 시트 읽기 서버(tools/apps_script_sprout.gs). 운영센터 서버(ICAN_API)와 따로 */
+    if (SAPI) { const r = await fetch(`${SAPI}?action=spSheet`); const j = await r.json(); if (!j.ok) throw new Error(j.error || '시트를 읽지 못했어요'); book = j.sheets; }
+    else { if (!SP_SHEET_SAMPLE) throw new Error('운영 시트 서버 주소(ICAN_SHEET_API)를 config.js 에 넣으면 시트를 읽어요'); await new Promise(r => setTimeout(r, 700)); book = SP_SHEET_SAMPLE; }
     const { res, snap } = spSheetApply(book, { replaceDemo: !CONFIG.API_URL && !DB.sp.sheetSync });
     save(); refresh();
     const t = o => `새 수업 ${o.nw} · 바뀐 수업 ${o.ch}${o.gone ? ` · 시트에 없음 ${o.gone}` : ''}`;
