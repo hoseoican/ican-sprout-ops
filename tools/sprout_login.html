@@ -1,0 +1,11 @@
+<form class="lg-card lgs-card" id="lgForm" novalidate>
+   <span class="lgs-badge" aria-hidden="true"><img src="icons/sprout-leaf.png" alt="" width="51" height="45"></span>
+   <h1>로그인</h1>
+   <p class="lgs-sub">운영진 이름과 비밀번호로 로그인해 주세요</p>
+   <p class="lgs-note">한 번 로그인하면 <b>디지털새싹 운영 · 예산 · 강사</b>를 한 화면에서 봐요.</p>
+   <div class="fld"><label for="lgName">이름</label><div class="lgs-in"><span class="lgs-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><input id="lgName" name="username" autocomplete="username" placeholder="예: 최수지" required></div></div>
+   <div class="fld"><label for="lgPw">비밀번호</label><div class="lgs-in"><span class="lgs-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><input id="lgPw" name="password" type="password" autocomplete="current-password" required><button type="button" class="lgs-eye" id="lgEye" aria-label="비밀번호 보기" aria-pressed="false"><svg class="lgs-eo" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="lgs-ec" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A9.7 9.7 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></div></div>
+   <p class="lg-err" id="lgErr" role="alert"></p>
+   <button class="btn p lgs-go" type="submit">로그인</button>
+   <p class="lg-hint" id="lgHint">연동 전 미리보기 · 운영진 이름(최수지, 한이슬, 관리자) + 비밀번호 <b>1234</b></p>
+  </form>

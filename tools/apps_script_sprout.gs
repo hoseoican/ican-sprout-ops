@@ -1,0 +1,24 @@
+/** 디지털새싹 운영센터 · 운영 시트 읽기 (Apps Script, 운영 시트에 붙여서 웹 앱으로 배포)
+ *  운영센터 config.js 의 ICAN_API 에 이 웹 앱 주소(…/exec)를 넣으면 운영현황 「업데이트하기」가 여기서 읽음.
+ *  ?action=spSheet → { ok:true, sheets:{ 시트 이름: [[머리…], [값…], …] } }
+ *  개인 연락처 칸(연락처 · 전화번호 · 이메일 · 주소 · 담당 교사 · 이름)은 보내지 않음. */
+var SP_SHEETS = ['호서대학교_운영', '강원', '경상', '호남/제주'];
+var SP_DROP = /연락처|전화번호|이메일|주소|담당\s*교사|담당교사|^이름$/;
+function doGet(e) {
+  var a = (e && e.parameter && e.parameter.action) || '';
+  if (a === 'spSheet') return json_(spSheet_());
+  return json_({ ok: false, error: 'unknown action' });
+}
+function spSheet_() {
+  var ss = SpreadsheetApp.getActive(), out = {};
+  SP_SHEETS.forEach(function (nm) {
+    var sh = ss.getSheetByName(nm); if (!sh) return;
+    var V = sh.getDataRange().getDisplayValues(), hi = -1;
+    for (var i = 0; i < Math.min(8, V.length); i++) { var r = V[i].join('|'); if (r.indexOf('분반') >= 0 && r.indexOf('학교') >= 0) { hi = i; break; } }
+    if (hi < 0) return;
+    var keep = []; V[hi].forEach(function (h, j) { if (!SP_DROP.test(String(h).replace(/\s+/g, ' ').trim())) keep.push(j); });
+    out[nm] = V.slice(hi).map(function (r) { return keep.map(function (j) { return r[j]; }); }).filter(function (r, i) { return i === 0 || r.join('').trim(); });
+  });
+  return { ok: true, sheets: out, at: new Date().toISOString() };
+}
+function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }

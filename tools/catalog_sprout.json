@@ -1,0 +1,54 @@
+[
+ {
+  "no": 1,
+  "name": "마르코",
+  "field": "창의과학",
+  "inst": 0,
+  "grade": "",
+  "ses": 0,
+  "region": "충청권",
+  "ai": true,
+  "cap1": 0,
+  "cap2": 0,
+  "content": "SW·AI 기초"
+ },
+ {
+  "no": 2,
+  "name": "뉴턴",
+  "field": "창의과학",
+  "inst": 0,
+  "grade": "",
+  "ses": 0,
+  "region": "충청권",
+  "ai": true,
+  "cap1": 0,
+  "cap2": 0,
+  "content": "피지컬 컴퓨팅"
+ },
+ {
+  "no": 3,
+  "name": "알파고",
+  "field": "창의과학",
+  "inst": 0,
+  "grade": "",
+  "ses": 0,
+  "region": "충청권",
+  "ai": true,
+  "cap1": 0,
+  "cap2": 0,
+  "content": "AI 활용"
+ },
+ {
+  "no": 4,
+  "name": "그 밖의 프로그램",
+  "field": "창의과학",
+  "inst": 0,
+  "grade": "",
+  "ses": 0,
+  "region": "충청권",
+  "ai": true,
+  "cap1": 0,
+  "cap2": 0,
+  "content": ""
+ }
+]
