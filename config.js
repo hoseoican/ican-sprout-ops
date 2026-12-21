@@ -12,4 +12,4 @@ window.ICAN_API = '';
 window.ICAN_CENTER = 'https://hoseoican.github.io/hoseo_ops/app.html?admin';
 window.ICAN_HUB_API = 'https://script.google.com/macros/s/AKfycbx8JKt9tVXUyAtNeT8haptvMV6iM5eKfYoWlVtywtpAGZQDAIqbUHEzfMJ1LRCKHPsl/exec';
 window.ICAN_DOC_SITE = '';
-window.ICAN_SHEET_API = '';
+window.ICAN_SHEET_API = 'https://script.google.com/macros/s/AKfycbynXUbyuCiPK890SO8NXm7O5iOy_7j2jv2oLBo3RLnIlEmObzS0C9zmz6tfsJiMTwVTog/exec';
