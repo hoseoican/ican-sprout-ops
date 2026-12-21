@@ -387,7 +387,7 @@ async function spSheetUpdate(btn, el) {
   try {
     let book;
     const SAPI = window.ICAN_SHEET_API || '';   /* 운영 시트 읽기 서버(tools/apps_script_sprout.gs). 운영센터 서버(ICAN_API)와 따로 */
-    if (SAPI) { const r = await fetch(`${SAPI}?action=spSheet`); const j = await r.json(); if (!j.ok) throw new Error(j.error || '시트를 읽지 못했어요'); book = j.sheets; }
+    if (SAPI) { const r = await fetch(`${SAPI}?action=spSheet`); const j = await r.json(); if (!j.ok) throw new Error(j.error || '시트를 읽지 못했어요'); book = j.sheets; if (!Object.keys(book || {}).length) throw new Error(`운영 시트에서 수업 탭을 찾지 못했어요${j.miss?.length ? ` (${j.miss.join(', ')})` : ''}`); }
     else { if (!SP_SHEET_SAMPLE) { toast('아직 운영 시트와 연결하기 전이에요. 연결을 마치면 이 단추로 시트의 수업을 가져와요.'); btn.disabled = false; btn.innerHTML = lab; return; } await new Promise(r => setTimeout(r, 700)); book = SP_SHEET_SAMPLE; }
     const { res, snap } = spSheetApply(book, { replaceDemo: !CONFIG.API_URL && !DB.sp.sheetSync });
     save(); refresh();
