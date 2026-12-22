@@ -1144,37 +1144,92 @@ function spStockEditBind(el, r) {
     spArm(del, '한 번 더 누르면 지워요', () => { const prev = DB.sp.stock?.[r.n]; if (DB.sp.stock) delete DB.sp.stock[r.n]; save(); SP_SE = ''; refresh();
       toastUndo(`${r.n}을(를) 목록에서 지웠어요`, () => { if (prev != null) { DB.sp.stock = DB.sp.stock || {}; DB.sp.stock[r.n] = prev; } save(); refresh(); }); }); };
 }
+/* ───────── 전체 교구: 한눈에 보는 카드(추이 · 원형 두 개 · 주별 막대) + 교구 카드 (사용자 12-22 참고 이미지) ───────── */
+const spAddD = (d, k) => { const t = new Date(d + 'T00:00:00'); t.setDate(t.getDate() + k); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
+const spMon = d => { const t = new Date(d + 'T00:00:00'), w = (t.getDay() + 6) % 7; return spAddD(d, -w); };   /* 그 주 월요일 */
+/* 교구 그림(이름으로 고름) */
+const SP_KIC = {
+  robot: '<rect x="6" y="8" width="12" height="10" rx="2.5"/><path d="M12 8V5"/><circle cx="12" cy="4" r="1"/><circle cx="9.5" cy="12.5" r="1.1"/><circle cx="14.5" cy="12.5" r="1.1"/><path d="M4 12v3M20 12v3M9.5 18v2M14.5 18v2"/>',
+  board: '<rect x="4" y="6" width="16" height="12" rx="2"/><circle cx="9" cy="12" r="2"/><path d="M14 10h3M14 14h3M7 6V4M12 6V4M17 6V4"/>',
+  speaker: '<rect x="6" y="3.5" width="12" height="17" rx="3"/><circle cx="12" cy="14" r="3.2"/><circle cx="12" cy="7.5" r="1.2"/>',
+  router: '<rect x="3.5" y="12" width="17" height="6" rx="2"/><path d="M7 15h.01M10 15h.01M8 12V8M16 12V8M9.5 6.5a4 4 0 0 1 5 0"/>',
+  book: '<path d="M5 5.5A2 2 0 0 1 7 3.5h12v15H7a2 2 0 0 0-2 2z"/><path d="M5 20.5V5.5M9 8h6M9 11h4"/>',
+  mat: '<rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M3.5 12h17M12 5v14M8 8.5h.01M16 15.5h.01"/>',
+  block: '<path d="M4 10h16v9H4z"/><path d="M6 10V7.5h4V10M14 10V7.5h4V10"/>',
+  box: '<path d="M3.5 8 12 4l8.5 4v8L12 20l-8.5-4z"/><path d="M3.5 8 12 12l8.5-4M12 12v8"/>'
+};
+const spKicOf = n => /프라임|AIoT|마스터|로봇|큐로/i.test(n) ? 'robot' : /코드위즈|오즈|보드|위즈/.test(n) ? 'board' : /스피커/.test(n) ? 'speaker' : /라우터|공유기/.test(n) ? 'router' : /교재|편$|책|E-?Book/i.test(n) ? 'book' : /맵|매트/.test(n) ? 'mat' : /브릭|블록/.test(n) ? 'block' : 'box';
+const spKic = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${SP_KIC[spKicOf(n)]}</svg>`;
+/* 원형 그래프(SVG). S = [[이름, 값, 색]] */
+function spDonutSvg(S, mid, sub) {
+  const T = S.reduce((a, s) => a + s[1], 0) || 1, R = 15.9155; let o = 25;
+  return `<svg viewBox="0 0 42 42" class="sp-dn" role="img" aria-label="${esc(S.map(s => `${s[0]} ${s[1]}`).join(', '))}"><circle cx="21" cy="21" r="${R}" fill="none" stroke="#EEF0F4" stroke-width="6"/>
+   ${S.filter(s => s[1] > 0).map(s => { const p = s[1] / T * 100, d = `<circle cx="21" cy="21" r="${R}" fill="none" stroke="${s[2]}" stroke-width="6" stroke-dasharray="${Math.max(0, p - .6)} ${100 - Math.max(0, p - .6)}" stroke-dashoffset="${o}" pathLength="100"/>`; o -= p; return d; }).join('')}
+   <text x="21" y="21" text-anchor="middle" class="m">${esc(mid)}</text><text x="21" y="26.5" text-anchor="middle" class="s">${esc(sub)}</text></svg>`;
+}
+function spKitDash(all, calc) {
+  const t = spToday(), w0 = spMon(t), back = all.filter(r => r.back);
+  const ev = DB.sp.cls.map(c => { const K = SP.kitsOf(c); return { c, out: K.filter(k => k.back).reduce((a, k) => a + k.q, 0), all: K.reduce((a, k) => a + k.q, 0), s: c.st?.kout || SP.sendDue(c), b: c.st?.kin || SP.backDue(c) }; }).filter(x => x.all);
+  /* 주별 학교에 나가 있는 반납 교구(그 주 수요일 기준), 8주 전 ~ 5주 뒤 */
+  const W = Array.from({ length: 14 }, (_, i) => spAddD(w0, (i - 8) * 7));
+  const outAt = d => ev.reduce((a, x) => a + (x.s <= d && d < x.b ? x.out : 0), 0);
+  const P = W.map(w => outAt(spAddD(w, 2))), now = outAt(t), mx = Math.max(4, ...P);
+  const X = i => 10 + i * (580 / (W.length - 1)), Y = v => 100 - v / mx * 84;
+  const line = P.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join(' ');
+  const ti = 10 + ((new Date(t) - new Date(W[0])) / 864e5 - 2) / 7 * (580 / (W.length - 1));
+  const nextSend = ev.filter(x => !x.c.st?.kout && x.s >= t && x.s < spAddD(w0, 14)).reduce((a, x) => a + x.all, 0);
+  const backDue = ev.filter(x => x.c.st?.kout && !x.c.st?.kin).reduce((a, x) => a + x.out, 0);
+  /* 원형 1: 반납 교구 상태(보유를 적은 교구만) */
+  const has = back.filter(r => calc(r).has), sum = f => has.reduce((a, r) => a + f(r), 0);
+  const store = sum(r => Math.max(0, calc(r).after)), sendQ = back.reduce((a, r) => a + r.send, 0), outQ = back.reduce((a, r) => a + r.out, 0), short = all.filter(r => { const x = calc(r); return x.has && x.after < 0; });
+  const D1 = [['창고에 남음', store, '#1E7A4C'], ['보낼 예정', sendQ, '#C9B48A'], ['학교에 나가 있음', outQ, '#4A4F5E']];
+  /* 원형 2: 프로그램별로 쓰는 교구(보낼 + 나가 있는, 모든 교구) */
+  const D2 = SP.P.map(p => [p.n, DB.sp.cls.filter(c => c.prog === p.k && !c.st?.kin).reduce((a, c) => a + SP.kitsOf(c).reduce((q, k) => q + (c.st?.kout && !k.back ? 0 : k.q), 0), 0), SP_PC[p.k]]).filter(d => d[1]).sort((a, b) => b[1] - a[1]);
+  /* 주별 배송 · 반납 예정(이번 주부터 6주) */
+  const B = Array.from({ length: 6 }, (_, i) => { const a = spAddD(w0, i * 7), z = spAddD(a, 7);
+    return { a, s: ev.filter(x => !x.c.st?.kout && x.s >= a && x.s < z).reduce((q, x) => q + x.all, 0), r: ev.filter(x => !x.c.st?.kin && x.b >= a && x.b < z).reduce((q, x) => q + x.out, 0) }; });
+  const bm = Math.max(4, ...B.map(b => Math.max(b.s, b.r)));
+  const haveQ = sum(r => calc(r).have), useP = haveQ ? Math.min(100, Math.round((outQ + sendQ) / haveQ * 100)) : 0;
+  const lg = D => `<ul class="sp-dlg">${D.slice(0, 5).map(d => `<li><i style="background:${d[2]}"></i><span>${esc(d[0])}</span><b class="num">${n(d[1])}</b></li>`).join('')}${D.length > 5 ? `<li class="more">외 ${D.length - 5}개 프로그램</li>` : ''}</ul>`;
+  return `<div class="sp-kd">
+   <section class="card sp-kd-trend"><div class="sp-kd-tc"><h2>학교에 나가 있는 교구</h2>
+     <svg viewBox="0 0 600 112" class="sp-kd-ln" role="img" aria-label="주별 학교에 나가 있는 반납 교구 수, 지금 ${now}개"><defs><linearGradient id="spKdG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E7A4C" stop-opacity=".28"/><stop offset="1" stop-color="#1E7A4C" stop-opacity="0"/></linearGradient></defs>
+      <path d="${line} L${X(W.length - 1)} 104 L${X(0)} 104Z" fill="url(#spKdG)"/>${P.map((v, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="2.6" class="pt ${W[i] > t ? 'fu' : ''}"><title>${spMD(W[i])} 주 ${v}개</title></circle>`).join('')}<path d="${line}" class="ln" pathLength="1"/>
+      <line x1="${ti.toFixed(1)}" x2="${ti.toFixed(1)}" y1="10" y2="104" class="now"/><text x="${ti.toFixed(1)}" y="7" text-anchor="middle" class="nt">오늘</text></svg>
+     <div class="sp-kd-ax"><span>${spMD(W[0])}</span><span>${spMD(W[W.length - 1])}</span></div></div>
+    <ul class="sp-kd-tx"><li><small>지금 학교에 나가 있는</small><b class="num">${n(now)}<em>개</em></b></li><li><small>2주 안에 보낼 교구</small><b class="num">${n(nextSend)}<em>개</em></b></li><li><small>돌아올 교구</small><b class="num">${n(backDue)}<em>개</em></b></li>
+     <li class="${short.length ? 'bad' : ''}"><small>부족 예상</small><b class="num">${short.length}<em>종</em></b>${short.length ? `<span>${esc(short.slice(0, 2).map(r => r.n).join(' · '))}</span>` : ''}</li></ul></section>
+   <section class="card sp-kd-dn"><h2>반납 교구 상태</h2><div class="sp-kd-dw">${spDonutSvg(D1, n(store + sendQ + outQ), '개')}${lg(D1)}</div>${has.length < back.length ? `<p class="sp-kd-note">보유를 적은 교구 ${has.length}/${back.length}종만 「창고에 남음」에 들어가요</p>` : ''}</section>
+   <section class="card sp-kd-dn"><h2>프로그램별로 쓰는 교구</h2><div class="sp-kd-dw">${spDonutSvg(D2.length ? D2 : [['없음', 0, '#ccc']], n(D2.reduce((a, d) => a + d[1], 0)), '개')}${lg(D2)}</div></section>
+   <section class="card sp-kd-bar"><div class="sp-kd-use"><h2>보유 대비 쓰는 교구</h2><div class="sp-kd-sl" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${useP}" aria-label="보유 대비 쓰는 교구 ${useP}%"><i style="width:${useP}%"></i><b style="left:${useP}%"></b></div>
+     <p><b class="num">${useP}%</b> · 보유 ${n(haveQ)}개 중 ${n(outQ + sendQ)}개가 학교에 있거나 나갈 예정</p></div>
+    <div class="sp-kd-bars" role="img" aria-label="주별 배송 · 반납 예정 수량">${B.map(b => `<div class="col"><div class="bb"><i class="s" style="height:${b.s / bm * 100}%" title="배송 ${b.s}"></i><i class="r" style="height:${b.r / bm * 100}%" title="반납 ${b.r}"></i></div><span>${spMD(b.a)}</span></div>`).join('')}</div>
+    <ul class="sp-kd-blg"><li><i class="s"></i>배송 예정</li><li><i class="r"></i>반납 예정</li><li class="sub">주별 · 이번 주부터</li></ul></section>
+  </div>`;
+}
 function spStockView(el) {
   DB.sp.stock = DB.sp.stock || {}; const S0 = DB.sp.stock, S = SP_STK || S0;
   const all = spStockRows(), L = all.filter(r => SP_KP === '전체' || r.P.includes(SP_KP));
   const calc = r => { const have = S[r.n], has = have !== undefined && have !== '' && have !== null, left = has ? +have - (r.back ? r.out : r.gone) : null; return { has, have: has ? +have : null, left, after: has ? left - r.send : null }; };
   const short = all.filter(r => { const x = calc(r); return x.has && x.after < 0; }), none = all.filter(r => !calc(r).has && (r.send || r.out));
   const dirty = SP_STK ? Object.keys({ ...S0, ...SP_STK }).filter(k => String(S0[k] ?? '') !== String(SP_STK[k] ?? '')).length : 0;
-  const grp = (t, d, R) => !R.length ? '' : `<section class="card sp-stk"><div class="card-h"><h2>${t}</h2><span class="sp-sub">${d}</span></div>
-   <div class="tbl-wrap" tabindex="0" role="region" aria-label="${t} 표"><table class="t sp-tb sp-stb"><thead><tr><th>교구</th><th>쓰는 프로그램</th><th class="r">처음 보유</th><th class="r">보낼 교구</th><th class="r">${R[0].back ? '학교에 나가 있는' : '이미 보낸'}</th><th class="r">창고에 남은</th><th class="r">보낸 뒤 남는</th><th class="r">고치기</th></tr></thead><tbody>
-   ${R.map(r => { const x = calc(r); return `<tr class="${x.has && x.after < 0 ? 'sp-late' : ''}"><td><b>${esc(r.n)}</b>${SP_SHARED[r.n] ? ' <em class="sp-shr">공용</em>' : ''}</td>
-     <td><span class="sp-pgs">${r.P.map(k => `<span style="--fc:${SP_PC[k]}">${esc(SP.PK[k].n)}</span>`).join('') || '<span class="sp-sub">-</span>'}</span></td>
-     <td class="r"><input type="number" class="st-in s num" min="0" max="99999" data-stk="${esc(r.n)}" value="${x.has ? x.have : ''}" placeholder="입력" aria-label="${esc(r.n)} 처음 보유 수"></td>
-     <td class="r num">${r.send ? `<b>${n(r.send)}</b>` : '<span class="sp-sub">0</span>'}</td><td class="r num">${n(r.back ? r.out : r.gone)}</td>
-     <td class="r num">${x.has ? `<b>${n(x.left)}</b>` : '<span class="sp-sub">-</span>'}</td>
-     <td class="r num">${!x.has ? (r.send || r.out ? '<span class="pill mute">보유 입력 필요</span>' : '<span class="sp-sub">-</span>') : x.after < 0 ? `<span class="pill bad">${n(-x.after)}개 부족</span>` : `<b>${n(x.after)}</b>`}</td>
-     <td class="r"><button type="button" class="btn sm ghost sp-ke" data-se="${esc(r.n)}" aria-expanded="${SP_SE === r.n}" aria-label="${esc(r.n)} 고치기">${ic('edit')}</button></td></tr>
-     ${SP_SE === r.n ? `<tr class="sp-edrow"><td colspan="8"><div class="sp-ked sp-sed" data-sed="${esc(r.n)}"><div class="sp-ked-h"><b>${esc(r.n)} 고치기</b><span class="sp-sub">이름 · 구분을 바꾸면 교구 짝과 아직 반납 전인 수업에도 같이 바뀌어요</span></div>
+  const grp = (t, d, R) => !R.length ? '' : `<section class="sp-stk2" aria-label="${t}"><div class="sp-stk2-h"><h2>${t}</h2><span class="sp-sub">${d}</span><span class="sp"></span><span class="sp-sub num">${R.length}종</span></div>
+   <ul class="sp-kc-g">${R.map(r => { const x = calc(r), bad = x.has && x.after < 0, need = !x.has && (r.send || r.out);
+     return `<li class="sp-kc ${bad ? 'bad' : ''} ${SP_SE === r.n ? 'ed' : ''}"><div class="sp-kc-im">${spKic(r.n)}</div>
+      <div class="sp-kc-b"><div class="sp-kc-t"><b title="${esc(r.n)}">${esc(r.n)}</b>${SP_SHARED[r.n] ? '<em class="sp-shr">공용</em>' : ''}<button type="button" class="btn sm ghost sp-ke" data-se="${esc(r.n)}" aria-expanded="${SP_SE === r.n}" aria-label="${esc(r.n)} 고치기">${ic('edit')}</button></div>
+       <span class="sp-pgs">${r.P.map(k => `<span style="--fc:${SP_PC[k]}">${esc(SP.PK[k].n)}</span>`).join('') || '<span class="sp-sub">쓰는 프로그램 없음</span>'}</span>
+       <dl class="sp-kc-n"><div><dt>창고에 남은</dt><dd class="num">${x.has ? n(x.left) : '-'}</dd></div><div><dt>보낼</dt><dd class="num">${n(r.send)}</dd></div><div><dt>${r.back ? '나가 있는' : '이미 보낸'}</dt><dd class="num">${n(r.back ? r.out : r.gone)}</dd></div></dl>
+       <div class="sp-kc-f"><label class="sp-kc-have"><span>처음 보유</span><input type="number" class="st-in s num" min="0" max="99999" data-stk="${esc(r.n)}" value="${x.has ? x.have : ''}" placeholder="입력" aria-label="${esc(r.n)} 처음 보유 수"></label>
+        <span class="sp-kc-st ${bad ? 'bad' : need ? 'need' : x.has ? 'ok' : ''}"><i></i>${bad ? `보낸 뒤 ${n(-x.after)}개 부족` : need ? '보유 입력 필요' : x.has ? `보낸 뒤 ${n(x.after)}개 남음` : '쓰는 수업 없음'}</span></div></div>
+      ${SP_SE === r.n ? `<div class="sp-ked sp-sed sp-kc-ed" data-sed="${esc(r.n)}"><div class="sp-ked-h"><b>${esc(r.n)} 고치기</b><span class="sp-sub">이름 · 구분을 바꾸면 교구 짝과 아직 반납 전인 수업에도 같이 바뀌어요</span></div>
        <div class="sp-sedr"><label class="sp-kd2"><span>교구 이름</span><input class="st-in" id="spSeN" value="${esc(r.n)}" autocomplete="off"></label>
         <div class="sp-kd2"><span>구분</span><div class="seg" role="group" aria-label="반납 여부"><button type="button" class="seg-b" data-seb="1" aria-pressed="${r.back}">반납</button><button type="button" class="seg-b" data-seb="0" aria-pressed="${!r.back}">소모</button></div></div></div>
-       <div class="sp-ked-f"><button type="button" class="btn sm ghost sp-del" id="spSeDel">${ic('trash')}목록에서 지우기</button><span class="sp"></span><button type="button" class="btn sm ghost" id="spSeX">닫기</button><button type="button" class="btn sm p" id="spSeS">저장</button></div></div></td></tr>` : ''}`; }).join('')}
-   </tbody></table></div></section>`;
+       <div class="sp-ked-f"><button type="button" class="btn sm ghost sp-del" id="spSeDel">${ic('trash')}목록에서 지우기</button><span class="sp"></span><button type="button" class="btn sm ghost" id="spSeX">닫기</button><button type="button" class="btn sm p" id="spSeS">저장</button></div></div>` : ''}</li>`; }).join('')}</ul></section>`;
   const sortR = R => R.sort((a, b) => { const A = calc(a), B = calc(b); return ((B.has && B.after < 0) - (A.has && A.after < 0)) || (b.send + b.out) - (a.send + a.out) || a.n.localeCompare(b.n); });
   el.innerHTML = `<div class="sp-kit">
    <div class="sp-krow1">${spKvSeg()}<span class="sp"></span><span class="sp-kwho">배송 담당 <b>${spKitWho() ? esc(spKitWho()) : '정하지 않음'}</b></span></div>
    <div class="filters" role="group" aria-label="프로그램"><span class="lb">프로그램</span><div class="chips"><button type="button" class="chip" data-kp="전체" aria-pressed="${SP_KP === '전체'}">전체<span class="n">${all.length}</span></button>${SP.P.filter(p => p.kits.length).map(p => `<button type="button" class="chip sp-pchip" data-kp="${p.k}" aria-pressed="${SP_KP === p.k}" style="--fc:${SP_PC[p.k]}">${esc(p.n)}<span class="n">${all.filter(r => r.P.includes(p.k)).length}</span></button>`).join('')}</div></div>
-   <div class="kpis sp-skpi">
-    ${[['교구 종류', all.length, '종', `반납 ${all.filter(r => r.back).length} · 소모 ${all.filter(r => !r.back).length}`, ''],
-       ['보낼 교구', all.reduce((a, r) => a + r.send, 0), '개', '배송 준비 중인 수업', ''],
-       ['학교에 나가 있는 교구', all.filter(r => r.back).reduce((a, r) => a + r.out, 0), '개', '반납 교구만', ''],
-       ['부족 예상', short.length, '종', short.length ? short.slice(0, 3).map(r => r.n).join(' · ') : none.length ? `보유 미입력 ${none.length}종` : '모두 넉넉해요', short.length ? 'bad' : '']]
-      .map(([lb, v, u, sub, cl]) => `<div class="kpi ${cl}"><span class="lb">${lb}</span><span class="v"><b class="num">${n(v)}</b><small>${u}</small></span><span class="sub">${esc(sub)}</span></div>`).join('')}
-   </div>
+   ${spKitDash(all, calc)}
    ${grp('반납 교구', '수업이 끝나면 돌아오는 교구 · 창고에 남은 = 처음 보유 − 학교에 나가 있는', sortR(L.filter(r => r.back)))}
    ${grp('소모품', '돌려받지 않는 교구 · 창고에 남은 = 처음 보유 − 이미 보낸', sortR(L.filter(r => !r.back)))}
    ${!L.length ? '<div class="card empty">해당하는 교구가 없어요</div>' : ''}
