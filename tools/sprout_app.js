@@ -423,6 +423,174 @@ function spOrgBind(el) {
   const u = $('#spUpd', el); if (u) u.onclick = () => spSheetUpdate(u, el);
 }
 
+/* ───────── 신청 접수: 구글폼 「사전 정보」 응답을 보고 → 보완 요청 · 수업 등록 (사용자 12-22) ─────────
+   선생님들은 지금처럼 구글폼으로 신청. 운영센터는 응답을 읽어(서버 ?action=spForm, 미리보기는 예시) 새 신청을 알림 · 운영현황에 반짝 표시
+   상태 DB.sp.form[key] = { st: new 새 신청 | check 검토 중 | req 보완 요청 | changed 고쳐서 다시 냄 | done 등록함 | skip 넘김, at, by, cid, req:{items, memo, at, by}, h(내용 지문) }
+   key = 학교 · 신청 선생님 · 프로그램(선생님이 응답을 고쳐도 같은 신청으로 봄). 연락처 · 이메일은 서버가 보내지 않음 → 「응답 시트에서 보기」 */
+const SP_FORM_SAMPLE = /*@@FORM@@*/null;
+const SP_FORM_URL = 'https://docs.google.com/spreadsheets/d/1DGfBHVIjHoi7FFhnecy2cFYOPcNg4Evd7H6Mk89XeNU/edit?gid=1917628611#gid=1917628611';
+const SP_FF = [   /* [키, 머리에 들어 있는 말(앞에서부터 먼저 맞는 것)] */
+  ['ts', '타임스탬프'], ['reg', '권역'], ['area', '지역을 기입'], ['sch', '학교명'], ['tch', '선생님(담당자) 성함'], ['prog', '신청 프로그램을 선택'], ['topic', '주제1'],
+  ['tgt', '프로그램 대상에 맞춰'], ['n', '프로그램 전체 인원'], ['tn', '참여 학생 수'], ['start', '최초 수업 시작'], ['end', '최종 수업 종료'], ['sched', '일시를 기입'],
+  ['kind', '운영 과정의 유형'], ['place', '교실명'], ['cat', '비교과의 분류'], ['mDisp', '주강사 파견'], ['mN', '주강사 성함'], ['mOrg', '주강사 소속'],
+  ['aDisp', '보조강사 파견'], ['aN', '보조강사 성함'], ['aOrg', '보조강사 소속'], ['mon', '안전요원'], ['monDoc', '모니터링 요원으로'], ['dev', '태블릿, 노트북'],
+  ['lms', 'LMS'], ['memo', '기타 의견 및 문의'], ['train', '강사연수'], ['chk', '기관용 체크사항']];
+function spFormRows(rows) {
+  if (!rows?.length) return [];
+  const H = rows[0].map(h => String(h).replace(/\s+/g, ' ')), I = {};
+  SP_FF.forEach(([k, w]) => { I[k] = H.findIndex((h, i) => h.includes(w) && !Object.values(I).includes(i)); });
+  const v = (r, k) => I[k] >= 0 ? String(r[I[k]] ?? '').trim() : '';
+  return rows.slice(1).map((r, i) => { const o = { row: i + 2 }; SP_FF.forEach(([k]) => o[k] = v(r, k)); o.pk = spProgKey(o.prog); o.s = spSheetDate(o.start); o.e = spSheetDate(o.end) || o.s;
+    o.key = [o.sch, o.tch, o.pk || o.prog].join('|'); o.h = SP_FF.map(([k]) => o[k]).filter((x, j) => SP_FF[j][0] !== 'ts').join('¦'); return o; }).filter(o => o.sch);
+}
+const spFormAt = ts => { const m = String(ts).match(/(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})\.?\s*(오전|오후)?\s*(\d{1,2}):(\d{2})/); if (!m) return ''; let h = +m[5]; if (m[4] === '오후' && h < 12) h += 12; if (m[4] === '오전' && h === 12) h = 0;
+  return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')} ${String(h).padStart(2, '0')}:${m[6]}`; };
+/* 응답 목록을 상태와 맞춤: 새 응답 → new, 지문이 바뀐 응답(선생님이 고쳐 다시 냄) → changed, 이미 같은 학교 · 프로그램 수업이 있으면 그 수업과 이어 둠 */
+function spFormApply(rows, opt = {}) {
+  const L = spFormRows(rows), F = DB.sp.form = DB.sp.form || {}, res = { nw: 0, ch: 0 };
+  const seen = {}; L.forEach(o => { seen[o.key] = (seen[o.key] || 0) + 1; if (seen[o.key] > 1) o.key += `|${seen[o.key]}`; });
+  L.forEach(o => { const f = F[o.key];
+    if (!f) { const c = DB.sp.cls.find(x => x.sch === o.sch && x.prog === o.pk && (!o.s || x.start === o.s)) || DB.sp.cls.find(x => x.sch === o.sch && x.prog === o.pk);
+      F[o.key] = opt.quiet ? { st: c ? 'done' : 'check', cid: c?.id, h: o.h, at: spFormAt(o.ts) } : { st: c ? 'done' : 'new', cid: c?.id, h: o.h, at: spFormAt(o.ts) }; if (!c && !opt.quiet) res.nw++; return; }
+    if (f.h !== o.h) { f.prevH = f.h; f.h = o.h; if (f.st !== 'skip') { f.st = 'changed'; res.ch++; } f.at = spFormAt(o.ts) || f.at; } });
+  DB.sp.formRows = L; DB.sp.formSync = new Date().toISOString().slice(0, 16).replace('T', ' ');
+  return res;
+}
+const spFormTodo = f => !['done', 'skip'].includes(f.st);   /* 처리할 것 = 등록 · 넘김 전 모두 */
+const spFormNew = () => Object.values(DB.sp.form || {}).filter(f => f.st === 'new' || f.st === 'changed').length;
+/* 확인할 점(자동) */
+function spFormIssues(o) {
+  const I = [], p = SP.PK[o.pk], spc = /다문화|특수/.test(o.prog), spcAns = /다문화|특수/.test(o.tgt);
+  if (!o.pk) I.push(['prog', '프로그램을 알아볼 수 없어요']);
+  if (o.tgt && spc !== spcAns) I.push(['tgt', `${spc ? '특수 · 다문화 프로그램인데' : '초 · 중 · 고 프로그램인데'} 대상 확인 답이 달라요`]);
+  if (!o.s || !o.e) I.push(['date', '수업 시작일 · 종료일이 비어 있어요']);
+  if (!o.sched || /미정/.test(o.sched)) I.push(['sched', '수업 일시가 미정이에요']);
+  if (!(+o.n > 0)) I.push(['n', '전체 인원이 비어 있어요']);
+  if (spc && !(+o.tn > 0)) I.push(['tn', '특수 · 다문화 참여 학생 수가 비어 있어요']);
+  if (/외부강사/.test(o.mDisp)) { I.push(['ext', '주강사 외부강사 파견을 원해요 · 배정 필요']); if (!/동의/.test(o.mon)) I.push(['mon', '외부강사 파견인데 안전요원(모니터링) 동의가 없어요']); }
+  else if (!o.mN) I.push(['mN', '주강사 성함이 비어 있어요']);
+  if (/외부강사/.test(o.aDisp)) I.push(['ext2', '보조강사 외부강사 파견을 원해요']);
+  if (!o.place) I.push(['place', '진행 교실이 비어 있어요']);
+  if (o.memo && o.memo !== '-') I.push(['memo', '기타 문의가 있어요']);
+  if (p && p.tgt && /초등/.test(p.tgt) && /(중학교|고등학교)$/.test(o.sch)) I.push(['lv', '초등 프로그램인데 중 · 고등학교예요']);
+  return I;
+}
+let SP_FSEL = '', SP_FT = 'todo', SP_FQ = '', SP_FP = '전체', SP_FREQ = '';   /* 고른 신청 · 탭 · 학교명 · 프로그램 · 보완 요청 쓰는 중 */
+const SP_FST = { new: ['새 신청', 'bad'], changed: ['고쳐서 다시 냄', 'warn'], check: ['검토 중', 'mute'], req: ['보완 요청', 'warn'], done: ['등록함', 'good'], skip: ['넘김', 'mute'] };
+VIEWS.apply = (el) => {
+  if (!DB.sp.formRows && SP_FORM_SAMPLE) spFormSeed();
+  const R = DB.sp.formRows || [], F = DB.sp.form || {}, fs = o => F[o.key] || { st: 'check' };
+  const TABS = [['todo', '처리할 것', o => spFormTodo(fs(o))], ['new', '새 신청', o => ['new', 'changed'].includes(fs(o).st)], ['req', '보완 요청', o => fs(o).st === 'req'], ['check', '검토 중', o => fs(o).st === 'check'], ['done', '등록함', o => fs(o).st === 'done'], ['all', '모두', () => true]];
+  const tf = (TABS.find(t => t[0] === SP_FT) || TABS[0])[2];
+  const base = R.filter(o => (SP_FP === '전체' || o.pk === SP_FP) && (!SP_FQ.trim() || o.sch.replace(/\s/g, '').includes(SP_FQ.replace(/\s/g, ''))));
+  const L = base.filter(tf).sort((a, b) => (['new', 'changed'].includes(fs(b).st) - ['new', 'changed'].includes(fs(a).st)) || String(fs(b).at || '').localeCompare(String(fs(a).at || '')));
+  if (!L.some(o => o.key === SP_FSEL) && !(SP_FREQ && SP_FREQ === SP_FSEL)) SP_FSEL = L[0]?.key || '';
+  const md = d => d ? `${+d.slice(5, 7)}.${+d.slice(8, 10)}` : '-';
+  el.innerHTML = `<div class="sp-ops sp-fm">
+   <div class="sp-fm-top"><div><h2 class="sp-fm-ttl">사전 정보 신청</h2><p class="sp-sub">선생님이 낸 구글폼 응답을 보고 보완 요청을 하거나 수업으로 등록해요 · 연락처는 응답 시트에서 봐요</p></div><span class="sp"></span>
+    <span class="sp-sync">${DB.sp.formSync ? `마지막 업데이트 <b class="num">${spMD(DB.sp.formSync.slice(0, 10))} ${DB.sp.formSync.slice(11, 16)}</b>` : ''}</span>
+    <a class="btn sm ghost" href="${SP_FORM_URL}" target="_blank" rel="noopener">응답 시트 열기 ↗</a><button type="button" class="btn sm p sp-upd" id="spFUpd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3.9M4 4v4h4M4 13a8 8 0 0 0 14.9 3.9M20 20v-4h-4"/></svg>업데이트하기</button></div>
+   <div class="sp-trow"><div class="seg sp-tabs" role="tablist" aria-label="신청 상태">${TABS.map(([k, l, f]) => `<button type="button" role="tab" class="seg-b" data-ft="${k}" aria-selected="${SP_FT === k}">${l}<span class="num">${base.filter(f).length}</span></button>`).join('')}</div></div>
+   <div class="spx spx2">
+    <nav class="sn-l spl" aria-label="신청 ${L.length}건"><div class="spl-h sp-fm-h" role="group" aria-label="목록 거르기">
+      <label class="spl-f"><span class="sr">프로그램</span><select id="spFP"><option value="전체">프로그램</option>${SP.P.map(p => `<option value="${p.k}" ${SP_FP === p.k ? 'selected' : ''}>${esc(p.n)}</option>`).join('')}</select></label>
+      <label class="spl-f"><span class="sr">학교명</span><input id="spFQ" type="search" placeholder="학교명" value="${esc(SP_FQ)}" autocomplete="off"></label><span class="spl-f sp-fm-hd">접수</span></div>
+     ${L.length ? `<ul class="spl-l">${L.map(o => { const f = fs(o), nw = ['new', 'changed'].includes(f.st); return `<li><button type="button" class="spl-i sp-fi ${nw ? 'nw' : ''}" data-fk="${esc(o.key)}" aria-current="${o.key === SP_FSEL}" style="--pc:${SP_PC[o.pk] || '#8A90A2'}">
+       <span class="spl-p">${esc(SP.PK[o.pk]?.n || '기타')}</span><span class="spl-s" title="${esc(o.sch)}">${nw ? '<i class="sp-spark" aria-hidden="true"></i>' : ''}<span class="nm">${esc(o.sch)}</span><small class="sp-fst ${SP_FST[f.st][1]}">${f.st === 'changed' ? '다시 냄' : SP_FST[f.st][0]}</small></span><span class="spl-d num">${md((f.at || '').slice(0, 10))}</span></button></li>`; }).join('')}</ul>`
+       : `<p class="spl-none">${R.length ? '이 탭에 해당하는 신청이 없어요' : '아직 불러온 신청이 없어요 · 「업데이트하기」를 눌러 주세요'}</p>`}
+     <p class="spl-n"><b class="num">${L.length}</b>건 · 새 신청이 위로</p></nav>
+    <section class="sn-p spl-p2" id="spFBox" aria-live="polite"></section></div>
+   ${SP_FORM_SAMPLE ? '<p class="sp-demo">미리보기는 올려 주신 응답 파일(연락처 · 이메일 칸 뺌)로 보여요. 상태(새 신청 · 보완 요청 등)는 예시예요.</p>' : ''}</div>`;
+  const paint = ani => { const B = $('#spFBox', el), o = R.find(x => x.key === SP_FSEL); if (!B) return; B.innerHTML = o ? spFormDetail(o, fs(o)) : '<p class="spl-none">왼쪽에서 신청을 골라 주세요</p>'; if (o) spFormBind(B, o, el);
+    if (o && ani && !UI.calm) B.firstElementChild.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.23,1,.32,1)' }); };
+  /* 새 신청을 열어 보면 검토 중으로(알림 숫자 줄어듦) */
+  const look = () => { const f = F[SP_FSEL]; if (f && f.st === 'new') { f.st = 'check'; f.seen = spToday(); save(); } };
+  paint(false); look();
+  $$('.sp-fi', el).forEach(b => b.onclick = () => { if (SP_FSEL === b.dataset.fk) return; SP_FSEL = b.dataset.fk; $$('.sp-fi', el).forEach(x => x.setAttribute('aria-current', String(x === b))); SP_FREQ = ''; paint(true); look();
+    if (matchMedia('(max-width:1180px)').matches) $('#spFBox', el).scrollIntoView({ behavior: UI.calm ? 'auto' : 'smooth', block: 'start' }); });
+  $$('[data-ft]', el).forEach(b => b.onclick = () => { SP_FT = b.dataset.ft; SP_FREQ = ''; VIEWS.apply(el); $(`[data-ft="${SP_FT}"]`, el)?.focus(); });
+  $('#spFP', el).onchange = e => { SP_FP = e.target.value; VIEWS.apply(el); $('#spFP', el).focus(); };
+  const q = $('#spFQ', el); q.oninput = () => { clearTimeout(q._t); q._t = setTimeout(() => { SP_FQ = q.value; VIEWS.apply(el); const n2 = $('#spFQ', el); n2.focus(); n2.setSelectionRange(n2.value.length, n2.value.length); }, 220); };
+  $('#spFUpd', el).onclick = () => spFormUpdate($('#spFUpd', el), el);
+};
+function spFormSeed() {   /* 미리보기: 예시 응답 + 예시 상태 */
+  spFormApply(SP_FORM_SAMPLE, { quiet: true });
+  const L = [...DB.sp.formRows].sort((a, b) => String(spFormAt(b.ts)).localeCompare(String(spFormAt(a.ts)))), F = DB.sp.form;
+  L.forEach((o, i) => { const f = F[o.key]; if (i < 5) { f.st = 'new'; f.at = `2026-12-${String(22 - Math.floor(i / 2)).padStart(2, '0')} ${['09:12', '10:40', '14:05', '16:31', '11:20'][i]}`; delete f.cid; }
+    else if (i === 5) { f.st = 'changed'; f.at = '2026-12-21 17:02'; }
+    else if (i < 8) { f.st = 'req'; f.req = { items: spFormIssues(o).slice(0, 2).map(x => x[1]), memo: '', at: '2026-12-19', by: '장우진' }; }
+    else if (i < 11) f.st = 'check'; else if (!f.cid) f.st = 'done'; });
+  DB.sp.formSync = '2026-12-22 08:30';
+}
+async function spFormUpdate(btn, el) {
+  const lab = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="sp-spin" aria-hidden="true"></span>응답 가져오는 중…';
+  try { const API = window.ICAN_SHEET_API || ''; let rows;
+    if (API && !SP_FORM_SAMPLE) { const r = await fetch(`${API}?action=spForm`); const j = await r.json(); if (!j.ok) throw new Error(j.error || '응답을 읽지 못했어요'); rows = j.rows; }
+    else { if (!SP_FORM_SAMPLE) { toast('아직 응답 시트와 연결하기 전이에요'); btn.disabled = false; btn.innerHTML = lab; return; } await new Promise(r => setTimeout(r, 600)); rows = SP_FORM_SAMPLE; }
+    const snap = JSON.stringify({ form: DB.sp.form || {}, rows: DB.sp.formRows || null }), res = spFormApply(rows); save(); VIEWS.apply(el);
+    toastUndo(`응답을 가져왔어요 · 새 신청 ${res.nw} · 고쳐서 다시 낸 신청 ${res.ch}`, () => { const o = JSON.parse(snap); DB.sp.form = o.form; DB.sp.formRows = o.rows; save(); refresh(); });
+  } catch (e) { toast(`응답을 가져오지 못했어요 · ${e.message || '다시 눌러 주세요'}`); btn.disabled = false; btn.innerHTML = lab; }
+}
+function spFormDetail(o, f) {
+  const I = spFormIssues(o), p = SP.PK[o.pk], c = f.cid && spFind(f.cid), dup = !c && DB.sp.cls.find(x => x.sch === o.sch && x.prog === o.pk);
+  const kv = (k, v, wide) => `<div class="sp-fkv ${wide ? 'w' : ''}"><dt>${k}</dt><dd>${v ? esc(v) : '<span class="sp-sub">비어 있음</span>'}</dd></div>`;
+  const grp = (t, inner) => `<section class="sp-fg"><h3>${t}</h3><dl>${inner}</dl></section>`;
+  const ask = DB.sp.ask || {}, me = spByMe();
+  const msg = items => `[호서대학교 디지털새싹] ${o.sch} ${o.tch} 선생님, 디지털새싹 사전 정보 신청을 확인했어요.\n아래 내용을 보완해 주시면 수업 등록을 이어서 진행할게요.\n${items.map((x, i) => `${i + 1}. ${x}`).join('\n')}${$('#spFRM')?.value?.trim() ? '\n' + $('#spFRM').value.trim() : ''}\n구글폼 응답을 고쳐 다시 내 주시거나 회신 부탁드려요.\n문의. ${me || '담당자'} ${ask.pos || '직위'} ${ask.tel || '연락처'}`;
+  return `<section class="spd sp-fd" style="--fc:${SP_PC[o.pk] || '#8A90A2'}" aria-labelledby="spFH">
+   <header class="spd-h"><div><small>${esc(o.reg)} · ${esc(o.area)} · 접수 ${esc(f.at || spFormAt(o.ts))}${f.by ? ` · ${esc(f.by)}` : ''}</small><h2 id="spFH" tabindex="-1">${esc(o.sch)} <span>${esc(p?.n || o.prog)}${o.topic ? ' · ' + esc(o.topic.replace(/^[^(]*\(|\)$/g, '')) : ''}</span></h2>
+    <p class="sp-sub">신청 선생님 ${esc(o.tch || '-')} · <span class="pill ${SP_FST[f.st][1]}">${SP_FST[f.st][0]}</span>${f.st === 'req' && f.req ? ` <span class="sp-sub">${esc(f.req.by || '')} ${spMD(f.req.at)} 요청</span>` : ''}</p></div>
+    <span class="spd-hb"><a class="btn sm ghost" href="${SP_FORM_URL}" target="_blank" rel="noopener">응답 시트에서 연락처 ↗</a></span></header>
+   ${f.st === 'changed' ? '<p class="sp-fnote warn">선생님이 응답을 고쳐서 다시 냈어요. 바뀐 내용을 확인해 주세요.</p>' : ''}
+   ${c ? `<p class="sp-fnote good">운영현황에 등록한 수업이에요 · <button type="button" class="btn sm ghost" data-fgo="${c.id}">수업 보기</button></p>` : dup ? `<p class="sp-fnote">같은 학교 · 프로그램 수업이 운영현황에 이미 있어요(${spMD(dup.start)} ~ ${spMD(dup.end)}) · <button type="button" class="btn sm ghost" data-flink="${dup.id}">이 수업과 잇기</button> <button type="button" class="btn sm ghost" data-fgo="${dup.id}">수업 보기</button></p>` : ''}
+   <div class="sp-fchk ${I.length ? 'has' : ''}"><h3>확인할 점 <span class="num">${I.length}</span></h3>${I.length ? `<ul>${I.map(x => `<li>${esc(x[1])}</li>`).join('')}</ul>` : '<p>빠진 내용이 없어요</p>'}</div>
+   <div class="sp-fgs">
+    ${grp('프로그램', kv('신청 프로그램', o.prog, 1) + kv('주제 · 모듈', o.topic) + kv('대상 확인', o.tgt, 1) + kv('전체 인원', o.n ? o.n + '명' : '') + kv('특수 · 다문화 학생 수', o.tn ? o.tn + '명' : '') + kv('운영 유형', o.kind, 1) + kv('비교과 분류 · 메모', o.cat, 1))}
+    ${grp('일정 · 장소', kv('시작일', o.s ? spMD(o.s) : o.start) + kv('종료일', o.e ? spMD(o.e) : o.end) + kv('수업 일시', o.sched, 1) + kv('진행 교실', o.place, 1) + kv('기기', o.dev, 1))}
+    ${grp('강사', kv('주강사 파견', o.mDisp.replace(/\(.*$/, ''), 1) + kv('주강사', o.mN) + kv('소속', o.mOrg) + kv('보조강사 파견', o.aDisp.replace(/\(.*$/, ''), 1) + kv('보조강사', o.aN) + kv('소속', o.aOrg) + kv('안전요원 동의', o.mon) + kv('재직 서류 확인', o.monDoc))}
+    ${grp('확인 · 문의', kv('LMS 강사 로그인', o.lms) + kv('강사연수', o.train) + kv('기타 의견 · 문의', o.memo, 1) + kv('기관용 체크사항', o.chk, 1))}
+   </div>
+   ${SP_FREQ === o.key ? `<div class="sp-freq"><h3>보완 요청</h3><p class="sp-sub">보완할 내용을 고르면 보낼 문구가 만들어져요. 문구를 복사해 문자 · 메일로 보내고 「보완 요청으로 표시」를 눌러 주세요</p>
+     <div class="sp-freq-i">${[...I.map(x => x[1]), '수업 일시를 날짜별로 다시 적어 주세요', '진행 교실(층수 포함)을 적어 주세요'].filter((x, i, a) => a.indexOf(x) === i).map((x, i) => `<label class="sp-fcb"><input type="checkbox" data-fri value="${esc(x)}" ${i < I.length ? 'checked' : ''}><span>${esc(x)}</span></label>`).join('')}</div>
+     <label class="sp-kd2"><span>더 적을 말</span><textarea class="st-in" id="spFRM" rows="2" placeholder="예: 대상 학생 수를 특수학급 기준으로 다시 적어 주세요"></textarea></label>
+     <div class="sp-freq-ask"><span>문의 줄</span><b>문의. ${esc(me || '담당자')}</b><input class="st-in" id="spFAP" value="${esc(ask.pos || '')}" placeholder="직위" aria-label="문의 줄 직위"><input class="st-in" id="spFAT" value="${esc(ask.tel || '')}" placeholder="연락처" aria-label="문의 줄 연락처"></div>
+     <pre class="sp-fmsg" id="spFMsg">${esc(msg(I.map(x => x[1])))}</pre>
+     <div class="sp-ked-f"><button type="button" class="btn sm ghost" id="spFRX">닫기</button><span class="sp"></span><button type="button" class="btn sm" id="spFCopy">문구 복사</button><button type="button" class="btn sm p" id="spFRS">보완 요청으로 표시</button></div></div>` : ''}
+   <footer class="sp-fact">${f.st === 'done' ? `<button type="button" class="btn sm ghost" data-fst="check">등록 취소(검토 중으로)</button>` : f.st === 'skip' ? `<button type="button" class="btn sm ghost" data-fst="check">다시 검토</button>`
+     : `<button type="button" class="btn sm ghost" data-fst="skip">넘기기</button><span class="sp"></span>${SP_FREQ === o.key ? '' : `<button type="button" class="btn sm" id="spFReq">보완 요청</button>`}<button type="button" class="btn sm p" id="spFReg">${ic('plus')}수업 등록</button>`}</footer>
+  </section>`;
+}
+function spFormBind(B, o, el) {
+  const F = DB.sp.form, f = F[o.key] = F[o.key] || { st: 'check' }, me = spByMe();
+  const setSt = (st, msg, extra) => { const prev = JSON.stringify(f); Object.assign(f, { st, by: me }, extra || {}); save(); refresh();
+    toastUndo(msg, () => { F[o.key] = JSON.parse(prev); save(); refresh(); }); };
+  $$('[data-fgo]', B).forEach(b => b.onclick = () => spDrOpen(b.dataset.fgo));
+  $$('[data-flink]', B).forEach(b => b.onclick = () => spArm(b, '한 번 더 누르면 이어요', () => setSt('done', `${o.sch} 신청을 운영현황 수업과 이었어요`, { cid: b.dataset.flink })));
+  $$('[data-fst]', B).forEach(b => b.onclick = () => { const st = b.dataset.fst;
+    spArm(b, st === 'skip' ? '한 번 더 누르면 넘겨요' : '한 번 더 누르면 바꿔요', () => setSt(st, st === 'skip' ? `${o.sch} 신청을 넘겼어요` : `${o.sch} 신청을 검토 중으로 돌렸어요`, f.st === 'done' ? { cid: undefined } : {})); });
+  const rq = $('#spFReq', B); if (rq) rq.onclick = () => { SP_FREQ = o.key; VIEWS.apply(el); $('.sp-freq', el)?.scrollIntoView({ behavior: UI.calm ? 'auto' : 'smooth', block: 'center' }); };
+  const reg = $('#spFReg', B); if (reg) reg.onclick = () => {
+    const mainT = /외부강사/.test(o.mDisp) ? '외부강사' : '현직교원', asstT = /외부강사/.test(o.aDisp) ? '외부강사' : '현직교원';
+    spClsDlg(null, { sch: o.sch, area: o.area, reg: o.reg, prog: o.pk || SP.P[0].k, topic: (o.topic.match(/(AIoT|Aiot|마스터피스|서브머지드|언어스드|일본편|베트남편|몽골편)/i) || [])[1] || '', n: +o.n || 0, tn: +o.tn || +o.n || 0, start: o.s, end: o.e, sched: o.sched, place: o.place, dev: o.dev,
+      main: { n: o.mN, t: o.mN ? mainT : '' }, asst: { n: o.aN, t: o.aN ? asstT : '' }, title: '수업 등록 · 사전 정보 신청에서', onSaved: c => { Object.assign(f, { st: 'done', cid: c.id, by: me, done: spToday() }); } }); };
+  const rx = $('#spFRX', B); if (!rx) return;
+  const ask = () => { DB.sp.ask = { pos: $('#spFAP', B).value.trim(), tel: $('#spFAT', B).value.trim() }; };
+  const items = () => $$('[data-fri]', B).filter(i => i.checked).map(i => i.value);
+  const re = () => { ask(); const me2 = me || '담당자', a = DB.sp.ask, extra = $('#spFRM', B).value.trim();
+    $('#spFMsg', B).textContent = `[호서대학교 디지털새싹] ${o.sch} ${o.tch} 선생님, 디지털새싹 사전 정보 신청을 확인했어요.\n아래 내용을 보완해 주시면 수업 등록을 이어서 진행할게요.\n${items().map((x, i) => `${i + 1}. ${x}`).join('\n')}${extra ? '\n' + extra : ''}\n구글폼 응답을 고쳐 다시 내 주시거나 회신 부탁드려요.\n문의. ${me2} ${a.pos || '직위'} ${a.tel || '연락처'}`; };
+  $$('[data-fri]', B).forEach(i => i.onchange = re); ['#spFRM', '#spFAP', '#spFAT'].forEach(s => $(s, B).oninput = re);
+  rx.onclick = () => { SP_FREQ = ''; VIEWS.apply(el); $('#spFReq', el)?.focus(); };
+  $('#spFCopy', B).onclick = async () => { try { await navigator.clipboard.writeText($('#spFMsg', B).textContent); toast('보완 요청 문구를 복사했어요'); } catch (e) { const r = document.createRange(); r.selectNodeContents($('#spFMsg', B)); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast('문구를 골라 두었어요 · Ctrl+C로 복사해 주세요'); } };
+  const rs = $('#spFRS', B); rs.onclick = () => { if (!items().length && !$('#spFRM', B).value.trim()) { toast('보완할 내용을 하나 이상 골라 주세요'); return; }
+    rs.disabled = true; rs.textContent = '저장 중…'; ask();
+    setTimeout(() => { SP_FREQ = ''; setSt('req', `${o.sch} 신청을 보완 요청으로 표시했어요`, { req: { items: items(), memo: $('#spFRM', B)?.value.trim() || '', at: spToday(), by: me } }); }, 300); };
+}
+/* 운영현황 맨 위 반짝 줄: 새 사전 정보 신청 */
+function spFormBar() {
+  const k = spFormNew(), rq = Object.values(DB.sp.form || {}).filter(f => f.st === 'req').length; if (!k && !rq) return '';
+  return `<a class="sp-fbar ${k ? 'has' : ''}" href="#apply">${k ? '<i class="sp-spark lg" aria-hidden="true"></i>' : ''}<b>사전 정보 신청</b><span>${k ? `새로 들어온 신청 <em class="num">${k}건</em>` : ''}${k && rq ? ' · ' : ''}${rq ? `보완 요청 중 <em class="num">${rq}건</em>` : ''}</span><span class="sp-fbar-go">신청 접수 보기 ${ic('r')}</span></a>`;
+}
+
 /* ───────── 디지털새싹 사이트 신청 확인 (사용자 요청 12-20) ─────────
    Claude가 디지털새싹 사이트(newsac.kosac.re.kr)에 들어가 프로그램별 신청 목록을 읽고 → 구글 시트 「새 신청」 → 운영센터가 spAppsApply(목록)로 받음.
    지난번 목록과 견줘 새 신청 · 바뀐 신청(무엇이 어떻게) · 사라진(취소) 신청을 가려 운영현황 위 「사이트 신청」 칸과 새싹 매니저에 알림.
@@ -542,7 +710,7 @@ VIEWS.cls = (el) => {
      <label class="spl-f"><span class="sr">프로그램</span><select id="spCP"><option value="전체">프로그램</option>${SP.P.map(p => `<option value="${p.k}" ${SP_O.prog === p.k ? 'selected' : ''}>${esc(p.n)} (${cnt(PB, c => c.prog === p.k)})</option>`).join('')}</select></label>
      <label class="spl-f"><span class="sr">학교명</span><input id="spCS" type="search" placeholder="학교명" value="${esc(SP_O.sq)}" autocomplete="off"></label>
      <label class="spl-f"><span class="sr">일자</span><select id="spCM"><option value="전체">일자</option>${mons.map(m => `<option value="${m}" ${SP_O.mon === m ? 'selected' : ''}>${+m.slice(5, 7)}월 (${cnt(MB, c => spMonth(c) === m)})</option>`).join('')}</select></label></div>`;
-  el.innerHTML = `<div class="sp-ops ${SP_ORG === 'kw' ? 'kw' : ''}">${spOrgBar()}${SP_ORG === 'kw' ? '' : spAppsBar()}${topHtml}
+  el.innerHTML = `<div class="sp-ops ${SP_ORG === 'kw' ? 'kw' : ''}">${spOrgBar()}${SP_ORG === 'kw' ? '' : spFormBar() + spAppsBar()}${topHtml}
    <div class="spx spx2">
     <nav class="sn-l spl" aria-label="수업 ${R.length}건">${colHead}
      ${R.length ? `<ul class="spl-l">${R.map(c => `<li><button type="button" class="spl-i" data-id="${c.id}" aria-current="${c.id === SP_O.open}" style="--pc:${SP_PC[c.prog] || '#2E9E62'}">
@@ -1659,6 +1827,8 @@ function spAlerts() {
   const today = spToday(), me = spMe(), out = [];
   (DB.sp.apps || []).filter(spAppTodo).forEach(a => out.push({ k: `sp-app:${a.id}:${a.state}:${a.at}`, kind: '사이트 신청', c: a.state === 'new' ? '#C0392B' : a.state === 'changed' ? '#E8A33D' : '#8A8DA0', d: String(a.at || '').slice(0, 10),
     t: `${a.sch} ${SP.PK[a.prog]?.n || ''} ${a.state === 'new' ? '새 신청' : a.state === 'changed' ? '신청 바뀜' : '신청 취소'}`, s: a.state === 'changed' && a.chg ? a.chg.map(x => `${SP_AF.find(y => y[0] === x.f)?.[1]} ${spAppVal(x.f, x.from)} → ${spAppVal(x.f, x.to)}`).join(' · ') : `${spMD(a.start)} ~ ${spMD(a.end)} · ${a.n}명`, go: 'cls', st: a.state }));
+  (DB.sp.formRows || []).forEach(o => { const f = (DB.sp.form || {})[o.key]; if (f && (f.st === 'new' || f.st === 'changed')) out.push({ k: `sp-form:${o.key}:${f.st}:${f.at}`, kind: '사전 정보 신청', c: f.st === 'new' ? '#C0392B' : '#E8A33D', d: String(f.at || '').slice(0, 10),
+    t: `${o.sch} ${SP.PK[o.pk]?.n || ''} ${f.st === 'new' ? '사전 정보 신청' : '신청 내용 바뀜'}`, s: `${o.tch} 선생님 · ${o.s ? spMD(o.s) : '일자 미정'} · ${o.n || '-'}명`, go: 'apply', st: f.st }); });
   const AS = DB.sp.appsSync; if (AS && AS.ok === false) out.push({ k: `sp-applogin:${AS.at2}`, kind: '사이트 로그인', c: '#C0392B', d: today, t: '디지털새싹 사이트 로그인이 풀렸어요', s: '로그인해 주시면 신청 확인을 이어서 해요', go: 'cls', hot: true });
   (DB.sp.docIn || []).filter(x => dday(x.at) >= -7).forEach(x => out.push({ k: `sp-docin:${x.id}`, kind: '서류 접수', c: '#2E9E62', d: x.at,
     t: `${x.sch} ${x.name} ${x.w === 'pre' ? '사전' : '사후'} 서류 ${x.docs.length}개`, s: `${x.docs.slice(0, 2).join(' · ')}${x.docs.length > 2 ? ` 외 ${x.docs.length - 2}개` : ''}${x.fin ? ' · 모두 냄' : x.left ? ` · 남은 ${x.left}개` : ''}`, go: 'docs', w2: x.w }));
@@ -1689,6 +1859,7 @@ mgScript = function () {
   const li = L => mgList(L.slice(0, 6).map(x => ({ c: x.c, tm: x.kind === '사이트 신청' ? ({ new: '새로', changed: '바뀜', canceled: '취소' })[x.st] : x.kind === '서류 접수' ? (x.d === spToday() ? '오늘' : spMD(x.d)) : x.kind === '교구 반납' || x.kind === '사후 서류' ? spMD(x.d) : spDd(x.d), t: x.t.replace(/ (교구 배송|교구 반납 확인|사전 서류|LMS 학생 명단 확인)$/, ''), s: x.s }))) + (L.length > 6 ? `<p class="mg-more">외 ${L.length - 6}건</p>` : '');
   const G = [
     [K('사이트 신청'), L => { const c = s => L.filter(x => x.st === s).length; return `디지털새싹 사이트에서 신청을 확인했어요. 새 신청 <b>${c('new')}건</b>${c('changed') ? ` · 바뀐 신청 <b>${c('changed')}건</b>` : ''}${c('canceled') ? ` · 취소 <b>${c('canceled')}건</b>` : ''}이에요.`; }, '<a class="mg-act" href="#cls" data-mg-apps="1">신청 보기</a>'],
+    [K('사전 정보 신청'), L => `선생님이 구글폼으로 사전 정보 신청을 냈어요. 새 신청 <b>${L.filter(x => x.st === 'new').length}건</b>${L.some(x => x.st === 'changed') ? ` · 고쳐서 다시 낸 신청 <b>${L.filter(x => x.st === 'changed').length}건</b>` : ''}이에요. 내용을 보고 보완 요청을 하거나 수업으로 등록해 주세요.`, mgBtn('apply', '신청 접수')],
     [K('사이트 로그인'), () => '디지털새싹 사이트 로그인이 풀려서 신청 확인을 멈췄어요. 로그인해 주시면 이어서 확인할게요.', `<a class="mg-act" href="${SP_SITE}" target="_blank" rel="noopener">사이트 열기 ↗</a>`],
     [K('서류 접수'), L => `강사 지원센터로 서류가 새로 들어왔어요. <b>${L.length}건</b>이에요.`, `<a class="mg-act" href="#docs" data-mg-dw="${(DB.sp.docIn || []).some(x => !x.seen && x.w === 'pre') ? 'pre' : 'post'}">서류 보기</a>`],
     [A.filter(x => x.mine), L => `${esc(me)}님이 배송할 교구가 <b>${L.length}건</b> 있어요. 보내고 나면 「배송 완료」를 눌러 주세요.`, mgBtn('kits', '교구 관리')],
@@ -1731,6 +1902,7 @@ hubSchedApply = function (list) {
   const at = ROUTES.findIndex(r => r.grp === 'op') + 1;
   ROUTES.splice(at, 0,
     { id: 'cls', label: '운영현황', icon: 'list', parent: 'op', cnt: () => DB.sp.cls.filter(c => !c.past && SP.next(c) && c.start <= spToday()).length },
+    { id: 'apply', label: '신청 접수', icon: 'doc', parent: 'op', cnt: () => spFormNew() },
     { id: 'kits', label: '교구 관리', icon: 'kit', parent: 'op', cnt: () => DB.sp.cls.filter(c => !c.past && c.st?.kout && !c.st?.kin && SP.backDue(c) && SP.backDue(c) < spToday() && SP.kitsOf(c).some(k => k.back)).length },
     { id: 'perf', label: '실적', icon: 'chart', parent: 'op' });
   /* 달력(방학집중형과 같은 화면, 원래 회계 묶음)을 수업 운영 묶음의 운영현황 다음으로 */
@@ -1807,6 +1979,7 @@ VIEWS.docs = (el) => {
 (() => { const r = ROUTES.find(x => x.id === 'docs'); if (r) r.cnt = () => spDocUnseen(); })();
 
 spAppsSeed();
+if (!DB.sp.formRows && SP_FORM_SAMPLE) { spFormSeed(); save && 0; }   /* 미리보기: 사전 정보 신청 예시 */
 
 /* 새싹 매니저 단추가 화면을 열 때 필요한 상태(사이트 신청 칸 펼치기 · 서류 시기)는 누를 때만 바꿈 */
 document.addEventListener('click', e => { const a = e.target.closest?.('[data-mg-apps],[data-mg-dw]'); if (!a) return;

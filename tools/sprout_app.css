@@ -1010,3 +1010,60 @@ input.sp-ksn{width:100%;min-width:0;box-sizing:border-box}
 .sp-pcs .sw button:active{transform:scale(.9)}
 .spd-steps li.on::before{background:var(--pc)!important}
 #stNav>small{color:#4F5268}
+/* 신청 접수(구글폼 사전 정보) 12-22 */
+.sp-fm-top{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;margin-bottom:14px}
+.sp-fm-ttl{margin:0;font-size:19px;font-weight:800}.sp-fm-top p{margin:2px 0 0}
+.sp-fm .spl-h{grid-template-columns:var(--splc)}
+.sp-fm-hd{display:flex;align-items:center;justify-content:flex-end;font-size:13px;font-weight:700;color:#4F5268;padding-right:6px}
+.sp-fi .spl-s{display:flex;align-items:center;gap:6px}
+.sp-fst{flex:none;margin-left:2px!important;padding:1px 7px;border-radius:999px;font-size:11px!important;font-weight:700!important;background:#F1F3F6;color:#4F5268!important}
+.sp-fst.bad{background:#FBE4E2;color:#A1261C!important}.sp-fst.warn{background:#FDF0D9;color:#7A4A00!important}.sp-fst.good{background:#E6F4EC;color:#14653D!important}
+.sp-fi.nw{background:linear-gradient(90deg,#FFF6F4,transparent 70%)}
+.sp-spark{position:relative;flex:none;width:8px;height:8px;border-radius:50%;background:#E0452F;box-shadow:0 0 0 0 rgba(224,69,47,.5);animation:spSpark 1.6s ease-out infinite}
+.sp-spark.lg{width:10px;height:10px}
+@keyframes spSpark{0%{box-shadow:0 0 0 0 rgba(224,69,47,.55)}70%{box-shadow:0 0 0 9px rgba(224,69,47,0)}100%{box-shadow:0 0 0 0 rgba(224,69,47,0)}}
+.sp-fd .spd-h p{margin:4px 0 0}
+.sp-fnote{margin:0 24px 12px;padding:10px 14px;border-radius:12px;background:#F1F3F6;font-size:13.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sp-fnote.good{background:#E6F4EC;color:#14653D}.sp-fnote.warn{background:#FDF0D9;color:#6B4200;font-weight:600}
+.sp-fchk{margin:0 24px 16px;padding:14px 16px;border-radius:14px;background:#F4FAF6;border:1px solid #CFE7D8}
+.sp-fchk.has{background:#FFF8EC;border-color:#F0D9A8}
+.sp-fchk h3{margin:0 0 6px;font-size:14px;font-weight:800;display:flex;align-items:center;gap:6px}.sp-fchk h3 .num{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:999px;background:#7A4A00;color:#fff;font-size:12px}
+.sp-fchk:not(.has) h3 .num{background:#1E7A4C}
+.sp-fchk ul{margin:0;padding-left:18px;display:grid;gap:3px;font-size:13.5px;color:#5A3A00}.sp-fchk p{margin:0;font-size:13.5px;color:#14653D}
+.sp-fgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:1px solid var(--line)}
+.sp-fg{padding:16px 24px;border-bottom:1px solid var(--line)}.sp-fg:nth-child(odd){border-right:1px solid var(--line)}
+.sp-fg h3{margin:0 0 10px;font-size:14px;font-weight:800}
+.sp-fg dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+.sp-fkv.w{grid-column:1/-1}.sp-fkv dt{font-size:12px;color:#4F5268;font-weight:600}.sp-fkv dd{margin:2px 0 0;font-size:14px;font-weight:600;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+.sp-freq{margin:16px 24px;padding:16px;border-radius:14px;border:1px solid #F0D9A8;background:#FFFCF5;display:grid;gap:10px}
+.sp-freq h3{margin:0;font-size:15px;font-weight:800}.sp-freq>p{margin:0}
+.sp-freq-i{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px}
+.sp-fcb{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:10px;background:#fff;border:1px solid var(--line);font-size:13.5px;cursor:pointer}
+.sp-fcb input{margin-top:2px;accent-color:#1E7A4C}
+.sp-freq-ask{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}.sp-freq-ask>span{color:#4F5268;font-weight:600}.sp-freq-ask input{width:130px;height:32px}
+.sp-fmsg{margin:0;padding:12px 14px;border-radius:10px;background:#fff;border:1px dashed #D7C79F;font:inherit;font-size:13.5px;line-height:1.6;white-space:pre-wrap}
+.sp-fact{display:flex;align-items:center;gap:8px;padding:14px 24px;border-top:1px solid var(--line)}
+.sp-fbar{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:12px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--text);font-size:14px;transition:box-shadow .2s}
+.sp-fbar.has{border-color:#F2B8AE;background:linear-gradient(90deg,#FFF4F1,#fff 60%)}
+.sp-fbar b{font-weight:800}.sp-fbar em{font-style:normal;font-weight:800;color:#A1261C}
+.sp-fbar-go{display:inline-flex;align-items:center;gap:4px;font-weight:700;font-size:13px}
+.sp-fbar:hover{box-shadow:0 6px 18px -10px rgba(161,38,28,.35)}.sp-fbar:focus-visible{outline:2px solid #1B1D2A;outline-offset:2px}
+@container (max-width:700px){.sp-fgs{grid-template-columns:minmax(0,1fr)}.sp-fg:nth-child(odd){border-right:0}}
+@media (max-width:700px){.sp-fg dl{grid-template-columns:minmax(0,1fr)}.sp-fact{flex-wrap:wrap}}
+@media (prefers-reduced-motion:reduce){.sp-spark{animation:none}}
+.sp-fm-top .sp-sub{color:#4F5268}
+.sp-fi .spl-s .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp-fbar-go{margin-left:auto;white-space:nowrap}.sp-fbar-go svg{width:16px;height:16px}
+.sp-fbar>span:not(.sp-fbar-go){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+@media (max-width:700px){.sp-fbar{flex-wrap:wrap}.sp-fbar>span:not(.sp-fbar-go){flex-basis:100%;order:3}}
+.sp-sync{color:#4F5268}
+@media (max-width:700px){.sp-fi .spl-s{flex-wrap:wrap;row-gap:3px}.sp-fi .spl-s .nm{flex-basis:calc(100% - 16px)}.sp-fm .spl{--splc:80px minmax(0,1fr) 52px}}
+/* 수업 자세히 · 수업 칸 글씨 · 칸 키움 (사용자 12-22) */
+.spd-c h3{font-size:17px}
+.spd-when b{font-size:27px}.spd-when span{font-size:15px}
+.spd-ses{gap:8px}.spd-ses li{padding:9px 14px;border-radius:12px}.spd-ses b{font-size:16.5px}.spd-ses span{font-size:14px}
+.spd-n span{padding:14px 16px;border-radius:14px;font-size:14px}.spd-n b{font-size:30px}
+.spd-dl div{padding:14px 16px;border-radius:14px}.spd-dl dt{font-size:14px}.spd-dl dd{font-size:17px;margin-top:4px}
+.spd-ppl{gap:10px}.spd-pp{padding:14px 16px;border-radius:14px;gap:3px}.spd-role{font-size:14px}.spd-pp b{font-size:20px}.spd-pp small{font-size:14px}.spd-pp.none b{font-size:17px}
+.spd-sw b{font-size:16px}.spd-sw small{font-size:14px}.spd-sw input{width:22px;height:22px}
+.spd-kd span{padding:14px 16px;border-radius:14px}.spd-kd small{font-size:14px}.spd-kd b{font-size:20px}.spd-kd em{font-size:13px}
