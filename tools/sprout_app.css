@@ -990,3 +990,23 @@ input.sp-ksn{width:100%;min-width:0;box-sizing:border-box}
 .sp-kc-have span{background:none!important;padding:0!important;color:#4F5268}
 .sp-kc-st{padding:4px 10px;border-radius:999px;background:#F1F3F6}
 .sp-kc-st.ok{background:#E6F4EC}.sp-kc-st.bad{background:#FBE4E2}.sp-kc-st.need{background:#FDF0D9}
+/* 단계를 누른 사람 색 (12-22) */
+.spd-steps li.on .dot{background:var(--pc)!important;border-color:var(--pc)!important;color:#fff}
+.spd-steps li.on small{color:var(--pc)!important}
+.spd-by{display:inline-block;margin-top:1px;padding:1px 8px;border-radius:999px;font-style:normal;font-size:11.5px;font-weight:700;color:var(--pc);background:color-mix(in srgb,var(--pc) 11%,#fff)}
+.spd-who{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:-4px 24px 16px;font-size:12.5px;color:#4F5268}
+.spd-who>span{font-weight:700;margin-right:2px}
+.spd-who i{display:inline-flex;align-items:center;gap:6px;font-style:normal;font-weight:700;color:#3E4157}
+.spd-who i::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--pc)}
+/* 설정 > 담당자 색 */
+.sp-pcs{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.sp-pcs li{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.sp-pcs .nm{display:inline-flex;align-items:center;gap:8px;min-width:7em;font-weight:700}
+.sp-pcs .nm i{width:12px;height:12px;border-radius:50%;background:var(--pc)}
+.sp-pcs .sw{display:flex;gap:6px}
+.sp-pcs .sw button{all:unset;box-sizing:border-box;width:26px;height:26px;border-radius:50%;background:var(--sw);cursor:pointer;box-shadow:inset 0 0 0 2px rgba(255,255,255,.0);transition:transform .12s}
+.sp-pcs .sw button[aria-checked="true"]{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--sw)}
+.sp-pcs .sw button:focus-visible{outline:2px solid #1B1D2A;outline-offset:3px}
+.sp-pcs .sw button:active{transform:scale(.9)}
+.spd-steps li.on::before{background:var(--pc)!important}
+#stNav>small{color:#4F5268}

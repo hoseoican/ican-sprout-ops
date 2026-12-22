@@ -5718,6 +5718,26 @@ input.sp-ksn{width:100%;min-width:0;box-sizing:border-box}
 .sp-kc-have span{background:none!important;padding:0!important;color:#4F5268}
 .sp-kc-st{padding:4px 10px;border-radius:999px;background:#F1F3F6}
 .sp-kc-st.ok{background:#E6F4EC}.sp-kc-st.bad{background:#FBE4E2}.sp-kc-st.need{background:#FDF0D9}
+/* 단계를 누른 사람 색 (12-22) */
+.spd-steps li.on .dot{background:var(--pc)!important;border-color:var(--pc)!important;color:#fff}
+.spd-steps li.on small{color:var(--pc)!important}
+.spd-by{display:inline-block;margin-top:1px;padding:1px 8px;border-radius:999px;font-style:normal;font-size:11.5px;font-weight:700;color:var(--pc);background:color-mix(in srgb,var(--pc) 11%,#fff)}
+.spd-who{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:-4px 24px 16px;font-size:12.5px;color:#4F5268}
+.spd-who>span{font-weight:700;margin-right:2px}
+.spd-who i{display:inline-flex;align-items:center;gap:6px;font-style:normal;font-weight:700;color:#3E4157}
+.spd-who i::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--pc)}
+/* 설정 > 담당자 색 */
+.sp-pcs{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.sp-pcs li{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.sp-pcs .nm{display:inline-flex;align-items:center;gap:8px;min-width:7em;font-weight:700}
+.sp-pcs .nm i{width:12px;height:12px;border-radius:50%;background:var(--pc)}
+.sp-pcs .sw{display:flex;gap:6px}
+.sp-pcs .sw button{all:unset;box-sizing:border-box;width:26px;height:26px;border-radius:50%;background:var(--sw);cursor:pointer;box-shadow:inset 0 0 0 2px rgba(255,255,255,.0);transition:transform .12s}
+.sp-pcs .sw button[aria-checked="true"]{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--sw)}
+.sp-pcs .sw button:focus-visible{outline:2px solid #1B1D2A;outline-offset:3px}
+.sp-pcs .sw button:active{transform:scale(.9)}
+.spd-steps li.on::before{background:var(--pc)!important}
+#stNav>small{color:#4F5268}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0D6D3A"><link rel="icon" type="image/png" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 </head>
@@ -11809,6 +11829,7 @@ if (!DB.sp || DB.sp.ver !== SP_VER) {
   DB.sp.cls.forEach(c => { if (c.st?.class || c.st?.kout) { const t = new Date(c.start + 'T00:00:00'), f = k => { const d = new Date(t); d.setDate(d.getDate() - k); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }; c.st.pre = c.st.pre || f(9); if (c.st.class) c.st.lms = c.st.lms || f(2); } });
 }
 if (DB.sp.kitWho == null) DB.sp.kitWho = '최수지';   /* 미리보기 예시: 교구 배송 담당자 */
+if (!CONFIG.API_URL && !DB.sp.bySeed) { const S = ['강민규', '장우진', '조용진']; DB.sp.cls.forEach((c, i) => Object.keys(c.st || {}).forEach((k, j) => { if (!c.stBy?.[k]) (c.stBy = c.stBy || {})[k] = ((k === 'pre' || k === 'post') && j % 3 === 0 ? '자동' : S[(i + j) % 3]); })); DB.sp.bySeed = 1; }   /* 미리보기 예시: 단계를 누른 사람 */
 if (!DB.sp.stock) DB.sp.stock = { '스파이크 프라임': 30, 'AIoT': 15, '맵': 6, '마스터피스': 4, '서브머지드': 4, '큐로': 30, '위즈브릭카': 12, '오즈아이': 12, '코드위즈': 15, '맵 · 장애물': 4, '금쪽이 스피커': 20, '라우터': 4, '교재': 30, '메이킹 키트': 40, '종이 교재': 40 };   /* 미리보기 예시: 처음 보유 수 */
 
 /* ── 공통 도우미 ── */
@@ -11819,12 +11840,24 @@ const spFind = id => DB.sp.cls.find(c => c.id === id) || (DB.sp.kcls || []).find
 const spNextHtml = c => { const x = SP.next(c); return x ? `<span class="sp-nx">${esc(x[1])}</span>` : '<span class="pill good">완료</span>'; };
 const spBar = c => { const S = SP.steps(c), st = c.st || {}; return `<span class="sp-bar" role="img" aria-label="${S.length}단계 중 ${SP.doneN(c)}단계 끝">${S.map(([k, l]) => `<i class="${st[k] ? 'on' : ''}" title="${l}${st[k] ? ' · ' + spMD(st[k]) : ''}"></i>`).join('')}</span>`; };
 const spPeople = c => [c.main && c.main.n ? `<b>${esc(c.main.n)}</b>` : '<span class="sp-need">주강사 배정 필요</span>', c.asst && c.asst.n ? esc(c.asst.n) : ''].filter(Boolean).join(' · ');
+/* 단계를 누른 사람 · 사람별 색(사용자 12-22: 누가 했는지 색으로). c.stBy = {단계: 이름}, 시트에서 온 단계는 「시트」, 서류가 다 들어와 끝난 단계는 「자동」
+   색은 설정 > 담당자 「담당자 색」(DB.sp.pColor = {이름: 색}), 안 정한 사람은 목록 순서대로 남은 색 */
+const SP_PCOL = [['#1E7A4C', '초록'], ['#2563C9', '파랑'], ['#7C3AED', '보라'], ['#C2410C', '주황'], ['#BE185D', '분홍'], ['#0F766E', '청록'], ['#3730A3', '남색'], ['#8A5A2B', '갈색']];
+const SP_PCOL0 = { '강민규': '#1E7A4C', '장우진': '#2563C9', '조용진': '#7C3AED' };   /* 사용자가 말한 기본값 */
+const spByMe = () => { try { return spMe() || who || sessionStorage.getItem('isprout-ops-user') || ''; } catch (e) { return ''; } };
+function spPColor(nm, map) {
+  if (!nm) return '#1E7A4C'; if (nm === '시트' || nm === '자동') return '#646A7B';
+  const M = { ...SP_PCOL0, ...(map || DB.sp.pColor || {}) }; if (M[nm]) return M[nm];
+  const S = staffList(), used = new Set(S.map(x => M[x]).filter(Boolean)), free = SP_PCOL.map(p => p[0]).filter(c => !used.has(c)), i = S.filter(x => !M[x]).indexOf(nm);
+  return free.length ? free[(i < 0 ? S.length : i) % free.length] : SP_PCOL[Math.abs([...nm].reduce((a, ch) => a + ch.charCodeAt(0), 0)) % SP_PCOL.length][0];
+}
+const spSetBy = (c, k, nm) => { c.stBy = c.stBy || {}; if (nm) c.stBy[k] = nm; else delete c.stBy[k]; };
 /* 단계 처리: 오늘 날짜로 기록 → 저장 중 표시 → 저장 + 되돌리기 알림 */
 function spMark(c, key, btn, after, msg) {
   if (btn) { btn.disabled = true; btn.dataset.l = btn.textContent; btn.textContent = '저장 중…'; }
   setTimeout(() => {
-    c.st = c.st || {}; const prev = c.st[key]; c.st[key] = spToday(); save();
-    toastUndo(msg || `${c.sch} · ${SP.SL[key]} 처리했어요`, () => { if (prev) c.st[key] = prev; else delete c.st[key]; save(); refresh(); });
+    c.st = c.st || {}; const prev = c.st[key], prevBy = c.stBy?.[key]; c.st[key] = spToday(); spSetBy(c, key, spByMe()); save();
+    toastUndo(msg || `${c.sch} · ${SP.SL[key]} 처리했어요`, () => { if (prev) c.st[key] = prev; else delete c.st[key]; spSetBy(c, key, prevBy); save(); refresh(); });
     if (after) after(); else refresh();
   }, 320);
 }
@@ -12082,9 +12115,9 @@ function spSheetApply(book, opt = {}) {
     const flags = { conf: x._conf, doc: x._doc, kout: x._kout }; ['_conf', '_doc', '_kout'].forEach(k => delete x[k]);
     if (!c) { c = { id: (x.org === SP_KW ? 'k' : 'g') + Math.random().toString(36).slice(2, 9), ...x, st: {}, kit: {}, meal: false }; const t = spToday();
       if (x.end && x.end < t) c.past = 1;   /* 가져올 때 이미 끝난 수업: 알림 · 할 일 숫자에서 뺌(사용자 12-21) */
-      Object.entries(flags).forEach(([k, on]) => { if (on) c.st[k] = x.start && x.start < t ? x.start : t; }); arr.push(c); o.nw++; return; }
+      Object.entries(flags).forEach(([k, on]) => { if (on) { c.st[k] = x.start && x.start < t ? x.start : t; spSetBy(c, k, '시트'); } }); arr.push(c); o.nw++; return; }
     const before = JSON.stringify(SP_SHEET_F.map(f => c[f])); SP_SHEET_F.forEach(f => c[f] = x[f]); c.key = x.key; c.org = x.org; c.src = x.src; if (x.memo) c.smemo = x.memo; delete c.gone; if (!('past' in c)) c.past = c.end && c.end < spToday() ? 1 : 0;
-    Object.entries(flags).forEach(([k, on]) => { if (on && !c.st?.[k]) { c.st = c.st || {}; c.st[k] = spToday(); } });
+    Object.entries(flags).forEach(([k, on]) => { if (on && !c.st?.[k]) { c.st = c.st || {}; c.st[k] = spToday(); spSetBy(c, k, '시트'); } });
     if (before !== JSON.stringify(SP_SHEET_F.map(f => c[f]))) o.ch++; });
   [[DB.sp.cls, res.hs], [DB.sp.kcls, res.kw]].forEach(([arr, o]) => arr.forEach(c => { if (c.key && !seen.has(c.key) && !c.gone) { c.gone = 1; o.gone++; } }));
   DB.sp.sheetSync = { at: new Date().toISOString().slice(0, 16).replace('T', ' '), ...res, rows: R.length };
@@ -12520,7 +12553,7 @@ function spDocsApply(list, opt = {}) {   /* opt.quiet = 알림 없이(미리보�
     const c = C[0]; if (!c) return;
     c.docs = c.docs || {}; c.docs[w] = c.docs[w] || {}; const g = c.docs[w][nm] = c.docs[w][nm] || {};
     const add = (x.docs || [x.doc]).filter(Boolean).filter(d => !g[d]); add.forEach(d => { g[d] = at; k++; });
-    const s = spDocState(c, w), fin = s.all && !c.st?.[w]; if (fin) { c.st = c.st || {}; c.st[w] = s.last; }
+    const s = spDocState(c, w), fin = s.all && !c.st?.[w]; if (fin) { c.st = c.st || {}; c.st[w] = s.last; spSetBy(c, w, '자동'); }
     if (add.length) got.push({ id: `${c.id}|${w}|${nm}|${Date.now().toString(36)}${got.length}`, cid: c.id, sch: c.sch, name: nm, w, docs: add, at, fin, left: s.need - s.got });
   });
   /* 새로 들어온 강사 서류 → 새싹 매니저 알림(DB.sp.docIn, 14일 지난 것은 정리) + 종 흔들기 · 알림 한 줄 */
@@ -12562,7 +12595,9 @@ function spDetail(c) {
     <span class="spd-hb">${c.org === SP_KW ? `<a class="btn sm" href="${esc(SP_SHEET_URL)}" target="_blank" rel="noopener">시트에서 고치기 ↗</a>` : `<button type="button" class="btn sm" id="spDE">${ic('edit')}수업 고치기</button>`}<button type="button" class="btn sm" id="spDX">${ic('x')}닫기</button></span></header>
    <ol class="spd-steps">${S.map(([k, l], i) => { const on = !!st[k], kit = SP.KIT_STEP[k], ds = (k === 'pre' || k === 'post') ? spDocState(c, k) : null;   /* 순서 없이 아무 단계나 처리(맡은 사람이 먼저 끝내면 먼저 완료) */
      const sub = on ? spMD(st[k]) : c.org === SP_KW ? '미처리' : kit ? '교구 관리에서' : ds?.need ? `서류 ${ds.got}/${ds.need}` : '누르면 완료';
-     return `<li class="${on ? 'on' : ''}"><button type="button" class="spd-sb" data-sk="${k}" aria-pressed="${on}" aria-label="${l} ${on ? spMD(st[k]) + ' 끝남, 누르면 되돌리기' : kit ? '교구 관리에서 처리' : '누르면 처리'}"><span class="dot" aria-hidden="true">${on ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : i + 1}</span><b>${l}</b><small class="num">${sub}</small></button></li>`; }).join('')}</ol>
+     const by = on ? (c.stBy || {})[k] || '' : '';
+     return `<li class="${on ? 'on' : ''}" style="--pc:${spPColor(by)}"><button type="button" class="spd-sb" data-sk="${k}" aria-pressed="${on}" aria-label="${l} ${on ? spMD(st[k]) + (by ? ` ${by}` : '') + ' 끝남, 누르면 되돌리기' : kit ? '교구 관리에서 처리' : '누르면 처리'}"><span class="dot" aria-hidden="true">${on ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : i + 1}</span><b>${l}</b><small class="num">${sub}</small>${by ? `<em class="spd-by">${esc(by)}</em>` : ''}</button></li>`; }).join('')}</ol>
+   ${(() => { const P = [...new Set(S.map(([k]) => st[k] && (c.stBy || {})[k]).filter(Boolean))]; return P.length ? `<p class="spd-who"><span>처리한 사람</span>${P.map(x => `<i style="--pc:${spPColor(x)}">${esc(x)}</i>`).join('')}</p>` : ''; })()}
    <div class="spd-g">
     <section class="spd-c"><h3>수업</h3>
      <div class="spd-when"><b class="num">${spMD(c.start)} – ${spMD(c.end)}</b><span>${c.ses}차시 · ${ses.length}회</span></div>
@@ -12588,7 +12623,7 @@ function spDetailBind(box, c) {
       toastUndo(`${nm} · ${d} 안 냄으로 바꿨어요`, () => { c.docs[w][nm][d] = at; save(); refresh(); }); });
     b.disabled = true; b.querySelector('small').textContent = '저장 중…';
     setTimeout(() => { c.docs = c.docs || {}; c.docs[w] = c.docs[w] || {}; (c.docs[w][nm] = c.docs[w][nm] || {})[d] = spToday(); (c.docM = c.docM || {})[key] = 1;
-      const s = spDocState(c, w), fin = s.all && !c.st?.[w]; if (fin) { c.st = c.st || {}; c.st[w] = spToday(); }
+      const s = spDocState(c, w), fin = s.all && !c.st?.[w]; if (fin) { c.st = c.st || {}; c.st[w] = spToday(); spSetBy(c, w, '자동'); }
       save(); refresh(); again(); toastUndo(`${nm} · ${d} 받음으로 표시했어요${fin ? ` · ${w === 'pre' ? '사전' : '사후'} 서류 단계 완료` : ''}`, () => { delete c.docs[w][nm][d]; delete c.docM[key]; if (fin) delete c.st[w]; save(); refresh(); }); }, 250); });
   if (c.org === SP_KW) {   /* 강원대학교(컨소시엄) 수업은 보기 전용: 단계 · 서류 · 도시락 단추를 잠금 */
     $$('[data-sk],[data-dk],#spMeal', box).forEach(b => { b.disabled = true; b.title = '강원대학교 데이터는 보기 전용이에요'; });
@@ -12601,7 +12636,7 @@ function spDetailBind(box, c) {
     if (!done && SP.KIT_STEP[k]) return spToKit(c);
     if (!done) { b.disabled = true; sub.textContent = '저장 중…'; return spMark(c, k, null); }
     if (!armed) { armed = true; b.classList.add('arm'); sub.textContent = '한 번 더 누르면 되돌려요'; setTimeout(() => { if (document.contains(b) && armed) { armed = false; b.classList.remove('arm'); sub.textContent = spMD(c.st[k]); } }, 2600); return; }
-    b.disabled = true; sub.textContent = '저장 중…'; setTimeout(() => { delete c.st[k]; save(`${SP.SL[k]} 처리를 되돌렸어요`); refresh(); }, 320); }; });
+    b.disabled = true; sub.textContent = '저장 중…'; setTimeout(() => { delete c.st[k]; spSetBy(c, k, ''); save(`${SP.SL[k]} 처리를 되돌렸어요`); refresh(); }, 320); }; });
   $('#spMeal', box).onchange = e => { c.meal = e.target.checked; save(c.meal ? '도시락 준비 학교로 표시했어요' : '도시락 표시를 뺐어요'); refresh(); };
 }
 
@@ -12739,7 +12774,7 @@ function spKitEditBind(el, c) {
       c.kit = c.kit || {}; c.st = c.st || {};
       const auto = SP.kitAuto(c); if (JSON.stringify(L) === JSON.stringify(auto)) delete c.kit.items; else c.kit.items = L;
       const sd = v('spKSend'), bd = v('spKBack'); if (sd && sd !== SP.sendAuto(c)) c.kit.sendAt = sd; else delete c.kit.sendAt; if (bd && bd !== SP.backAuto(c)) c.kit.backAt = bd; else delete c.kit.backAt;
-      ['kout', 'kin'].forEach((k, i) => { const x = v(i ? 'spKIn' : 'spKOut'); if (x) c.st[k] = x; else delete c.st[k]; });
+      ['kout', 'kin'].forEach((k, i) => { const x = v(i ? 'spKIn' : 'spKOut'); if (x) { if (c.st[k] !== x) spSetBy(c, k, spByMe()); c.st[k] = x; } else { delete c.st[k]; spSetBy(c, k, ''); } });
       if (c.st.kin && !c.st.kout) c.st.kout = c.st.kin;   /* 반납만 있고 배송이 없으면 배송도 같은 날로 */
       if ($('#spKVen', box).checked) c.kit.vendor = true; else delete c.kit.vendor;
       const m = v('spKMemo').trim(); if (m) c.kit.memo = m; else delete c.kit.memo;
@@ -13033,7 +13068,10 @@ function spDocSetBody() {
 }
 const SP_SETWIRE0 = setWire;
 setWire = function (w) {
-  SP_SETWIRE0(w); if (SET.tab !== 'spdoc') return; const L = SET.d.docCfg;
+  SP_SETWIRE0(w);
+  if (SET.tab === 'staff') $$('[data-pcol]', w).forEach(b => b.onclick = () => { const nm = b.dataset.pcol; SET.d.pColor = { ...(SET.d.pColor || {}), [nm]: b.dataset.hx };
+    $$(`[data-pcol="${CSS.escape(nm)}"]`, w).forEach(x => x.setAttribute('aria-checked', String(x === b))); const t = b.closest('li')?.querySelector('.nm'); if (t) t.style.setProperty('--pc', b.dataset.hx); setBar(); });
+  if (SET.tab !== 'spdoc') return; const L = SET.d.docCfg;
   const keep = () => { const a = document.activeElement, k = a && (a.dataset.di != null ? `[data-di="${a.dataset.di}"][data-df="${a.dataset.df}"][data-dv="${CSS.escape(a.dataset.dv)}"]` : a.dataset.dn != null ? `[data-dn="${a.dataset.dn}"]` : ''); setPaint(false); if (k) $(k, $('#stBody'))?.focus(); };
   $$('[data-df]', w).forEach(b => b.onclick = () => { const d = L[+b.dataset.di], f = b.dataset.df, v = b.dataset.dv;
     if (f === 'prog') d.prog = !v ? [] : d.prog.includes(v) ? d.prog.filter(x => x !== v) : [...d.prog, v];
@@ -13047,14 +13085,15 @@ setWire = function (w) {
 };
 /* 설정 > 담당자에 「교구 배송 담당자」 한 명 고르기(저장 단추로 같이 저장) */
 const SP_SETNOW0 = setNow, SP_SETAPPLY0 = setApply, SP_SETBODY0 = setBody;
-setNow = function () { return { ...SP_SETNOW0(), kitWho: spKitWho(), docCfg: JSON.parse(JSON.stringify(spDocCfg())) }; };
-setApply = function (d) { SP_SETAPPLY0(d); DB.sp.kitWho = d.kitWho || '';
+setNow = function () { return { ...SP_SETNOW0(), kitWho: spKitWho(), docCfg: JSON.parse(JSON.stringify(spDocCfg())), pColor: { ...(DB.sp.pColor || {}) } }; };
+setApply = function (d) { SP_SETAPPLY0(d); DB.sp.kitWho = d.kitWho || ''; DB.sp.pColor = { ...(d.pColor || {}) };
   if (d.docCfg) { DB.sp.docCfg = JSON.parse(JSON.stringify(d.docCfg)).filter(x => String(x.n).trim()); DB.sp.cls.forEach(c => ['pre', 'post'].forEach(w => { const s = spDocState(c, w); if (s.all && !c.st?.[w]) { c.st = c.st || {}; c.st[w] = s.last; } })); } };
 setBody = function () {
   if (SET.tab === 'spdoc') return spDocSetBody();
   const h = SP_SETBODY0(); if (SET.tab !== 'staff') return h; const d = SET.d, S = d.staff, w = d.kitWho || '';
   const box = chips('kitWho', [['', '정하지 않음'], ...S.map(x => [x, x]), ...(w && !S.includes(w) ? [[w, w + '(목록에 없음)']] : [])], w, false, '교구 배송 담당자');
-  return h.replace(/(<div class="st-add">)/, `${row('교구 배송 담당자', '교구를 보내는 사람 한 명이에요. 새싹 매니저 배송 알림과 현황 센터 교구대장에 이 이름이 떠요', box, 'sp-setkit')}$1`);
+  const pc = `<ul class="sp-pcs">${S.map(x => { const cur = spPColor(x, d.pColor); return `<li><span class="nm" style="--pc:${cur}"><i></i>${esc(x)}</span><span class="sw" role="radiogroup" aria-label="${esc(x)} 색">${SP_PCOL.map(([hx, l]) => `<button type="button" role="radio" data-pcol="${esc(x)}" data-hx="${hx}" aria-checked="${cur === hx}" aria-label="${l}" title="${l}" style="--sw:${hx}"></button>`).join('')}</span></li>`; }).join('')}</ul>`;
+  return h.replace(/(<div class="st-add">)/, `${row('교구 배송 담당자', '교구를 보내는 사람 한 명이에요. 새싹 매니저 배송 알림과 현황 센터 교구대장에 이 이름이 떠요', box, 'sp-setkit')}${row('담당자 색', '수업 단계를 누르면 누른 사람의 색과 이름이 단계에 남아요. 시트에서 온 단계 · 서류가 다 들어와 끝난 단계는 회색이에요', pc, 'sp-setpc')}$1`);
 };
 /* 수업 자세히에서 교구 단계를 누르면: 교구 관리의 그 수업 줄로 */
 function spToKit(c) { SP_KT = !c.st?.kout ? 'prep' : !c.st?.kin ? 'out' : 'done'; SP_KP = '전체'; SP_KHL = c.id; if (location.hash.slice(1) === 'kits') refresh(); else location.hash = 'kits'; }
