@@ -11844,7 +11844,10 @@ const SP = (() => {
 
 /* ── 예시 수업 (미리보기 · 실제 운영 전). ver가 바뀌면 다시 넣음 ── */
 const SP_VER = 'sp-2026-12-17-3';
-if (!DB.sp || DB.sp.ver !== SP_VER) {
+/* 실제 운영(config.js ICAN_API 있음)에서는 예시를 넣지 않음. 이 브라우저에 미리보기 때 자료가 남아 있으면 한 번 비우고 시작(DB.sp.live) — 서버로 예시가 올라가지 않게 */
+const SP_DEMO = !CONFIG.API_URL;
+if (!SP_DEMO && !DB.sp?.live) DB.sp = { ver: SP_VER, cls: [], kcls: [], live: 1, docSeed: 1, docInSeed: 1, appsSeed: 1, bySeed: 1, apps: [], stock: {} };
+if (SP_DEMO && (!DB.sp || DB.sp.ver !== SP_VER)) {
   const D = (m, d) => `20${m >= 9 ? 26 : 27}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
   const c = (id, no, reg, area, sch, prog, topic, s, e, sched, ses, n, tn, main, asst, place, dev, st, kit, meal) =>
     ({ id, no, reg, area, sch, prog, topic, start: s, end: e, sched, ses, n, tn, main, asst, place, dev, st, kit: kit || {}, meal: !!meal, memo: '' });
@@ -11885,9 +11888,9 @@ if (!DB.sp || DB.sp.ver !== SP_VER) {
   ] };
   DB.sp.cls.forEach(c => { if (c.st?.class || c.st?.kout) { const t = new Date(c.start + 'T00:00:00'), f = k => { const d = new Date(t); d.setDate(d.getDate() - k); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }; c.st.pre = c.st.pre || f(9); if (c.st.class) c.st.lms = c.st.lms || f(2); } });
 }
-if (DB.sp.kitWho == null) DB.sp.kitWho = '최수지';   /* 미리보기 예시: 교구 배송 담당자 */
+if (DB.sp.kitWho == null) DB.sp.kitWho = SP_DEMO ? '최수지' : '';   /* 미리보기 예시: 교구 배송 담당자 */
 if (!CONFIG.API_URL && !DB.sp.bySeed) { const S = ['강민규', '장우진', '조용진']; DB.sp.cls.forEach((c, i) => Object.keys(c.st || {}).forEach((k, j) => { if (!c.stBy?.[k]) (c.stBy = c.stBy || {})[k] = ((k === 'pre' || k === 'post') && j % 3 === 0 ? '자동' : S[(i + j) % 3]); })); DB.sp.bySeed = 1; }   /* 미리보기 예시: 단계를 누른 사람 */
-if (!DB.sp.stock) DB.sp.stock = { '스파이크 프라임': 30, 'AIoT': 15, '맵': 6, '마스터피스': 4, '서브머지드': 4, '큐로': 30, '위즈브릭카': 12, '오즈아이': 12, '코드위즈': 15, '맵 · 장애물': 4, '금쪽이 스피커': 20, '라우터': 4, '교재': 30, '메이킹 키트': 40, '종이 교재': 40 };   /* 미리보기 예시: 처음 보유 수 */
+if (!DB.sp.stock && SP_DEMO) DB.sp.stock = { '스파이크 프라임': 30, 'AIoT': 15, '맵': 6, '마스터피스': 4, '서브머지드': 4, '큐로': 30, '위즈브릭카': 12, '오즈아이': 12, '코드위즈': 15, '맵 · 장애물': 4, '금쪽이 스피커': 20, '라우터': 4, '교재': 30, '메이킹 키트': 40, '종이 교재': 40 };   /* 미리보기 예시: 처음 보유 수 */
 
 /* ── 공통 도우미 ── */
 const spToday = () => { const d = TODAY; return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -12262,7 +12265,7 @@ function spFormIssues(o) {
 let SP_FSEL = '', SP_FT = 'todo', SP_FQ = '', SP_FP = '전체', SP_FREQ = '';   /* 고른 신청 · 탭 · 학교명 · 프로그램 · 보완 요청 쓰는 중 */
 const SP_FST = { new: ['새 신청', 'bad'], changed: ['고쳐서 다시 냄', 'warn'], check: ['검토 중', 'mute'], req: ['보완 요청', 'warn'], done: ['등록함', 'good'], skip: ['넘김', 'mute'] };
 VIEWS.apply = (el) => {
-  if (!DB.sp.formRows && SP_FORM_SAMPLE) spFormSeed();
+  if (SP_DEMO && !DB.sp.formRows && SP_FORM_SAMPLE) spFormSeed();
   const R = DB.sp.formRows || [], F = DB.sp.form || {}, fs = o => F[o.key] || { st: 'check' };
   const TABS = [['todo', '처리할 것', o => spFormTodo(fs(o))], ['new', '새 신청', o => ['new', 'changed'].includes(fs(o).st)], ['req', '보완 요청', o => fs(o).st === 'req'], ['check', '검토 중', o => fs(o).st === 'check'], ['done', '등록함', o => fs(o).st === 'done'], ['all', '모두', () => true]];
   const tf = (TABS.find(t => t[0] === SP_FT) || TABS[0])[2];
@@ -13763,7 +13766,7 @@ VIEWS.docs = (el) => {
 (() => { const r = ROUTES.find(x => x.id === 'docs'); if (r) r.cnt = () => spDocUnseen(); })();
 
 spAppsSeed();
-if (!DB.sp.formRows && SP_FORM_SAMPLE) { spFormSeed(); save && 0; }   /* 미리보기: 사전 정보 신청 예시 */
+if (SP_DEMO && !DB.sp.formRows && SP_FORM_SAMPLE) spFormSeed();   /* 미리보기: 사전 정보 신청 예시 */
 
 /* 새싹 매니저 단추가 화면을 열 때 필요한 상태(사이트 신청 칸 펼치기 · 서류 시기)는 누를 때만 바꿈 */
 document.addEventListener('click', e => { const a = e.target.closest?.('[data-mg-apps],[data-mg-dw]'); if (!a) return;
