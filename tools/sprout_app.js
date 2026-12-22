@@ -1660,47 +1660,52 @@ hubSchedApply = function (list) {
 /* ───────── 강사 서류 메뉴 (사용자 요청 12-20): 강의 전 · 강의 후 두 갈래만 ─────────
    강사 지원센터로 들어온 서류(DB.sp.docIn)를 시기별로 보여 주고, 시기마다 구글 드라이브 폴더 바로가기(DB.sp.docFolders = {pre, post}).
    캔이 매니저 알림과 같은 자료라 따로 쌓지 않음. 화면을 보면 그 시기 새 서류는 확인한 것으로(메뉴 숫자 줄어듦) */
-let SP_DW = 'pre', SP_DFE = '';   /* 보고 있는 시기, 폴더 주소 고치는 중인 시기 */
+let SP_DW = 'all', SP_DFE = '';   /* 보고 있는 시기, 폴더 주소 고치는 중인 시기 */
 const spDocUnseen = w => (DB.sp.docIn || []).filter(x => !x.seen && (!w || x.w === w)).length;
 VIEWS.docs = (el) => {
-  const F = DB.sp.docFolders || {}, W = { pre: '강의 전', post: '강의 후' }, L = (DB.sp.docIn || []).filter(x => x.w === SP_DW).sort((a, b) => b.at.localeCompare(a.at));
-  const miss = DB.sp.cls.filter(c => { const s = spDocState(c, SP_DW); return s.need && !s.all && (SP_DW === 'pre' ? c.start >= spToday() || !c.st?.class : c.st?.class || c.end < spToday()); });
+  /* SP_DW: all(전체 · 강의 전 + 강의 후 함께, 사용자 12-22) | pre | post */
+  const F = DB.sp.docFolders || {}, W = { all: '전체', pre: '강의 전', post: '강의 후' }, WS = SP_DW === 'all' ? ['pre', 'post'] : [SP_DW], ALL = SP_DW === 'all';
+  const L = (DB.sp.docIn || []).filter(x => WS.includes(x.w)).sort((a, b) => b.at.localeCompare(a.at));
+  const missW = (c, w) => { const s = spDocState(c, w); return s.need && !s.all && (w === 'pre' ? c.start >= spToday() || !c.st?.class : c.st?.class || c.end < spToday()); };
+  const stOf = c => WS.reduce((o, w) => { const s = spDocState(c, w); o.got += s.got; o.need += s.need; if (missW(c, w)) o.left.push(`${W[w]} ${s.need - s.got}개`); return o; }, { got: 0, need: 0, left: [] });
+  const miss = DB.sp.cls.filter(c => WS.some(w => missW(c, w)));
   const byDay = L.reduce((a, x) => ((a[x.at] = a[x.at] || []).push(x), a), {});
   const folder = w => { const u = F[w];
     return SP_DFE === w ? `<div class="sp-dfe"><label class="sp-kd2 w"><span>${W[w]} 서류 드라이브 폴더 주소</span><input class="st-in" id="spDfU" value="${esc(u || '')}" placeholder="https://drive.google.com/drive/folders/…" autocomplete="off"></label>
         <span class="sp"></span><button type="button" class="btn sm ghost" id="spDfX">닫기</button><button type="button" class="btn sm p" id="spDfS">저장</button></div>`
       : `<div class="sp-dfb">${u ? `<a class="btn p sp-dfo" href="${esc(u)}" target="_blank" rel="noopener">${ic('link')}${W[w]} 서류 폴더 열기<span aria-hidden="true">↗</span></a>` : `<span class="sp-sub">아직 연결하지 않았어요</span>`}
-        <button type="button" class="btn sm ghost" id="spDfE">${u ? '폴더 주소 바꾸기' : `${ic('plus')}폴더 연결하기`}</button></div>`; };
+        <button type="button" class="btn sm ghost" data-dfe="${w}">${u ? '폴더 주소 바꾸기' : `${ic('plus')}폴더 연결하기`}</button></div>`; };
   el.innerHTML = `<div class="sp-docs">
-   <div class="sp-krow1"><div class="seg sp-kv" role="tablist" aria-label="서류 시기">${['pre', 'post'].map(w => `<button type="button" role="tab" class="seg-b" data-dw="${w}" aria-selected="${SP_DW === w}">${W[w]}${spDocUnseen(w) ? `<span class="sp-new num">${spDocUnseen(w)}</span>` : ''}</button>`).join('')}</div>
+   <div class="sp-krow1"><div class="seg sp-kv" role="tablist" aria-label="서류 시기">${['all', 'pre', 'post'].map(w => { const u = w === 'all' ? spDocUnseen('pre') + spDocUnseen('post') : spDocUnseen(w); return `<button type="button" role="tab" class="seg-b" data-dw="${w}" aria-selected="${SP_DW === w}">${W[w]}${u ? `<span class="sp-new num">${u}</span>` : ''}</button>`; }).join('')}</div>
 </div>
-   <div class="kpis sp-skpi">${[['새로 들어온 서류', L.filter(x => dday(x.at) >= -7).reduce((a, x) => a + x.docs.length, 0), '개', '최근 7일 · 강사 지원센터'], ['낸 강사', new Set(L.map(x => x.sch + x.name)).size, '명', `${W[SP_DW]} 서류를 낸 강사`],
-      ['다 낸 수업', DB.sp.cls.filter(c => spDocState(c, SP_DW).all).length, '건', `${W[SP_DW]} 서류가 모두 들어온 수업`], ['덜 들어온 수업', miss.length, '건', miss.slice(0, 2).map(c => c.sch).join(' · ') || '모두 들어왔어요']]
+   <div class="kpis sp-skpi">${[['새로 들어온 서류', L.filter(x => dday(x.at) >= -7).reduce((a, x) => a + x.docs.length, 0), '개', '최근 7일 · 강사 지원센터'], ['낸 강사', new Set(L.map(x => x.sch + x.name)).size, '명', ALL ? '서류를 낸 강사' : `${W[SP_DW]} 서류를 낸 강사`],
+      ['다 낸 수업', DB.sp.cls.filter(c => WS.every(w => { const d = spDocState(c, w); return d.all || !d.need; }) && WS.some(w => spDocState(c, w).need)).length, '건', ALL ? '강의 전 · 후 서류가 모두 들어온 수업' : `${W[SP_DW]} 서류가 모두 들어온 수업`], ['덜 들어온 수업', miss.length, '건', miss.slice(0, 2).map(c => c.sch).join(' · ') || '모두 들어왔어요']]
      .map(([lb, v, u, sub]) => `<div class="kpi"><span class="lb">${lb}</span><span class="v"><b class="num">${n(v)}</b><small>${u}</small></span><span class="sub">${esc(sub)}</span></div>`).join('')}</div>
    <div class="sp-dg">
-    <section class="card"><div class="card-h"><h2>들어온 서류</h2><span class="sp-sub">${W[SP_DW]} · 강사 지원센터에서 낸 것 · 최근 14일</span></div>
+    <section class="card"><div class="card-h"><h2>들어온 서류</h2><span class="sp-sub">${ALL ? '강의 전 · 후' : W[SP_DW]} · 강사 지원센터에서 낸 것 · 최근 14일</span></div>
      ${L.length ? Object.entries(byDay).map(([d, X]) => `<div class="sp-dday"><h3>${d === spToday() ? '오늘' : spMD(d)}<small class="num">${X.length}건</small></h3><ul class="sp-din">${X.map(x => `<li class="${x.seen ? '' : 'new'}">
-       <div><b>${esc(x.sch)}</b> <span class="sp-sub">${esc(x.name)} 강사</span>${x.seen ? '' : '<em class="sp-new">새로</em>'}</div>
+       <div>${ALL ? `<span class="sp-dwt ${x.w}">${W[x.w]}</span>` : ''}<b>${esc(x.sch)}</b> <span class="sp-sub">${esc(x.name)} 강사</span>${x.seen ? '' : '<em class="sp-new">새로</em>'}</div>
        <div class="sp-dchips">${x.docs.map(t => `<span>${esc(t)}</span>`).join('')}</div>
        <div class="sp-dst">${x.fin ? '<span class="pill good">모두 냄</span>' : x.left ? `<span class="pill warn">남은 ${x.left}개</span>` : ''}<button type="button" class="btn sm ghost" data-dgo="${x.cid}">수업 보기 ${ic('r')}</button></div></li>`).join('')}</ul></div>`).join('')
-       : `<p class="sp-kd">아직 들어온 ${W[SP_DW]} 서류가 없어요</p>`}
-     <div class="sp-dfold"><div class="sp-dfi" aria-hidden="true">${ic('doc')}</div><div class="sp-dft"><b>${W[SP_DW]} 서류 드라이브 폴더</b><small>서류 파일은 이 폴더에서 열어 보고 관리해요</small></div>${folder(SP_DW)}</div></section>
-    <section class="card"><div class="card-h"><h2>덜 들어온 수업</h2><span class="sp-sub">${W[SP_DW]} 서류 · 낸 수 / 낼 수</span></div>
-     ${miss.length ? `<ul class="sp-dmiss">${miss.sort((a, b) => a.start.localeCompare(b.start)).map(c => { const s = spDocState(c, SP_DW); return `<li><button type="button" data-dgo="${c.id}"><span><b>${esc(c.sch)}</b><small>${esc(spProg(c).n)} · ${spMD(c.start)} ~ ${spMD(c.end)}</small></span><span class="sp-pf-sb"><i style="width:${s.got / s.need * 100}%"></i></span><b class="num">${s.got}<small>/${s.need}</small></b></button></li>`; }).join('')}</ul>` : '<p class="sp-kd">모든 수업의 서류가 들어왔어요</p>'}</section>
+       : `<p class="sp-kd">아직 들어온 ${ALL ? '' : W[SP_DW] + ' '}서류가 없어요</p>`}
+     <div class="sp-dfolds">${WS.map(w => `<div class="sp-dfold"><div class="sp-dfi" aria-hidden="true">${ic('doc')}</div><div class="sp-dft"><b>${W[w]} 서류 드라이브 폴더</b><small>서류 파일은 이 폴더에서 열어 보고 관리해요</small></div>${folder(w)}</div>`).join('')}</div></section>
+    <section class="card"><div class="card-h"><h2>덜 들어온 수업</h2><span class="sp-sub">${ALL ? '강의 전 · 후' : W[SP_DW]} 서류 · 낸 수 / 낼 수</span></div>
+     ${miss.length ? `<ul class="sp-dmiss">${miss.sort((a, b) => a.start.localeCompare(b.start)).map(c => { const s = stOf(c); return `<li><button type="button" data-dgo="${c.id}"><span><b>${esc(c.sch)}</b><small>${esc(spProg(c).n)} · ${spMD(c.start)} ~ ${spMD(c.end)}</small>${ALL && s.left.length ? `<small class="lf">남은 서류 · ${s.left.join(' · ')}</small>` : ''}</span><span class="sp-pf-sb"><i style="width:${s.got / s.need * 100}%"></i></span><b class="num">${s.got}<small>/${s.need}</small></b></button></li>`; }).join('')}</ul>` : '<p class="sp-kd">모든 수업의 서류가 들어왔어요</p>'}</section>
    </div>
    <p class="sp-demo">서류 파일은 드라이브 폴더에서 관리해요. 여기서는 누가 무엇을 냈는지만 보여 줘요. 수업별로 낼 서류는 설정 > 강사 서류에서 정하고, 따로 받은 서류는 수업 자세히에서 체크하면 돼요.</p></div>`;
   $$('[data-dw]', el).forEach(b => b.onclick = () => { SP_DW = b.dataset.dw; SP_DFE = ''; VIEWS.docs(el); $(`[data-dw="${SP_DW}"]`, el)?.focus(); });
   $$('[data-dgo]', el).forEach(b => b.onclick = () => spDrOpen(b.dataset.dgo));
-  const fe = $('#spDfE', el); if (fe) fe.onclick = () => { SP_DFE = SP_DW; VIEWS.docs(el); $('#spDfU', el)?.focus(); };
-  const fx = $('#spDfX', el); if (fx) fx.onclick = () => { SP_DFE = ''; VIEWS.docs(el); $('#spDfE', el)?.focus(); };
+  $$('[data-dfe]', el).forEach(b => b.onclick = () => { SP_DFE = b.dataset.dfe; VIEWS.docs(el); $('#spDfU', el)?.focus(); });
+  const fx = $('#spDfX', el); if (fx) fx.onclick = () => { const w = SP_DFE; SP_DFE = ''; VIEWS.docs(el); $(`[data-dfe="${w}"]`, el)?.focus(); };
+  const FW = SP_DFE;   /* 고치는 중인 폴더(강의 전 / 후) */
   const fs = $('#spDfS', el); if (fs) { const go = () => { const u = $('#spDfU', el).value.trim(); fs.disabled = true; fs.textContent = '저장 중…';
-      setTimeout(() => { const prev = { ...(DB.sp.docFolders || {}) }; DB.sp.docFolders = { ...prev, [SP_DW]: u }; if (!u) delete DB.sp.docFolders[SP_DW]; SP_DFE = ''; save(); VIEWS.docs(el);
-        toastUndo(u ? `${W[SP_DW]} 서류 폴더를 연결했어요` : `${W[SP_DW]} 서류 폴더 연결을 풀었어요`, () => { DB.sp.docFolders = prev; save(); refresh(); }); }, 300); };
+      setTimeout(() => { const prev = { ...(DB.sp.docFolders || {}) }; DB.sp.docFolders = { ...prev, [FW]: u }; if (!u) delete DB.sp.docFolders[FW]; SP_DFE = ''; save(); VIEWS.docs(el);
+        toastUndo(u ? `${W[FW]} 서류 폴더를 연결했어요` : `${W[FW]} 서류 폴더 연결을 풀었어요`, () => { DB.sp.docFolders = prev; save(); refresh(); }); }, 300); };
     fs.onclick = () => { const u = $('#spDfU', el).value.trim();
       if (u && !/^https:\/\/(drive|docs)\.google\.com\//.test(u)) { toast('구글 드라이브 폴더 주소(https://drive.google.com/…)를 넣어 주세요'); $('#spDfU', el).focus(); return; }
-      if (F[SP_DW] && u !== F[SP_DW]) return spArm(fs, u ? '주소를 바꿔요 · 한 번 더 누르면 저장' : '연결을 풀어요 · 한 번 더 누르면 저장', go); go(); }; }
+      if (F[FW] && u !== F[FW]) return spArm(fs, u ? '주소를 바꿔요 · 한 번 더 누르면 저장' : '연결을 풀어요 · 한 번 더 누르면 저장', go); go(); }; }
   /* 본 시기의 새 서류는 확인한 것으로(메뉴 숫자 · 탭 숫자 줄어듦), 이번 화면에는 「새로」 표시를 남김 */
-  const un = (DB.sp.docIn || []).filter(x => x.w === SP_DW && !x.seen); if (un.length) { un.forEach(x => x.seen = 1); save(); }
+  const un = (DB.sp.docIn || []).filter(x => WS.includes(x.w) && !x.seen); if (un.length) { un.forEach(x => x.seen = 1); save(); }
 };
 
 /* ───────── 캔이 매니저를 옆 메뉴 아래(사업 현황 센터 위)로, 위쪽 종은 없앰 (사용자 요청 12-18) ─────────

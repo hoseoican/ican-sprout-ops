@@ -861,3 +861,15 @@ input.sp-ksn{width:100%;min-width:0;box-sizing:border-box}
 @media (max-width:420px){.sp-bud-sec{grid-template-columns:minmax(0,1fr)}}
 .sp-bud-no{margin:8px 0;font-size:14px;color:#4F5268}
 @media (prefers-reduced-motion:reduce){.sp-bud-bar i{animation:none}}
+/* 운영현황 왼쪽 학교 · 프로그램 목록 글씨 키움(사용자 12-22) */
+.sp-ops .sn-gh{font-size:14.5px;padding:4px 6px 10px}
+.sp-ops .sn-lg{font-size:13.5px}
+.sp-ops .sn-i{font-size:16px;padding:10px 11px;gap:8px}
+.sp-ops .sn-i small{font-size:14.5px}
+/* 강사 서류 「전체」 보기: 시기 표시 · 폴더 두 칸 (12-22) */
+.sp-dwt{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;margin-right:8px;vertical-align:1px;background:#E3F3EA;color:#14653D}
+.sp-dwt.post{background:#E8EEF9;color:#284B8F}
+.sp-dfold+.sp-dfold{margin-top:10px}
+.sp-dfolds{margin-top:auto;display:grid;gap:10px}.sp-dfolds .sp-dfold{margin-top:0!important}
+.sp-dmiss small.lf{display:block;color:#8A4B00;font-weight:600}
+.sp-dg{align-items:start}.sp-dfolds{margin-top:16px}
