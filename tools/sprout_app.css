@@ -733,7 +733,7 @@ input.sp-ksn{width:100%;min-width:0;box-sizing:border-box}
 
 /* 강사 서류 메뉴 (12-20) */
 .sp-docs{display:grid;gap:16px}
-.sp-new{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:6px;border-radius:99px;background:#C0392B;color:#fff;font-size:11.5px;font-weight:900;font-style:normal}
+.sp-nb{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:6px;border-radius:99px;background:#C0392B;color:#fff;font-size:11.5px;font-weight:900;font-style:normal}
 .sp-dfb{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .sp-dfo{height:42px;padding:0 16px;font-weight:800;display:inline-flex;align-items:center;gap:8px;text-decoration:none}.sp-dfo svg{width:16px;height:16px}
 .sp-dfe{display:flex;align-items:end;gap:8px;flex:1;min-width:300px;max-width:720px}.sp-dfe .sp-kd2{flex:1}
@@ -744,7 +744,7 @@ input.sp-ksn{width:100%;min-width:0;box-sizing:border-box}
 .sp-din{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .sp-din li{display:grid;grid-template-columns:minmax(140px,auto) minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--card2)}
 .sp-din li.new{background:#EEF7F1;box-shadow:inset 3px 0 0 #2E9E62}
-.sp-din li .sp-new{background:#1E7A4C;height:18px;font-size:11px}
+.sp-din li .sp-din .sp-nb{background:#1E7A4C;height:18px;font-size:11px}
 .sp-dchips{display:flex;flex-wrap:wrap;gap:4px}.sp-dchips span{font-size:12px;font-weight:700;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:2px 8px;color:#4A4D63}
 .sp-dst{display:flex;gap:6px;align-items:center}.sp-dst .btn svg{width:14px;height:14px}
 .sp-dmiss{list-style:none;margin:0;padding:0;display:grid;gap:6px}

@@ -1676,7 +1676,7 @@ VIEWS.docs = (el) => {
       : `<div class="sp-dfb">${u ? `<a class="btn p sp-dfo" href="${esc(u)}" target="_blank" rel="noopener">${ic('link')}${W[w]} 서류 폴더 열기<span aria-hidden="true">↗</span></a>` : `<span class="sp-sub">아직 연결하지 않았어요</span>`}
         <button type="button" class="btn sm ghost" data-dfe="${w}">${u ? '폴더 주소 바꾸기' : `${ic('plus')}폴더 연결하기`}</button></div>`; };
   el.innerHTML = `<div class="sp-docs">
-   <div class="sp-krow1"><div class="seg sp-kv" role="tablist" aria-label="서류 시기">${['all', 'pre', 'post'].map(w => { const u = w === 'all' ? spDocUnseen('pre') + spDocUnseen('post') : spDocUnseen(w); return `<button type="button" role="tab" class="seg-b" data-dw="${w}" aria-selected="${SP_DW === w}">${W[w]}${u ? `<span class="sp-new num">${u}</span>` : ''}</button>`; }).join('')}</div>
+   <div class="sp-krow1"><div class="seg sp-kv" role="tablist" aria-label="서류 시기">${['all', 'pre', 'post'].map(w => { const u = w === 'all' ? spDocUnseen('pre') + spDocUnseen('post') : spDocUnseen(w); return `<button type="button" role="tab" class="seg-b" data-dw="${w}" aria-selected="${SP_DW === w}">${W[w]}${u ? `<span class="sp-nb num">${u}</span>` : ''}</button>`; }).join('')}</div>
 </div>
    <div class="kpis sp-skpi">${[['새로 들어온 서류', L.filter(x => dday(x.at) >= -7).reduce((a, x) => a + x.docs.length, 0), '개', '최근 7일 · 강사 지원센터'], ['낸 강사', new Set(L.map(x => x.sch + x.name)).size, '명', ALL ? '서류를 낸 강사' : `${W[SP_DW]} 서류를 낸 강사`],
       ['다 낸 수업', DB.sp.cls.filter(c => WS.every(w => { const d = spDocState(c, w); return d.all || !d.need; }) && WS.some(w => spDocState(c, w).need)).length, '건', ALL ? '강의 전 · 후 서류가 모두 들어온 수업' : `${W[SP_DW]} 서류가 모두 들어온 수업`], ['덜 들어온 수업', miss.length, '건', miss.slice(0, 2).map(c => c.sch).join(' · ') || '모두 들어왔어요']]
@@ -1684,7 +1684,7 @@ VIEWS.docs = (el) => {
    <div class="sp-dg">
     <section class="card"><div class="card-h"><h2>들어온 서류</h2><span class="sp-sub">${ALL ? '강의 전 · 후' : W[SP_DW]} · 강사 지원센터에서 낸 것 · 최근 14일</span></div>
      ${L.length ? Object.entries(byDay).map(([d, X]) => `<div class="sp-dday"><h3>${d === spToday() ? '오늘' : spMD(d)}<small class="num">${X.length}건</small></h3><ul class="sp-din">${X.map(x => `<li class="${x.seen ? '' : 'new'}">
-       <div>${ALL ? `<span class="sp-dwt ${x.w}">${W[x.w]}</span>` : ''}<b>${esc(x.sch)}</b> <span class="sp-sub">${esc(x.name)} 강사</span>${x.seen ? '' : '<em class="sp-new">새로</em>'}</div>
+       <div>${ALL ? `<span class="sp-dwt ${x.w}">${W[x.w]}</span>` : ''}<b>${esc(x.sch)}</b> <span class="sp-sub">${esc(x.name)} 강사</span>${x.seen ? '' : '<em class="sp-nb">새로</em>'}</div>
        <div class="sp-dchips">${x.docs.map(t => `<span>${esc(t)}</span>`).join('')}</div>
        <div class="sp-dst">${x.fin ? '<span class="pill good">모두 냄</span>' : x.left ? `<span class="pill warn">남은 ${x.left}개</span>` : ''}<button type="button" class="btn sm ghost" data-dgo="${x.cid}">수업 보기 ${ic('r')}</button></div></li>`).join('')}</ul></div>`).join('')
        : `<p class="sp-kd">아직 들어온 ${ALL ? '' : W[SP_DW] + ' '}서류가 없어요</p>`}
