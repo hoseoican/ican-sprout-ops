@@ -317,7 +317,7 @@ async function spXlsx(L, tags, btn) {
 /* ───────── 운영현황: 학교별 · 프로그램별, 월 고르기, 카드 ───────── */
 /* 운영현황 위쪽은 소외지역형 · 방학집중형 운영현황과 같은 순서 · 같은 모양(.filters 지역 칩 → .seg 탭 → .bar 도구 줄)
    reg = '전체' | 'R:권역' | 'A:시군', tab = 수업 상태, lv = 학교급, q = 찾기, open = 아래에 펼친 수업 id */
-const SP_O = { by: 'sch', reg: '전체', tab: 'all', lv: '전체', mon: '전체', prog: '전체', q: '', sel: '', open: '', focus: false };
+const SP_O = { by: 'sch', reg: '전체', tab: 'all', lv: '전체', mon: '전체', prog: '전체', q: '', sq: '', sel: '', open: '', focus: false };   /* sq: 목록 머리 「학교명」 거르기 */
 const spLv = c => /고등학교$/.test(c.sch) ? '고' : /중학교$/.test(c.sch) ? '중' : '초';
 /* 최종 완료: 모든 단계가 끝나고 강의 전 · 강의 후 서류도 낼 것을 다 낸 수업(사용자 12-22) */
 const spFinal = c => !SP.next(c) && ['pre', 'post'].every(w => { const d = spDocState(c, w); return !d.need || d.all; });
@@ -495,7 +495,8 @@ VIEWS.cls = (el) => {
     lv: c => SP_O.lv === '전체' || spLv(c) === SP_O.lv,
     prog: c => SP_O.prog === '전체' || c.prog === SP_O.prog,
     mon: c => SP_O.mon === '전체' || spMonth(c) === SP_O.mon,
-    q: c => !q || [c.sch, spProg(c).n, c.topic, c.area, c.main?.n, c.asst?.n].join(' ').includes(q)
+    q: c => !q || [c.sch, spProg(c).n, c.topic, c.area, c.main?.n, c.asst?.n].join(' ').includes(q),
+    sq: c => !SP_O.sq.trim() || c.sch.replace(/\s/g, '').includes(SP_O.sq.replace(/\s/g, ''))
   };
   const but = skip => ALL.filter(c => Object.entries(F).every(([k, f]) => k === skip || f(c)));
   const L = but('');
@@ -506,51 +507,58 @@ VIEWS.cls = (el) => {
   const regLb = SP_O.reg === '전체' ? '' : SP_O.reg.slice(2);
   const yLb = k => `${k.slice(0, 4)}년 ${+k.slice(5, 7)}월`;
   const TB = but('tab'), PB = but('prog'), MB = but('mon'), LB = but('lv');
-  const any = SP_O.reg !== '전체' || SP_O.tab !== 'all' || SP_O.lv !== '전체' || SP_O.prog !== '전체' || SP_O.mon !== '전체' || q;
+  const any = SP_O.reg !== '전체' || SP_O.tab !== 'all' || SP_O.lv !== '전체' || SP_O.prog !== '전체' || SP_O.mon !== '전체' || q || SP_O.sq.trim();
   const topHtml = `
    <div class="filters" role="group" aria-label="지역 필터"><span class="lb">지역</span><div class="chips">${chip('전체', '전체', RB.length)}${spRegs(ALL).map(r => chip('R:' + r, r, cnt(RB, c => c.reg === r), SP_RC[r])).join('')}</div></div>
    ${areas.length ? `<div class="filters sp-areas" role="group" aria-label="${esc(regSel)} 시 · 군"><span class="lb">시 · 군</span><div class="chips">${areas.map(([a, k]) => chip('A:' + a, a, k)).join('')}</div></div>` : ''}
    <div class="sp-trow"><div class="seg sp-tabs" role="tablist" aria-label="운영현황 구분">${SP_TABS.map(([k, l, f]) => `<button type="button" role="tab" class="seg-b" data-tab="${k}" aria-selected="${SP_O.tab === k}">${l}<span class="num">${cnt(TB, f)}</span></button>`).join('')}</div>
     <span class="sp"></span><span class="pill data num" id="spCnt">수업 ${L.length} · 학교 ${new Set(L.map(c => c.sch)).size} · ${n(L.reduce((a, c) => a + (+c.n || 0), 0))}명</span>
     <button class="btn xl" type="button" id="spXl" ${L.length ? '' : 'disabled'}>${ic('dl')}엑셀 다운로드</button>${SP_ORG === 'kw' ? '' : `<button class="btn p sp-newb" type="button" id="spNew">${ic('plus')}수업 등록</button>`}</div>
-   <div class="bar sp-bar2"><div class="seg vtog" role="group" aria-label="보기 방식">${[['sch', '학교별'], ['prog', '프로그램별']].map(([k, l]) => `<button type="button" data-by="${k}" aria-pressed="${SP_O.by === k}">${l}</button>`).join('')}</div>
+   <div class="bar sp-bar2">
     <label class="search"><span class="sr">검색</span>${ic('search')}<input id="spQ" type="search" placeholder="학교 · 프로그램 · 강사 검색…" value="${esc(SP_O.q)}" autocomplete="off"></label>
     <label><span class="sr">학교급</span><select class="sel" id="spSelL">${[['전체', '학교급 전체'], ['초', '초등학교'], ['중', '중학교'], ['고', '고등학교']].map(([k, l]) => `<option value="${k}" ${SP_O.lv === k ? 'selected' : ''}>${l}${k === '전체' ? '' : ` (${cnt(LB, c => spLv(c) === k)})`}</option>`).join('')}</select></label>
     <label><span class="sr">프로그램</span><select class="sel" id="spSelP">${[['전체', '프로그램 전체'], ...SP.P.map(p => [p.k, p.n])].map(([k, l]) => `<option value="${k}" ${SP_O.prog === k ? 'selected' : ''}>${l}${k === '전체' ? '' : ` (${cnt(PB, c => c.prog === k)})`}</option>`).join('')}</select></label>
     <label><span class="sr">월</span><select class="sel" id="spSelM">${[['전체', '월 전체'], ...mons.map(m => [m, yLb(m)])].map(([k, l]) => `<option value="${k}" ${SP_O.mon === k ? 'selected' : ''}>${l}${k === '전체' ? '' : ` (${cnt(MB, c => spMonth(c) === k)})`}</option>`).join('')}</select></label>
     ${any ? '<button type="button" class="btn sm ghost" id="spSelX">모두 보기</button>' : ''}
     </div>`;
-  const keyOf = c => SP_O.by === 'sch' ? c.sch : c.prog;
-  const groups = {}; L.forEach(c => { (groups[keyOf(c)] = groups[keyOf(c)] || []).push(c); });
-  const keys = SP_O.by === 'sch' ? Object.keys(groups).sort((a, b) => a.localeCompare(b, 'ko', { numeric: true })) : SP.P.map(p => p.k).filter(k => groups[k]);
-  if (!keys.includes(SP_O.sel)) SP_O.sel = keys[0] || '';
-  const nm = k => SP_O.by === 'sch' ? k : SP.PK[k].n;
-  const un = C => C.filter(c => !c.main?.n).length;
+  /* 왼쪽 = 수업 목록(프로그램 · 학교명 · 일자, 머리에서 각각 거르기), 오른쪽 = 고른 수업 자세히(사용자 12-22) */
+  const R = [...L].sort((a, b) => (a.start || '').localeCompare(b.start || '') || a.sch.localeCompare(b.sch, 'ko'));
+  if (!R.some(c => c.id === SP_O.open)) SP_O.open = R[0]?.id || '';
+  const md = d => d ? `${+d.slice(5, 7)}.${+d.slice(8, 10)}` : '-', dd = c => c.start === c.end ? md(c.start) : `${md(c.start)}–${md(c.end)}`;   /* 목록용 짧은 날짜 12.28–12.30 */
+  const colHead = `<div class="spl-h" role="group" aria-label="목록 거르기">
+     <label class="spl-f"><span class="sr">프로그램</span><select id="spCP"><option value="전체">프로그램</option>${SP.P.map(p => `<option value="${p.k}" ${SP_O.prog === p.k ? 'selected' : ''}>${esc(p.n)} (${cnt(PB, c => c.prog === p.k)})</option>`).join('')}</select></label>
+     <label class="spl-f"><span class="sr">학교명</span><input id="spCS" type="search" placeholder="학교명" value="${esc(SP_O.sq)}" autocomplete="off"></label>
+     <label class="spl-f"><span class="sr">일자</span><select id="spCM"><option value="전체">일자</option>${mons.map(m => `<option value="${m}" ${SP_O.mon === m ? 'selected' : ''}>${+m.slice(5, 7)}월 (${cnt(MB, c => spMonth(c) === m)})</option>`).join('')}</select></label></div>`;
   el.innerHTML = `<div class="sp-ops ${SP_ORG === 'kw' ? 'kw' : ''}">${spOrgBar()}${SP_ORG === 'kw' ? '' : spAppsBar()}${topHtml}
-   ${keys.length ? `<div class="spx">
-    <nav class="sn-l" aria-label="${SP_O.by === 'sch' ? '학교' : '프로그램'} ${keys.length}개"><div class="sn-gh"><span>${SP_O.by === 'sch' ? `학교 <b class="num">${keys.length}</b>곳 · 가나다 순` : `프로그램 <b class="num">${keys.length}</b>개`} · 숫자는 수업</span><span class="sn-lg"><i class="sn-d"></i>강사 배정<i class="sn-d un"></i>미배정 있음</span></div>
-     <div class="${SP_O.by === 'sch' ? 'sn-c2' : 'sn-c1'}" style="--snr:${Math.ceil(keys.length / 2) || 1}">${keys.map(k => `<button type="button" class="sn-i" data-k="${esc(k)}" aria-current="${k === SP_O.sel}" title="${esc(nm(k))}${un(groups[k]) ? ` · 주강사 미배정 ${un(groups[k])}건` : ''}"><i class="sn-d ${un(groups[k]) ? 'un' : ''}"></i><span>${esc(nm(k))}</span><small class="num">${groups[k].length}</small></button>`).join('')}</div></nav>
-    <section class="sn-p" id="spPane" aria-live="polite"></section></div>
-    <div id="spDBox"></div>` : `<div class="card empty">조건에 맞는 수업이 없어요${any ? ' · 「모두 보기」로 거르기를 풀 수 있어요' : ''}</div>`}
-   <p class="sp-demo">미리보기 예시 수업이에요. 카드를 누르면 아래에 진행 단계 · 교구 · 비용이 펼쳐져요.</p></div>`;
-  const detail = () => { const B = $('#spDBox', el); if (!B) return; const c = SP_O.open && (groups[SP_O.sel] || []).find(x => x.id === SP_O.open);
-    B.innerHTML = c ? spDetail(c) : ''; $$('.spc[data-id]', el).forEach(x => x.setAttribute('aria-expanded', String(!!c && x.dataset.id === c.id)));
-    if (c) { spDetailBind(B, c); if (SP_O.focus) { SP_O.focus = false; const h = $('#spDH', B); B.firstElementChild.scrollIntoView({ behavior: UI.calm ? 'auto' : 'smooth', block: 'start' }); h.focus({ preventScroll: true }); if (!UI.calm) B.firstElementChild.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.23,1,.32,1)' }); } } };
-  const paint = (ani) => { const P = $('#spPane', el); if (!P || !SP_O.sel) return; spPanePaint(P, SP_O.by, SP_O.sel, groups[SP_O.sel], ani); $$('.spc', P).forEach(b => b.onclick = () => { SP_O.open = SP_O.open === b.dataset.id ? '' : b.dataset.id; SP_O.focus = !!SP_O.open; detail(); }); detail(); };
-  paint(false);
-  $$('[data-by]', el).forEach(b => b.onclick = () => { SP_O.by = b.dataset.by; SP_O.sel = ''; SP_O.open = ''; VIEWS.cls(el); });
-  const re = id => { SP_O.open = ''; VIEWS.cls(el); if (id) $(id, el)?.focus(); };
+   <div class="spx spx2">
+    <nav class="sn-l spl" aria-label="수업 ${R.length}건">${colHead}
+     ${R.length ? `<ul class="spl-l">${R.map(c => `<li><button type="button" class="spl-i" data-id="${c.id}" aria-current="${c.id === SP_O.open}" style="--pc:${SP_PC[c.prog] || '#2E9E62'}">
+       <span class="spl-p">${esc(spProg(c).n)}</span><span class="spl-s" title="${esc(c.sch)}">${esc(c.sch)}${c.no ? `<small>${c.no}분반</small>` : ''}</span><span class="spl-d num">${dd(c)}</span></button></li>`).join('')}</ul>`
+       : `<p class="spl-none">조건에 맞는 수업이 없어요${any ? ' · 「모두 보기」로 거르기를 풀 수 있어요' : ''}</p>`}
+     <p class="spl-n"><b class="num">${R.length}</b>건 · 일자 순</p></nav>
+    <section class="sn-p spl-p2" id="spDBox" aria-live="polite"></section></div>
+   <p class="sp-demo">왼쪽에서 수업을 누르면 오른쪽에 진행 단계 · 교구 · 비용 · 강사 서류가 바로 보여요.</p></div>`;
+  const detail = (ani) => { const B = $('#spDBox', el); if (!B) return; const c = R.find(x => x.id === SP_O.open);
+    B.innerHTML = c ? spDetail(c) : '<p class="spl-none">왼쪽에서 수업을 골라 주세요</p>';
+    if (c) { spDetailBind(B, c); if (ani && !UI.calm) B.firstElementChild.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.23,1,.32,1)' });
+      if (SP_O.focus) { SP_O.focus = false; $(`.spl-i[data-id="${c.id}"]`, el)?.scrollIntoView({ block: 'nearest' }); if (matchMedia('(max-width:1180px)').matches) B.scrollIntoView({ behavior: UI.calm ? 'auto' : 'smooth', block: 'start' }); $('#spDH', B)?.focus({ preventScroll: !matchMedia('(max-width:1180px)').matches }); } } };
+  detail(false);
+  $$('.spl-i', el).forEach(b => b.onclick = () => { if (SP_O.open === b.dataset.id) return; SP_O.open = b.dataset.id; $$('.spl-i', el).forEach(x => x.setAttribute('aria-current', String(x === b)));
+    if (matchMedia('(max-width:1180px)').matches) SP_O.focus = true; detail(true); });
+  const cp = $('#spCP', el); if (cp) cp.onchange = e => { SP_O.prog = e.target.value; re('#spCP'); };
+  const cm = $('#spCM', el); if (cm) cm.onchange = e => { SP_O.mon = e.target.value; re('#spCM'); };
+  const cs = $('#spCS', el); if (cs) cs.oninput = () => { clearTimeout(cs._t); cs._t = setTimeout(() => { SP_O.sq = cs.value; re(); const n2 = $('#spCS', el); n2.focus(); n2.setSelectionRange(n2.value.length, n2.value.length); }, 220); };
+  const re = id => { VIEWS.cls(el); if (id) $(id, el)?.focus(); };
   $$('[data-rg]', el).forEach(b => b.onclick = () => { const v = b.dataset.rg; SP_O.reg = SP_O.reg === v && v !== '전체' ? (v.startsWith('A:') ? 'R:' + regSel : '전체') : v; re(`[data-rg="${CSS.escape(SP_O.reg)}"]`); });
   $$('[data-tab]', el).forEach(b => b.onclick = () => { SP_O.tab = b.dataset.tab; re(`[data-tab="${SP_O.tab}"]`); });
   $('#spSelL', el).onchange = e => { SP_O.lv = e.target.value; re('#spSelL'); };
   $('#spSelP', el).onchange = e => { SP_O.prog = e.target.value; re('#spSelP'); };
   $('#spSelM', el).onchange = e => { SP_O.mon = e.target.value; re('#spSelM'); };
   const qi = $('#spQ', el); qi.oninput = () => { clearTimeout(qi._t); qi._t = setTimeout(() => { SP_O.q = qi.value; re(); const n2 = $('#spQ', el); n2.focus(); n2.setSelectionRange(n2.value.length, n2.value.length); }, 220); };
-  const sx = $('#spSelX', el); if (sx) sx.onclick = () => { Object.assign(SP_O, { reg: '전체', tab: 'all', lv: '전체', prog: '전체', mon: '전체', q: '' }); re('#spQ'); };
+  const sx = $('#spSelX', el); if (sx) sx.onclick = () => { Object.assign(SP_O, { reg: '전체', tab: 'all', lv: '전체', prog: '전체', mon: '전체', q: '', sq: '' }); re('#spQ'); };
   const nb = $('#spNew', el); if (nb) nb.onclick = spNewCls;
   spAppsBind(el); spOrgBind(el);
   $('#spXl', el).onclick = e => spXlsx(L, [regLb, SP_O.tab === 'all' ? '' : SP_TABS.find(t => t[0] === SP_O.tab)[1], SP_O.lv === '전체' ? '' : { 초: '초등학교', 중: '중학교', 고: '고등학교' }[SP_O.lv], SP_O.prog === '전체' ? '' : SP.PK[SP_O.prog].n, SP_O.mon === '전체' ? '' : yLb(SP_O.mon), q ? `검색 ${q}` : ''].filter(Boolean), e.currentTarget);
-  $$('.sn-i', el).forEach(b => b.onclick = () => { SP_O.sel = b.dataset.k; SP_O.open = ''; $$('.sn-i', el).forEach(x => x.setAttribute('aria-current', String(x === b))); paint(true); if (matchMedia('(max-width:760px)').matches) $('#spPane', el)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 };
 function spPanePaint(P, by, key, C, ani) {
   C = [...C].sort((a, b) => a.start.localeCompare(b.start));
@@ -767,7 +775,7 @@ const spNewCls = () => spClsDlg();
    다른 화면(현황 요약 · 지도 · 달력)에서 수업을 누르면 운영현황으로 와서 그 수업을 펼침 */
 function spDrOpen(id) {
   const c = spFind(id); if (!c) return; SP_ORG = c.org === SP_KW ? 'kw' : 'hs';
-  Object.assign(SP_O, { by: 'sch', reg: '전체', tab: 'all', lv: '전체', mon: '전체', prog: '전체', q: '' }); SP_O.sel = c.sch; SP_O.open = id; SP_O.focus = true;
+  Object.assign(SP_O, { by: 'sch', reg: '전체', tab: 'all', lv: '전체', mon: '전체', prog: '전체', q: '', sq: '' }); SP_O.sel = c.sch; SP_O.open = id; SP_O.focus = true;
   if (location.hash.slice(1) === 'cls') refresh(); else location.hash = 'cls';
 }
 /* ───────── 강사 서류(사전 · 사후) — 강사 지원센터에서 낸 서류가 수업에 자동으로 뜸 (사용자 요청 12-17) ─────────
