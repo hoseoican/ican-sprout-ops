@@ -321,8 +321,8 @@ const SP_O = { by: 'sch', reg: '전체', tab: 'all', lv: '전체', mon: '전체'
 const spLv = c => /고등학교$/.test(c.sch) ? '고' : /중학교$/.test(c.sch) ? '중' : '초';
 /* 최종 완료: 모든 단계가 끝나고 강의 전 · 강의 후 서류도 낼 것을 다 낸 수업(사용자 12-22) */
 const spFinal = c => !SP.next(c) && ['pre', 'post'].every(w => { const d = spDocState(c, w); return !d.need || d.all; });
-const SP_TABS = [['all', '전체 수업', () => true], ['ing', '진행 중', c => !c.st?.att], ['done', '수업 완료', c => !!c.st?.att], ['final', '최종 완료', spFinal],
-  ['noinst', '강사 미배정', c => !c.main?.n], ['kit', '교구 반납 대기', c => c.st?.kout && !c.st?.kin && SP.kitsOf(c).length]];
+const SP_TABS = [['all', '전체 수업', () => true], ['noinst', '강사 미배정', c => !c.main?.n], ['ing', '진행 중', c => !c.st?.att], ['done', '수업 완료', c => !!c.st?.att], ['final', '최종 완료', spFinal],
+  ['kit', '교구 반납 대기', c => c.st?.kout && !c.st?.kin && SP.kitsOf(c).length]];
 /* ───────── 운영 시트 가져오기 · 컨소시엄(강원대학교) 데이터 (사용자 요청 12-21) ─────────
    구글 시트 「2026_호서대학교X강원대학교_디지털새싹_운영」 → 운영현황 「업데이트하기」
    - 호서대학교_운영 시트 = 호서대학교 수업(DB.sp.cls), 강원 · 경상 · 호남/제주 시트 = 컨소시엄 기관(강원대학교) 수업(DB.sp.kcls, 보기 전용)
