@@ -1122,3 +1122,18 @@ input.sp-ksn{width:100%;min-width:0;box-sizing:border-box}
 .sp-pf-pc2 header b{color:color-mix(in srgb,var(--fc) 62%,#1B1D2A)}
 @media (min-width:1181px){.sp-pf-pg2{display:flex;flex-wrap:wrap}.sp-pf-pg2>.sp-pf-pc2{flex:1 1 calc(25% - 14px);min-width:240px;grid-template-columns:64px minmax(0,1fr);gap:14px}.sp-pf-pc2 .sp-pf-th{width:64px;height:64px;border-radius:14px}.sp-pf-pc2 .sp-pf-th svg{width:36px;height:36px}}
 .sp-pf-st2 li.rate b span{font-size:inherit;color:inherit}.sp-pf-st2 li.rate>div:last-child>b{color:#fff}
+/* 예산 현황: 예산 시트(호서대) 줄 12-23 */
+.sp-bsync{grid-column:1/-1;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:12px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.sp-bsync-t{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;flex:1;min-width:0;font-size:13px;color:#4F5268}
+.sp-bsync-t>b{font-size:14.5px;font-weight:800;color:var(--text)}.sp-bsync-t span b{color:var(--text);font-weight:700}
+.sp-bsync-i{font-size:13px}.sp-bsync-i summary{cursor:pointer;font-weight:700;color:#8A2A20;list-style:none;padding:4px 10px;border-radius:999px;background:#FBE4E2}
+.sp-bsync-i summary::-webkit-details-marker{display:none}
+.sp-bsync-i[open]{flex-basis:100%;order:5}.sp-bsync-i ul{margin:8px 0 0;padding-left:18px;color:#5A2018;display:grid;gap:3px}
+#bdAdd{background:#C0412F}
+@media (max-width:700px){.sp-bsync>.btn{flex:1}}
+/* 비목별 편성 비중: 비목 16개 · 글씨는 밝은 칩 위에 */
+.bd-seg .bd-sn,.bd-seg .bd-sv,.bd-seg.wet .bd-sn,.bd-seg.wet .bd-sv{color:var(--text);text-shadow:none;background:rgba(255,255,255,.92);padding:1px 6px;border-radius:6px}
+.bd-seg .bd-sv{margin-top:3px;font-size:13.5px}
+.lv-w b,.bd-ks .w>b,a.w>b{color:#8A5600}
+@media (max-width:700px){.bd-strip{gap:2px}.bd-seg{padding:8px 3px 6px;min-width:4px}}
+@media (max-width:700px){.sp-bsync-t{flex-basis:100%;flex-direction:column;gap:2px}.sp-bsync-i{order:0}}

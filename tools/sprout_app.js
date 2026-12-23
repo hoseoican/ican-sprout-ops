@@ -594,6 +594,69 @@ function spFormBar() {
   return `<a class="sp-fbar ${k ? 'has' : ''}" href="#apply">${k ? '<i class="sp-spark lg" aria-hidden="true"></i>' : ''}<b>사전 정보 신청</b><span>${k ? `새로 들어온 신청 <em class="num">${k}건</em>` : ''}${k && rq ? ' · ' : ''}${rq ? `보완 요청 중 <em class="num">${rq}건</em>` : ''}</span><span class="sp-fbar-go">신청 접수 보기 ${ic('r')}</span></a>`;
 }
 
+/* ───────── 예산 현황 ↔ 예산 시트(호서대) (사용자 12-23: 강원대는 빼고 호서대 기준) ─────────
+   시트 「2026 디지털새싹 예산」 탭 「지출 현황(사업계획서)_호서대」 → 편성표(사업운영비 · 사업관리비 · 간접비 → 비목 → 세목) + 월별 사용액을 집행 기록으로
+   서버 ?action=spBudget(apps_script_sprout.gs), 미리보기는 예시. 시트에서 온 집행 기록은 src 'budsheet'(업데이트마다 새로 맞춤), 직접 등록한 지출은 그대로 */
+const SP_BUD_SAMPLE = /*@@BUD@@*/null;
+const SP_BUD_URL = 'https://docs.google.com/spreadsheets/d/16bmKBkB1OsfVAtPST8BjEHXP0NPXLLbvO3P1F8X-tTI/edit?gid=371865790#gid=371865790';
+/* 구분: 디지털새싹은 사업운영비 · 사업관리비 · 간접비(원본의 프로그램 준비비 · 공급비 대신) */
+BSEC.splice(0, BSEC.length, { k: 'ops', g: '사업운영비', s: '사업운영비', c: '#1E7A4C' }, { k: 'mgmt', g: '사업관리비', s: '사업관리비', c: '#C9862B' }, { k: 'ind', g: '간접비', s: '간접비', c: '#6B7A8F' });
+/* 세목 → 연구행정 비목(학교 회계) */
+const SP_RA = { '장비 임차비': '리스임차료', '교구 임차비': '리스임차료', '교육장·시설 임차비': '리스임차료', '차량렌트비': '리스임차료', '교구 구매': '교육재료비', '사무용품비(운영비)': '교육재료비', '교재 인쇄·제작·구매': '출판인쇄비', '인쇄제작비': '출판인쇄비',
+  '강사료': '외부강사료', '외부 전문기술 활용비': '외부자문료', '강사 여비': '국내여비교통비', '단기근로자활용': '임시직인건비', '행사 식비·다과비': '행사개최비', '행사 임차료': '행사개최비', '행사 용역비': '행사개최비', '교육생 식비·다과비': '학생지원비',
+  '보험료': '보험료', '운송비': '통신비', '참여 인력 인건비': '직원급여 · 법인부담금 · 시간외수당 · 외부인건비', '사업수당': '교원상여금', '회의식·다과비': '회의비', '국내출장여비': '국내여비교통비', '홍보물 인쇄/제작': '홍보비', '회계법인 정산 비용': '회계감사비', '사무용품비(관리비)': '소모품비', '지원인력인건비': '간접비' };
+/* 비목 그림(원본 BICON 에 더함) */
+{ const I = { 'ops-rent': 'sup-rent', 'ops-mat': 'sup-mat', 'ops-print': 'sup-print', 'ops-expert': 'sup-inst', 'ops-temp': 'mg-part', 'ops-meet': 'prep-meet', 'ops-fee': 'sup-fee', 'ops-post': 'sup-post', 'ops-etc': 'mg-etc',
+  'mgmt-pay': 'mg-pay', 'mgmt-meet': 'prep-meet', 'mgmt-trip': 'mg-trip', 'mgmt-print': 'prep-print', 'mgmt-fee': 'sup-fee', 'mgmt-office': 'mg-etc', 'ind-ind': 'ind' }; Object.entries(I).forEach(([k, v]) => { if (!BICON[k]) BICON[k] = BICON[v] || ''; }); }
+const spBudNum = v => +String(v || '').replace(/[^\d.-]/g, '') || 0;
+function spBudParse(rows) {
+  const hi = rows.findIndex(r => r.some(x => /집행액/.test(x))); if (hi < 0) throw new Error('「집행액」 머리 줄을 찾지 못했어요');
+  const H = rows[hi], cE = H.findIndex(x => /집행액/.test(x)), cB = cE - 1, M = H.map((h, i) => [i, (String(h).match(/(\d{1,2})\s*월/) || [])[1]]).filter(x => x[1]);
+  const secOfG = g => /관리/.test(g) ? 'mgmt' : /간접/.test(g) ? 'ind' : 'ops', slug = { '시설·장비 임차비': 'rent', '재료구입비': 'mat', '인쇄·복사·인화·슬라이드 제작비': 'print', '외부 전문가 기술 활용비': 'expert', '일용직활용비': 'temp', '회의비': 'meet', '제세공과·수수료·공공요금': 'fee', '우편요금·택배비': 'post', '기타 경비': 'etc', '내부 인건비': 'pay', '출장비': 'trip', '사무용품비': 'office', '지원인력 인건비': 'ind' };
+  let g = '', bm = ''; const items = [], recs = [], iss = [];
+  rows.slice(hi + 1).forEach(r => { if (String(r[2] || '').trim()) g = String(r[2]).trim(); if (String(r[3] || '').trim()) bm = String(r[3]).replace(/^■\s*/, '').trim(); const sub = String(r[4] || '').trim(); if (!sub || !g) return;
+    const sec = secOfG(g), id = `${sec}-${slug[bm] || bm.replace(/\s/g, '')}`, bud = spBudNum(r[cB]), ex = spBudNum(r[cE]);
+    let it = items.find(x => x.id === id); if (!it) items.push(it = { id, sec, name: bm, rows: [] });
+    it.rows.push({ sub, unit: bud, cnt: 1, mon: 1, ppl: 1, note: SP_RA[sub] || '' });
+    let ms = 0; M.forEach(([ci, m]) => { const v = spBudNum(r[ci]); if (!v) return; ms += v; const y = +m >= 3 ? 2026 : 2027, ym = `${y}-${String(m).padStart(2, '0')}`, end = new Date(y, +m, 0).getDate();
+      recs.push({ sid: `bud|${sub}|${ym}`, src: 'budsheet', bm: id, item: bm, when: `${ym}-${end}`, days: [`${ym}-${end}`], desc: `${sub} ${+m}월 사용액`, payee: '', unit: v, cnt: 1, ses: 0, amt: v, note: '예산 시트(호서대)', done: true, method: '', pdate: '', paid: '', doc: false, evid: [] }); });
+    if (Math.abs(ms - ex) > 0.5) { recs.push({ sid: `bud|${sub}|diff`, src: 'budsheet', bm: id, item: bm, when: spToday(), days: [spToday()], desc: `${sub} · 시트 집행액과 월별 합계 차이`, payee: '', unit: ex - ms, cnt: 1, ses: 0, amt: ex - ms, note: '예산 시트(호서대)', done: true, method: '', pdate: '', paid: '', doc: false, evid: [] }); iss.push(`${sub}: 월별 합계 ${n(ms)}원 · 집행액 ${n(ex)}원`); }
+    if (bud && ex > bud) iss.push(`${sub}: 예산 ${n(bud)}원보다 ${n(ex - bud)}원 더 썼어요`); });
+  return { items, recs, iss };
+}
+function spBudApply(rows, opt = {}) {
+  const P = spBudParse(rows), snap = JSON.stringify({ items: DB.bplan.items, budget: DB.budget, bclose: DB.bclose || {} });
+  DB.bplan.items = P.items.map(x => { const old = DB.bplan.items.find(y => y.id === x.id), it = { ...(old || {}), id: x.id, sec: x.sec, name: x.name, rows: x.rows, amt: 0, amt0: 0, basis: [] }; planItemSync(it); return it; });
+  applyChg();
+  const ids = new Set(P.items.map(x => x.id));
+  if (opt.first) DB.budget = DB.budget.filter(b => b.src !== 'budsheet' && ids.has(b.bm) || bLocked(b));   /* 처음: 원본 예시 지출(다른 편성표 비목)은 정리 */
+  const before = DB.budget.filter(b => b.src === 'budsheet').length;
+  DB.budget = DB.budget.filter(b => b.src !== 'budsheet').concat(P.recs);   /* 시트가 기준: 마감한 달도 시트 값으로 맞춤 */
+  DB.bclose = DB.bclose || {}; const cur = spToday().slice(0, 7), at = new Date().toISOString().slice(0, 16).replace('T', ' ');
+  [...new Set(P.recs.map(r => r.when.slice(0, 7)))].filter(m => m < cur && !DB.bclose[m]).forEach(m => DB.bclose[m] = { at, by: '예산 시트' });   /* 시트에 정리된 지난 달은 마감으로 봄 */
+  DB.bplan.start = '2026-06'; DB.bplan.end = '2027-02';   /* 사업 기간(예산 시트 6월 ~ 2월) */
+  DB.sp.budSync = { at: new Date().toISOString().slice(0, 16).replace('T', ' '), items: P.items.length, rows: P.items.reduce((a, x) => a + x.rows.length, 0), recs: P.recs.length, iss: P.iss, before };
+  return { snap, P };
+}
+async function spBudUpdate(btn, el) {
+  const lab = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="sp-spin" aria-hidden="true"></span>예산 시트 가져오는 중…';
+  try { const API = window.ICAN_SHEET_API || ''; let rows;
+    if (API && !SP_BUD_SAMPLE) { const r = await fetch(`${API}?action=spBudget`); const j = await r.json(); if (!j.ok) throw new Error(j.error === 'unknown action' ? '시트 서버를 새 버전으로 다시 배포해 주세요' : (j.error || '예산 시트를 읽지 못했어요')); rows = j.rows; }
+    else { if (!SP_BUD_SAMPLE) { toast('아직 예산 시트와 연결하기 전이에요'); btn.disabled = false; btn.innerHTML = lab; return; } await new Promise(r => setTimeout(r, 600)); rows = SP_BUD_SAMPLE; }
+    const { snap, P } = spBudApply(rows, { first: !DB.sp.budSync }); save(); refresh();
+    toastUndo(`예산 시트를 반영했어요 · 비목 ${P.items.length}개 · 세목 ${DB.sp.budSync.rows}개 · 월별 사용액 ${P.recs.length}건`, () => { const o = JSON.parse(snap); DB.bplan.items = o.items; DB.budget = o.budget; DB.bclose = o.bclose; save(); refresh(); });
+  } catch (e) { toast(`예산 시트를 가져오지 못했어요 · ${e.message || '다시 눌러 주세요'}`); btn.disabled = false; btn.innerHTML = lab; }
+}
+function spBudBar() {
+  const S = DB.sp.budSync;
+  return `<section class="sp-bsync" aria-label="예산 시트"><div class="sp-bsync-t"><b>예산 시트(호서대)</b><span>${S ? `마지막 업데이트 <b class="num">${spMD(S.at.slice(0, 10))} ${S.at.slice(11, 16)}</b> · 비목 ${S.items}개 · 세목 ${S.rows}개 · 월별 사용액 ${S.recs}건` : '편성 · 집행 · 월별 사용액을 예산 시트에서 가져와요. 강원대 몫은 넣지 않아요'}</span></div>
+   ${S?.iss?.length ? `<details class="sp-bsync-i"><summary>시트에서 확인할 점 ${S.iss.length}건</summary><ul>${S.iss.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}
+   <a class="btn sm ghost" href="${SP_BUD_URL}" target="_blank" rel="noopener">시트 열기 ↗</a><button type="button" class="btn sm p sp-upd" id="spBudUpd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3.9M4 4v4h4M4 13a8 8 0 0 0 14.9 3.9M20 20v-4h-4"/></svg>업데이트하기</button></section>`;
+}
+const SP_BUDV0 = VIEWS.budget;
+VIEWS.budget = el => { SP_BUDV0(el); const B = $('.bd', el); if (!B) return; B.insertAdjacentHTML('afterbegin', spBudBar()); $('#spBudUpd', el).onclick = e => spBudUpdate(e.currentTarget, el);
+  if (!DB.sp.budSync && !SP_BUD_SAMPLE && window.ICAN_SHEET_API && !spBudUpdate.tried) { spBudUpdate.tried = 1; $('#spBudUpd', el).click(); } };   /* 처음 열 때 한 번 자동으로 가져오기 */
+
 /* ───────── 디지털새싹 사이트 신청 확인 (사용자 요청 12-20) ─────────
    Claude가 디지털새싹 사이트(newsac.kosac.re.kr)에 들어가 프로그램별 신청 목록을 읽고 → 구글 시트 「새 신청」 → 운영센터가 spAppsApply(목록)로 받음.
    지난번 목록과 견줘 새 신청 · 바뀐 신청(무엇이 어떻게) · 사라진(취소) 신청을 가려 운영현황 위 「사이트 신청」 칸과 새싹 매니저에 알림.
@@ -2000,6 +2063,9 @@ VIEWS.docs = (el) => {
 
 spAppsSeed();
 if (SP_DEMO && !DB.sp.formRows && SP_FORM_SAMPLE) spFormSeed();   /* 미리보기: 사전 정보 신청 예시 */
+DB.mig = DB.mig || {}; DB.mig.plan27 = DB.mig.plan27 || 'sprout';   /* 원본(방과후) 편성표를 넣지 않음 */
+if (DB.bplan?.items) DB.bplan.items = DB.bplan.items.filter(x => /^(ops|mgmt|ind)-/.test(x.id) || DB.budget.some(b => b.bm === x.id));   /* 원본 편성표 비목은 빼고 예산 시트 비목만 */
+if (SP_DEMO && !DB.sp.budSync && SP_BUD_SAMPLE) try { spBudApply(SP_BUD_SAMPLE, { first: true }); } catch (e) { console.error(e); }   /* 미리보기: 예산 시트(호서대) 예시 */
 
 /* 새싹 매니저 단추가 화면을 열 때 필요한 상태(사이트 신청 칸 펼치기 · 서류 시기)는 누를 때만 바꿈 */
 document.addEventListener('click', e => { const a = e.target.closest?.('[data-mg-apps],[data-mg-dw]'); if (!a) return;
