@@ -619,7 +619,7 @@ function spBudParse(rows) {
     let it = items.find(x => x.id === id); if (!it) items.push(it = { id, sec, name: bm, rows: [] });
     it.rows.push({ sub, unit: bud, cnt: 1, mon: 1, ppl: 1, note: SP_RA[sub] || '' });
     let ms = 0; M.forEach(([ci, m]) => { const v = spBudNum(r[ci]); if (!v) return; ms += v; const y = +m >= 3 ? 2026 : 2027, ym = `${y}-${String(m).padStart(2, '0')}`, end = new Date(y, +m, 0).getDate();
-      recs.push({ sid: `bud|${sub}|${ym}`, src: 'budsheet', bm: id, item: bm, when: `${ym}-${end}`, days: [`${ym}-${end}`], desc: `${sub} ${+m}월 사용액`, payee: '', unit: v, cnt: 1, ses: 0, amt: v, note: '예산 시트(호서대)', done: true, method: '', pdate: '', paid: '', doc: false, evid: [] }); });
+      recs.push({ sid: `bud|${sub}|${ym}`, src: 'budsheet', bm: id, item: bm, when: `${ym}-${end}`, days: [`${ym}-${end}`], desc: `${sub} ${+m}월 사용액`, payee: '', unit: v, cnt: 1, ses: 0, amt: v, note: '예산 시트(호서대)', done: ym <= spToday().slice(0, 7), method: '', pdate: '', paid: '', doc: false, evid: [] }); });
     if (Math.abs(ms - ex) > 0.5) { recs.push({ sid: `bud|${sub}|diff`, src: 'budsheet', bm: id, item: bm, when: spToday(), days: [spToday()], desc: `${sub} · 시트 집행액과 월별 합계 차이`, payee: '', unit: ex - ms, cnt: 1, ses: 0, amt: ex - ms, note: '예산 시트(호서대)', done: true, method: '', pdate: '', paid: '', doc: false, evid: [] }); iss.push(`${sub}: 월별 합계 ${n(ms)}원 · 집행액 ${n(ex)}원`); }
     if (bud && ex > bud) iss.push(`${sub}: 예산 ${n(bud)}원보다 ${n(ex - bud)}원 더 썼어요`); });
   return { items, recs, iss };
@@ -641,23 +641,121 @@ function spBudApply(rows, opt = {}) {
 async function spBudUpdate(btn, el) {
   const lab = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="sp-spin" aria-hidden="true"></span>예산 시트 가져오는 중…';
   try { const API = window.ICAN_SHEET_API || ''; let rows;
-    if (API && !SP_BUD_SAMPLE) { const r = await fetch(`${API}?action=spBudget`); const j = await r.json(); if (!j.ok) throw new Error(j.error === 'unknown action' ? '시트 서버를 새 버전으로 다시 배포해 주세요' : (j.error || '예산 시트를 읽지 못했어요')); rows = j.rows; }
-    else { if (!SP_BUD_SAMPLE) { toast('아직 예산 시트와 연결하기 전이에요'); btn.disabled = false; btn.innerHTML = lab; return; } await new Promise(r => setTimeout(r, 600)); rows = SP_BUD_SAMPLE; }
-    const { snap, P } = spBudApply(rows, { first: !DB.sp.budSync }); save(); refresh();
-    toastUndo(`예산 시트를 반영했어요 · 비목 ${P.items.length}개 · 세목 ${DB.sp.budSync.rows}개 · 월별 사용액 ${P.recs.length}건`, () => { const o = JSON.parse(snap); DB.bplan.items = o.items; DB.budget = o.budget; DB.bclose = o.bclose; save(); refresh(); });
+    if (API && !SP_BUD_SAMPLE) { const r = await fetch(`${API}?action=spBudget`); const j = await r.json(); if (!j.ok) throw new Error(j.error === 'unknown action' ? '시트 서버를 새 버전으로 다시 배포해 주세요' : (j.error || '예산 시트를 읽지 못했어요')); rows = j.rows; if (j.krows) spBudKSet(j.krows); }
+    else { if (!SP_BUD_SAMPLE) { toast('아직 예산 시트와 연결하기 전이에요'); btn.disabled = false; btn.innerHTML = lab; return; } await new Promise(r => setTimeout(r, 600)); rows = SP_BUD_SAMPLE; if (SP_BUDK_SAMPLE) spBudKSet(SP_BUDK_SAMPLE); }
+    const ksnap = JSON.stringify(DB.sp.kbud || null), { snap, P } = spBudApply(rows, { first: !DB.sp.budSync }); save(); refresh();
+    toastUndo(`예산 시트를 반영했어요 · 호서대학교 비목 ${P.items.length}개 · 세목 ${DB.sp.budSync.rows}개${DB.sp.kbud ? ` · 강원대학교 세목 ${DB.sp.kbud.subs.length}개` : ''}`, () => { const o = JSON.parse(snap); DB.bplan.items = o.items; DB.budget = o.budget; DB.bclose = o.bclose; DB.sp.kbud = JSON.parse(ksnap) || undefined; save(); refresh(); });
   } catch (e) { toast(`예산 시트를 가져오지 못했어요 · ${e.message || '다시 눌러 주세요'}`); btn.disabled = false; btn.innerHTML = lab; }
 }
 function spBudBar() {
   const S = DB.sp.budSync;
-  return `<section class="sp-bsync" aria-label="예산 시트"><div class="sp-bsync-t"><b>예산 시트(호서대)</b><span>${S ? `마지막 업데이트 <b class="num">${spMD(S.at.slice(0, 10))} ${S.at.slice(11, 16)}</b> · 비목 ${S.items}개 · 세목 ${S.rows}개 · 월별 사용액 ${S.recs}건` : '편성 · 집행 · 월별 사용액을 예산 시트에서 가져와요. 강원대 몫은 넣지 않아요'}</span></div>
-   ${S?.iss?.length ? `<details class="sp-bsync-i"><summary>시트에서 확인할 점 ${S.iss.length}건</summary><ul>${S.iss.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}
+  return `<section class="sp-bsync" aria-label="예산 시트"><div class="sp-bsync-t"><b>예산 시트</b><span>${S ? `마지막 업데이트 <b class="num">${spMD(S.at.slice(0, 10))} ${S.at.slice(11, 16)}</b> · 호서대학교 · 강원대학교 탭` : '편성 · 집행 · 월별 사용액을 예산 시트의 호서대학교 · 강원대학교 탭에서 가져와요'}</span></div>
+   ${(() => { const I = SP_BUDT === 'kw' ? DB.sp.kbud?.iss || [] : SP_BUDT === 'hs' ? S?.iss || [] : [...(S?.iss || []).map(x => '호서대 · ' + x), ...(DB.sp.kbud?.iss || []).map(x => '강원대 · ' + x)]; return I.length ? `<details class="sp-bsync-i"><summary>시트에서 확인할 점 ${I.length}건</summary><ul>${I.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''; })()}
    <a class="btn sm ghost" href="${SP_BUD_URL}" target="_blank" rel="noopener">시트 열기 ↗</a><button type="button" class="btn sm p sp-upd" id="spBudUpd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3.9M4 4v4h4M4 13a8 8 0 0 0 14.9 3.9M20 20v-4h-4"/></svg>업데이트하기</button></section>`;
+}
+/* ───────── 예산 현황 기관 탭: 호서대학교 · 강원대학교(보기 전용) · 두 기관 합계 ───────── */
+const SP_BUDK_SAMPLE = /*@@BUDK@@*/null;
+const SP_BUDK_URL = 'https://docs.google.com/spreadsheets/d/16bmKBkB1OsfVAtPST8BjEHXP0NPXLLbvO3P1F8X-tTI/edit';
+let SP_BUDT = 'hs';
+/* 강원대 탭 읽기: 세목마다 편성 · 월별 사용액. 이번 달까지 = 집행 완료, 그 뒤 달 = 지출 예정 */
+function spBudParseK(rows) {
+  const hi = rows.findIndex(r => r.some(x => /집행액/.test(x))); if (hi < 0) throw new Error('강원대 탭에서 「집행액」 머리 줄을 찾지 못했어요');
+  const H = rows[hi], cE = H.findIndex(x => /집행액/.test(x)), cB = cE - 1, cur = spToday().slice(0, 7);
+  const M = H.map((h, i) => [i, (String(h).match(/(\d{1,2})\s*월/) || [])[1]]).filter(x => x[1]).map(([i, m]) => [i, `${+m >= 3 ? 2026 : 2027}-${String(m).padStart(2, '0')}`]);
+  const secOf = g => /관리/.test(g) ? 'mgmt' : /간접/.test(g) ? 'ind' : 'ops';
+  let g = '', bm = '', sheetTot = null; const subs = [], iss = [];
+  rows.slice(hi + 1).forEach(r => {
+    if (/총\s*합계/.test(String(r[1] || ''))) { sheetTot = spBudNum(r[cE]); return; }
+    if (String(r[2] || '').trim()) g = String(r[2]).trim(); if (String(r[3] || '').trim()) bm = String(r[3]).replace(/^■\s*/, '').trim();
+    const sub = String(r[4] || '').trim(); if (!sub || !g) return;
+    const bud = spBudNum(r[cB]), ex = spBudNum(r[cE]), m = {}; let dn = 0, pl = 0;
+    M.forEach(([ci, ym]) => { const v = spBudNum(r[ci]); if (!v) return; m[ym] = v; ym <= cur ? dn += v : pl += v; });
+    subs.push({ sec: secOf(g), bm, sub, bud, ex, dn, pl, m });
+    if (Math.abs(dn + pl - ex) > 0.5) iss.push(`${sub}: 월별 합계 ${n(dn + pl)}원 · 집행액 ${n(ex)}원`);
+    if (!bud) iss.push(`${sub}: 편성 금액 칸이 비어 있어요`);
+    else if (dn + pl > bud) iss.push(`${sub}: 예산 ${n(bud)}원보다 ${n(dn + pl - bud)}원 더 썼어요`);
+  });
+  const sum = f => subs.reduce((a, x) => a + f(x), 0), tot = { bud: sum(x => x.bud), dn: sum(x => x.dn), pl: sum(x => x.pl) };
+  const fut = [...new Set(subs.flatMap(x => Object.keys(x.m)))].filter(k => k > cur).sort();
+  if (tot.pl) iss.push(`아직 오지 않은 달(${fut.map(k => +k.slice(5) + '월').join(' · ')}) 사용액 ${n(tot.pl)}원은 지출 예정으로 셈했어요`);
+  if (sheetTot != null && Math.abs(sheetTot - tot.dn) > 0.5 && Math.abs(sheetTot - tot.dn - tot.pl) > 0.5) iss.push(`시트 「총 합계」 집행액 ${n(sheetTot)}원이 세목 합계와 달라요`);
+  return { subs, tot, months: M.map(x => x[1]), iss };
+}
+function spBudKSet(rows) { DB.sp.kbud = { at: new Date().toISOString().slice(0, 16).replace('T', ' '), ...spBudParseK(rows) }; }
+/* 호서대 숫자(회계 화면과 같은 셈) */
+const spBudHs = () => { const T = bgTotals(); return { bud: T.amt, dn: T.done, pl: T.plan }; };
+const spWon = v => { v = Math.round(+v || 0); const a = Math.abs(v); return (v < 0 ? '−' : '') + (a >= 1e8 ? `${(a / 1e8).toFixed(a % 1e8 ? 2 : 0).replace(/\.?0+$/, '')}억` : a >= 1e4 ? `${n(Math.round(a / 1e4))}만` : n(a)); };
+function spBudTabs() {
+  const H = spBudHs(), K = DB.sp.kbud?.tot, T = [['hs', '호서대학교', H.bud - H.dn], ['kw', '강원대학교', K ? K.bud - K.dn : null], ['sum', '두 기관 합계', K ? H.bud - H.dn + K.bud - K.dn : null]];
+  return `<nav class="sp-bt" role="tablist" aria-label="예산 기관">${T.map(([k, l, v]) => `<button type="button" role="tab" class="sp-bt-b" data-bt="${k}" aria-selected="${SP_BUDT === k}" tabindex="${SP_BUDT === k ? 0 : -1}"><b>${l}</b><span>${v == null ? '시트 가져오기 전' : `남은 예산 <em class="num">${spWon(v)}원</em>`}</span></button>`).join('')}</nav>`;
+}
+function spBudTabsWire(el) {
+  const bs = $$('.sp-bt-b', el);
+  bs.forEach((b, i) => { b.onclick = () => { if (SP_BUDT === b.dataset.bt) return; SP_BUDT = b.dataset.bt; VIEWS.budget(el); $(`.sp-bt-b[data-bt="${SP_BUDT}"]`, el)?.focus(); };
+    b.onkeydown = e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; e.preventDefault(); bs[(i + d + bs.length) % bs.length].click(); }; });
+}
+/* 월별 막대(집행 완료 진하게 · 지출 예정 빗금) */
+function spBudMonths(ms, dn, pl) {
+  const mx = Math.max(1, ...ms.map((_, i) => dn[i] + pl[i])), cur = spToday().slice(0, 7);
+  let lit = ms.reduce((li, k, i) => dn[i] + pl[i] > 0 && k <= cur ? i : li, -1); if (lit < 0) lit = 0;
+  return { lit, html: ms.map((k, i) => `<button type="button" class="bd-mb sp-kmb${i === lit ? ' on' : ''}" data-i="${i}" aria-label="${+k.slice(5)}월 집행 완료 ${n(dn[i])}원${pl[i] ? ` · 지출 예정 ${n(pl[i])}원` : ''}"><span class="bd-mbt"><i style="--bh:${Math.max(4, (dn[i] + pl[i]) / mx * 100)}%;--dn:${dn[i] + pl[i] ? dn[i] / (dn[i] + pl[i]) * 100 : 100}%"></i></span><em class="num">${+k.slice(5)}</em></button>`).join('') };
+}
+function spBudMonthsWire(box, ms, dn, pl, lit) {
+  const P = $('.bd-mop', box.parentElement), set = i => { $$('.bd-mb', box).forEach((b, j) => b.classList.toggle('on', j === i)); P.textContent = `${ms[i].slice(2).replace('-', '.')} · ${n(dn[i] + pl[i])}원${pl[i] ? ' (예정)' : ''}`; };
+  set(lit); $$('.bd-mb', box).forEach(b => { b.onmouseenter = b.onfocus = () => set(+b.dataset.i); }); box.onmouseleave = () => set(lit);
+}
+const spBudGaugeBox = (bud, dn, pl) => { const left = bud ? Math.round((bud - dn) / bud * 1000) / 10 : 0;
+  return `<div class="bd-hr">${bGauge({ pd: bud ? dn / bud : 0, pct: bud ? (dn + pl) / bud : 0 }, '#17966A', 'big')}<div class="bd-hp"><small>남은 비율</small><b class="num">${left.toFixed(1)}</b><em>%</em></div></div>`; };
+const spBudChips = (dn, pl, bud) => `<div class="bd-chips"><span class="bd-c dn"><i></i>집행 완료 <b class="num">${n(dn)}</b>원</span><span class="bd-c pl"><i></i>지출 예정 <b class="num">${n(pl)}</b>원</span>${pl ? `<span class="bd-c sp-c-af">예정까지 빼면 <b class="num">${n(bud - dn - pl)}</b>원</span>` : ''}</div>`;
+/* 강원대학교: 보기 전용 */
+function spBudKView() {
+  const K = DB.sp.kbud;
+  if (!K) return `<section class="card sp-bk-empty"><h2>강원대학교 예산</h2><p>예산 시트의 「지출 현황(사업계획서)_강원대」 탭을 아직 가져오지 않았어요. 위 「업데이트하기」를 눌러 주세요.</p></section>`;
+  const T = K.tot, left = T.bud - T.dn, ms = K.months, dn = ms.map(k => K.subs.reduce((a, x) => a + (k <= spToday().slice(0, 7) ? x.m[k] || 0 : 0), 0)), pl = ms.map(k => K.subs.reduce((a, x) => a + (k > spToday().slice(0, 7) ? x.m[k] || 0 : 0), 0)), MB = spBudMonths(ms, dn, pl);
+  const secs = BSEC.map(s => { const L = K.subs.filter(x => x.sec === s.k), f = g => L.reduce((a, x) => a + g(x), 0); return { ...s, L, bud: f(x => x.bud), dn: f(x => x.dn), pl: f(x => x.pl) }; }).filter(s => s.L.length);
+  const bar = (b, d, p) => `<span class="sp-bk-bar" aria-hidden="true"><i style="width:${b ? Math.min(100, d / b * 100) : 0}%"></i><i class="sp-pl" style="width:${b ? Math.min(100 - Math.min(100, d / b * 100), p / b * 100) : 0}%"></i></span>`;
+  const pct = (b, u) => b ? `${(u / b * 100).toFixed(1)}%` : '—';
+  let lastBm = '';
+  return `<section class="bd-hero sp-bk-hero" aria-labelledby="spBkT">${spBudGaugeBox(T.bud, T.dn, T.pl)}
+    <div class="bd-hl"><span class="bd-lb" id="spBkT"><i>${ic('won')}</i>강원대학교 남은 예산<em class="sp-bk-ro">컨소시엄 기관 · 보기 전용</em></span><div class="bd-big num${left < 0 ? ' neg' : ''}">${n(left)}<span class="sp-bk-w">원</span></div>
+     <p class="bd-of">총 편성 <b class="num">${n(T.bud)}</b>원</p>${spBudChips(T.dn, T.pl, T.bud)}
+     <div class="bd-ha"><a class="btn" href="${SP_BUDK_URL}" target="_blank" rel="noopener">${ic('edit')}시트에서 고치기 ↗</a></div></div>
+    <div class="bd-mo"><div class="bd-moh"><b>월별 지출</b><span class="bd-mop num"></span></div><div class="bd-mob" id="spBkMo">${MB.html}</div></div></section>
+   <div class="sp-bk-secs">${secs.map(s => `<section class="card sp-bk-sec" style="--sc:${s.c}"><div class="sp-bk-sh"><i></i><h3>${s.g}</h3><span class="num">${pct(s.bud, s.dn + s.pl)} 사용</span></div><b class="num${s.bud - s.dn < 0 ? ' neg' : ''}">${n(s.bud - s.dn)}<small>원 남음</small></b>${bar(s.bud, s.dn, s.pl)}<p>편성 <span class="num">${n(s.bud)}</span>원 · 집행 <span class="num">${n(s.dn)}</span>원${s.pl ? ` · 예정 <span class="num">${n(s.pl)}</span>원` : ''}</p></section>`).join('')}</div>
+   <section class="card sp-bk-tc" aria-labelledby="spBkTT"><div class="card-h"><h2 id="spBkTT">비목 · 세목별 집행</h2><span class="sp"></span><span class="sp-bk-at">시트 기준 ${spMD(K.at.slice(0, 10))} ${K.at.slice(11, 16)}</span></div>
+    <div class="sp-bk-sx" tabindex="0" role="region" aria-label="강원대학교 비목 · 세목별 집행 표"><table class="sp-bk-tb"><thead><tr><th scope="col">비목</th><th scope="col">세목</th><th scope="col" class="r">편성</th><th scope="col" class="r">집행 완료</th><th scope="col" class="r">지출 예정</th><th scope="col" class="r">남은 예산</th><th scope="col">사용</th></tr></thead>
+    ${secs.map(s => `<tbody><tr class="sp-bk-g" style="--sc:${s.c}"><th scope="rowgroup" colspan="2"><i></i>${s.g}</th><td class="r num">${n(s.bud)}</td><td class="r num">${n(s.dn)}</td><td class="r num">${n(s.pl)}</td><td class="r num">${n(s.bud - s.dn)}</td><td>${pct(s.bud, s.dn + s.pl)}</td></tr>${(lastBm = '', s.L.map(x => { const nb = x.bm !== lastBm; lastBm = x.bm; const over = x.bud && x.dn + x.pl > x.bud;
+      return `<tr class="${over ? 'over' : ''}${nb ? ' nb' : ''}"><td class="sp-bk-bm">${nb ? esc(x.bm) : ''}</td><th scope="row">${esc(x.sub)}${over ? '<span class="sp-bk-ov">초과</span>' : ''}</th><td class="r num">${x.bud ? n(x.bud) : '—'}</td><td class="r num">${n(x.dn)}</td><td class="r num">${x.pl ? n(x.pl) : ''}</td><td class="r num${x.bud - x.dn < 0 ? ' neg' : ''}">${n(x.bud - x.dn)}</td><td><div class="sp-bk-u">${bar(x.bud, x.dn, x.pl)}<span class="num">${pct(x.bud, x.dn + x.pl)}</span></div></td></tr>`; }).join(''))}</tbody>`).join('')}
+    <tfoot><tr><th scope="row" colspan="2">합계</th><td class="r num">${n(T.bud)}</td><td class="r num">${n(T.dn)}</td><td class="r num">${n(T.pl)}</td><td class="r num">${n(left)}</td><td>${pct(T.bud, T.dn + T.pl)}</td></tr></tfoot></table></div></section>`;
+}
+/* 두 기관 합계: 총액에서 남은 예산 */
+function spBudSumView() {
+  const H = spBudHs(), K = DB.sp.kbud?.tot;
+  if (!K) return `<section class="card sp-bk-empty"><h2>두 기관 합계</h2><p>강원대학교 탭을 가져오면 두 기관을 합친 남은 예산이 보여요. 위 「업데이트하기」를 눌러 주세요.</p></section>`;
+  const A = { bud: H.bud + K.bud, dn: H.dn + K.dn, pl: H.pl + K.pl }, left = A.bud - A.dn;
+  const org = [['hs', '호서대학교', H, '#17966A'], ['kw', '강원대학교', K, '#2F6FB0']];
+  const seg = (v, c, cls = '') => A.bud ? `<i class="${cls}" style="width:${Math.max(0, v) / A.bud * 100}%;--c:${c}"></i>` : '';
+  return `<section class="bd-hero sp-bs-hero" aria-labelledby="spBsT">${spBudGaugeBox(A.bud, A.dn, A.pl)}
+    <div class="bd-hl"><span class="bd-lb" id="spBsT"><i>${ic('won')}</i>두 기관 남은 예산</span><div class="bd-big num${left < 0 ? ' neg' : ''}">${n(left)}<span class="sp-bk-w">원</span></div>
+     <p class="bd-of">총 편성 <b class="num">${n(A.bud)}</b>원 <span class="sp-bs-sp">(호서대 <span class="num">${spWon(H.bud)}</span> + 강원대 <span class="num">${spWon(K.bud)}</span>)</span></p>${spBudChips(A.dn, A.pl, A.bud)}</div>
+    <div class="sp-bs-mix"><b>총액 나눔</b><div class="sp-bs-bar" role="img" aria-label="총 편성 ${n(A.bud)}원 중 호서대학교 집행 ${n(H.dn)}원, 강원대학교 집행 ${n(K.dn)}원, 지출 예정 ${n(A.pl)}원, 남은 예산 ${n(left - A.pl)}원">${seg(H.dn, '#17966A')}${seg(K.dn, '#2F6FB0')}${seg(A.pl, '#9AA3B5', 'sp-pl')}</div>
+     <ul class="sp-bs-leg"><li><i style="--c:#17966A"></i>호서대학교 집행<b class="num">${spWon(H.dn)}원</b></li><li><i style="--c:#2F6FB0"></i>강원대학교 집행<b class="num">${spWon(K.dn)}원</b></li>${A.pl ? `<li><i class="sp-pl" style="--c:#9AA3B5"></i>지출 예정<b class="num">${spWon(A.pl)}원</b></li>` : ''}<li><i class="sp-lf"></i>남은 예산<b class="num">${spWon(left - A.pl)}원</b></li></ul></div></section>
+   <div class="sp-bs-org">${org.map(([k, l, O, c]) => { const lf = O.bud - O.dn, r = O.bud ? lf / O.bud * 100 : 0;
+     return `<section class="card sp-bs-o" style="--c:${c}"><div class="sp-bs-oh"><i></i><h3>${l}</h3><button type="button" class="btn sm ghost" data-bgo="${k}">자세히 보기</button></div>
+      <div class="sp-bs-ob"><b class="num${lf < 0 ? ' neg' : ''}">${n(lf)}</b><span>원 남음 · <span class="num">${r.toFixed(1)}%</span></span></div>
+      <span class="sp-bk-bar big" aria-hidden="true"><i style="width:${O.bud ? Math.min(100, O.dn / O.bud * 100) : 0}%"></i><i class="sp-pl" style="width:${O.bud ? Math.min(100 - Math.min(100, O.dn / O.bud * 100), O.pl / O.bud * 100) : 0}%"></i></span>
+      <dl><div><dt>총 편성</dt><dd class="num">${n(O.bud)}원</dd></div><div><dt>집행 완료</dt><dd class="num">${n(O.dn)}원</dd></div><div><dt>지출 예정</dt><dd class="num">${n(O.pl)}원</dd></div></dl></section>`; }).join('')}</div>`;
 }
 /* 지출 시트 자동 연동(원본) → 예산 시트(호서대) 하나로 합침: 원본 줄 · 자동 불러오기를 끔
    (켜 두면 서버의 「지출 시트」가 예산 시트에서 온 지출을 덮어쓸 수 있음) */
 xsBar = () => ''; xsBarPaint = () => { }; xsBarWire = () => { }; xsAuto = async () => { };
 const SP_BUDV0 = VIEWS.budget;
-VIEWS.budget = el => { SP_BUDV0(el); const B = $('.bd', el); if (!B) return; B.insertAdjacentHTML('afterbegin', spBudBar()); $('#spBudUpd', el).onclick = e => spBudUpdate(e.currentTarget, el);
+VIEWS.budget = el => { SP_BUDV0(el); const B = $('.bd', el); if (!B) return;
+  if (SP_BUDT !== 'hs') { B.classList.add('sp-bk'); B.innerHTML = SP_BUDT === 'kw' ? spBudKView() : spBudSumView(); }
+  B.insertAdjacentHTML('afterbegin', spBudTabs() + spBudBar()); spBudTabsWire(el); $('#spBudUpd', el).onclick = e => spBudUpdate(e.currentTarget, el);
+  $$('[data-bgo]', el).forEach(b => b.onclick = () => $(`.sp-bt-b[data-bt="${b.dataset.bgo}"]`, el)?.click());
+  if (SP_BUDT === 'kw' && DB.sp.kbud) { const K = DB.sp.kbud, cur = spToday().slice(0, 7), ms = K.months, dn = ms.map(k => k <= cur ? K.subs.reduce((a, x) => a + (x.m[k] || 0), 0) : 0), pl = ms.map(k => k > cur ? K.subs.reduce((a, x) => a + (x.m[k] || 0), 0) : 0);
+    spBudMonthsWire($('#spBkMo', el), ms, dn, pl, spBudMonths(ms, dn, pl).lit); }
   if (!DB.sp.budSync && !SP_BUD_SAMPLE && window.ICAN_SHEET_API && !spBudUpdate.tried) { spBudUpdate.tried = 1; $('#spBudUpd', el).click(); } };   /* 처음 열 때 한 번 자동으로 가져오기 */
 
 /* ───────── 디지털새싹 사이트 신청 확인 (사용자 요청 12-20) ─────────
@@ -2068,6 +2166,7 @@ spAppsSeed();
 if (SP_DEMO && !DB.sp.formRows && SP_FORM_SAMPLE) spFormSeed();   /* 미리보기: 사전 정보 신청 예시 */
 DB.mig = DB.mig || {}; DB.mig.plan27 = DB.mig.plan27 || 'sprout';   /* 원본(방과후) 편성표를 넣지 않음 */
 if (DB.bplan?.items) DB.bplan.items = DB.bplan.items.filter(x => /^(ops|mgmt|ind)-/.test(x.id) || DB.budget.some(b => b.bm === x.id));   /* 원본 편성표 비목은 빼고 예산 시트 비목만 */
+if (SP_DEMO && !DB.sp.kbud && SP_BUDK_SAMPLE) try { spBudKSet(SP_BUDK_SAMPLE); } catch (e) { console.error(e); }   /* 미리보기: 예산 시트(강원대) 예시 */
 if (SP_DEMO && !DB.sp.budSync && SP_BUD_SAMPLE) try { spBudApply(SP_BUD_SAMPLE, { first: true }); } catch (e) { console.error(e); }   /* 미리보기: 예산 시트(호서대) 예시 */
 
 /* 새싹 매니저 단추가 화면을 열 때 필요한 상태(사이트 신청 칸 펼치기 · 서류 시기)는 누를 때만 바꿈 */

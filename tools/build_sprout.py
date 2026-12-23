@@ -34,6 +34,7 @@ J = open(A + 'js', encoding='utf-8').read().replace('/*@@GEO@@*/null', open(os.p
 if not os.environ.get('SPROUT_PUBLIC'): J = J.replace('/*@@SHEET@@*/null', open(os.path.join(here, 'sprout_sheet_sample.json'), encoding='utf-8').read().strip())   # 미리보기용 운영 시트 예시(연락처 칸 없음, tools/make_sheet_sample.py)
 if not os.environ.get('SPROUT_PUBLIC'): J = J.replace('/*@@FORM@@*/null', open(os.path.join(here, 'sprout_form_sample.json'), encoding='utf-8').read().strip())   # 미리보기용 사전 정보 신청 예시(연락처 칸 없음, tools/make_form_sample.py)
 if not os.environ.get('SPROUT_PUBLIC'): J = J.replace('/*@@BUD@@*/null', open(os.path.join(here, 'sprout_budget_sample.json'), encoding='utf-8').read().strip())   # 미리보기용 예산 시트(호서대) 예시
+if not os.environ.get('SPROUT_PUBLIC'): J = J.replace('/*@@BUDK@@*/null', open(os.path.join(here, 'sprout_budget_k_sample.json'), encoding='utf-8').read().strip())   # 미리보기용 예산 시트(강원대) 예시
 s = s[:e] + J + '\n' + s[e:]
 k = s.rfind('</body>'); s = s[:k] + '<script>\n' + open(T + 'js', encoding='utf-8').read() + '</script>\n' + s[k:]
 # 매니저 이름 · 얼굴: 캔이(깡통) → 새싹 매니저(새싹 캐릭터, tools/sprout_mascot.svg) (사용자 요청 12-20)
