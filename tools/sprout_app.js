@@ -1675,6 +1675,10 @@ function spRadar(V) {   /* V = [{p, v}] 프로그램 순서 */
         <text x="${lx.toFixed(1)}" y="${(ly - 2).toFixed(1)}" text-anchor="${anc}" class="lb" style="--fc:${SP_PC[x.p.k]}">${esc(x.p.n)}</text><text x="${lx.toFixed(1)}" y="${(ly + 13).toFixed(1)}" text-anchor="${anc}" class="val">${n(x.v)}명</text></g>`; }).join('')}
   </svg>`;
 }
+/* 프로그램 그림(실적 카드) */
+const SP_PGIC = { aesop: 'book', jys: 'robot', atlas: 'mat', davinci: 'board', alphago: 'chip', newton: 'block', marco: 'globe' };
+const spPgIc = k => { const t = SP_PGIC[k] || 'box'; return t === 'chip' ? '<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg>'
+  : t === 'globe' ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.6 2.6 14.4 0 17M12 3.5c-2.6 2.6-2.6 14.4 0 17"/></svg>' : `<svg viewBox="0 0 24 24">${SP_KIC[t]}</svg>`; };
 /* 프로그램 카드 속 월별 작은 그래프 */
 function spSpark(k, mon) {
   const v = mon.map(x => x.by[k] || 0), mx = Math.max(1, ...v); if (!mon.length) return '';
@@ -1708,13 +1712,26 @@ VIEWS.perf = (el, quiet) => {   /* quiet = 기수 · 권역 · 달만 바꿀 때
    <div class="sp-pf-bar"><div class="seg" role="group" aria-label="기수">${[['전체', '전체'], ...SP.TERM.map(t => [t[0], `${t[1]} <small>${spMD(t[2])}~${spMD(t[3])}</small>`])].map(([k, l]) => `<button type="button" class="seg-b" data-tm="${k}" aria-pressed="${SP_TERM === k}">${l}</button>`).join('')}</div>
     <span class="sp"></span><div class="seg" role="group" aria-label="권역">${['전체', ...regs].map(r => `<button type="button" class="seg-b" data-pr="${r}" aria-pressed="${SP_PREG === r}">${r === '전체' ? '전체 권역' : r}</button>`).join('')}</div>
     <button class="btn xl" type="button" id="spPXl">${ic('dl')}엑셀 다운로드</button></div>
-   <div class="sp-pf-k">
-    <div class="sp-pf-kc dark"><span class="lb">목표 달성률</span><div class="sp-pf-ring" style="--p:${Math.min(100, rate)}"><b class="num">${regOnly || !T.g ? '-' : `<span data-cnt="${rate}" data-ck="rate">${rate}</span>%`}</b></div>
-     <div><b class="num sp-pf-big"><span data-cnt="${T.tg}" data-ck="tg">${n(T.tg)}</span><small>명</small></b><span class="sub">${regOnly ? '권역을 고르면 목표는 셈하지 않아요' : T.g ? `목표 ${n(T.g)}명 중 목표 실적` : '이 기수 목표가 아직 없어요'}</span></div></div>
-    <div class="sp-pf-kc"><span class="lb">교육 인원</span><b class="num sp-pf-big"><span data-cnt="${T.tot}" data-ck="tot">${n(T.tot)}</span><small>명</small></b><span class="sp-pf-chips"><span>수업 <b class="num">${T.k}</b></span><span>학교 <b class="num">${T.sch}</b></span><span>차시 <b class="num">${n(sum(L, c => c.ses))}</b></span></span></div>
-    <div class="sp-pf-kc"><span class="lb">목표 외 실적</span><b class="num sp-pf-big"><span data-cnt="${T.tot - T.tg}" data-ck="out">${n(T.tot - T.tg)}</span><small>명</small></b><span class="sub">교육 인원 − 대상 인원 · 교육 인원의 ${pct(T.tot - T.tg, T.tot)}%</span></div>
-    <div class="sp-pf-kc"><span class="lb">운영 완료</span><b class="num sp-pf-big"><span data-cnt="${T.dn}" data-ck="dn">${n(T.dn)}</span><small>명</small></b><span class="sp-pf-mini"><i style="width:${pct(T.dn, T.tot)}%"></i></span><span class="sub">출석 확인 끝난 수업 ${L.filter(c => c.st?.att).length}건 · 교육 인원의 ${pct(T.dn, T.tot)}%</span></div>
-   </div>
+   ${(() => { /* 위: 월별 추이(교육 인원 · 목표 실적) + 큰 숫자 — 참고 이미지의 추이 카드 */
+     const V = mon.map(x => x.t), G = mon.map(x => tgt(L.filter(c => c.start.startsWith(x.m)))), mx = Math.max(4, ...V), W = 600, H = 150, nn = Math.max(1, mon.length - 1);
+     const X = i => mon.length === 1 ? W / 2 : 14 + i * (W - 28) / nn, Y = v => H - 16 - v / mx * (H - 34);
+     const P1 = V.map((v, i) => [X(i), Y(v)]), P2 = G.map((v, i) => [X(i), Y(v)]), l1 = mon.length > 1 ? spSmooth(P1) : '', l2 = mon.length > 1 ? spSmooth(P2) : '';
+     return `<section class="card sp-pf-hero"><div class="sp-pf-hl"><div class="card-h"><h2>월별 교육 인원</h2><span class="sp-sub">${termLb}${regOnly ? ' · ' + esc(SP_PREG) : ''} · 수업 시작 달 기준</span></div>
+      ${mon.length > 1 ? `<svg viewBox="0 0 ${W} ${H}" class="sp-pf-ln" role="img" aria-label="월별 교육 인원 ${mon.map((x, i) => `${+x.m.slice(5)}월 ${V[i]}명`).join(', ')}"><defs><linearGradient id="spPfG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E7A4C" stop-opacity=".26"/><stop offset="1" stop-color="#1E7A4C" stop-opacity="0"/></linearGradient></defs>
+        <path d="${l1}L${X(mon.length - 1)},${H - 12}L${X(0)},${H - 12}Z" fill="url(#spPfG)"/><path d="${l2}" class="l2" pathLength="1"/><path d="${l1}" class="l1" pathLength="1"/>
+        ${P1.map((q, i) => `<g class="pt"><circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="4"/><text x="${q[0].toFixed(1)}" y="${(q[1] - 10).toFixed(1)}" text-anchor="middle">${n(V[i])}</text></g>`).join('')}</svg>
+        <div class="sp-pf-ax">${mon.map(x => `<span>${+x.m.slice(5)}월</span>`).join('')}</div>
+        <ul class="sp-pf-lg"><li><i class="a"></i>교육 인원</li><li><i class="b"></i>목표 실적(대상 인원)</li></ul>` : `<p class="sp-kd">${mon.length ? `${+mon[0].m.slice(5)}월 한 달만 있어요 · 교육 인원 ${n(V[0])}명` : '해당하는 수업이 없어요'}</p>`}</div>
+      <ul class="sp-pf-st2">
+       <li class="rate"><div class="sp-pf-ring" style="--p:${Math.min(100, rate)}"><b class="num">${regOnly || !T.g ? '-' : `<span data-cnt="${rate}" data-ck="rate">${rate}</span>%`}</b></div><div><small>목표 달성률</small><b class="num"><span data-cnt="${T.tg}" data-ck="tg">${n(T.tg)}</span><em>명</em></b><span>${regOnly ? '권역을 고르면 목표는 셈하지 않아요' : T.g ? `목표 ${n(T.g)}명 중` : '이 기수 목표가 아직 없어요'}</span></div></li>
+       <li><small>교육 인원</small><b class="num"><span data-cnt="${T.tot}" data-ck="tot">${n(T.tot)}</span><em>명</em></b><span>수업 ${T.k} · 학교 ${T.sch} · 차시 ${n(sum(L, c => c.ses))}</span></li>
+       <li><small>목표 외 실적</small><b class="num"><span data-cnt="${T.tot - T.tg}" data-ck="out">${n(T.tot - T.tg)}</span><em>명</em></b><span>교육 인원의 ${pct(T.tot - T.tg, T.tot)}%</span></li>
+       <li><small>운영 완료</small><b class="num"><span data-cnt="${T.dn}" data-ck="dn">${n(T.dn)}</span><em>명</em></b><span class="sp-pf-mini"><i style="width:${pct(T.dn, T.tot)}%"></i></span><span>출석 확인 끝난 수업 ${L.filter(c => c.st?.att).length}건 · ${pct(T.dn, T.tot)}%</span></li></ul></section>`; })()}
+   ${(() => { /* 원형 두 장: 권역별 · 학교급별 교육 인원 */
+     const RG = regs.map(r => [r, ppl(L.filter(c => c.reg === r)), SP_RC[r] || '#6A5D8C']).filter(d => d[1]), LV = [['초등학교', '초', '#1E7A4C'], ['중학교', '중', '#C9B48A'], ['고등학교', '고', '#4A4F5E']].map(([l, v, c]) => [l, ppl(L.filter(c2 => spLv(c2) === v)), c]).filter(d => d[1]);
+     const lg = D => `<ul class="sp-dlg">${D.map(d => `<li><i style="background:${d[2]}"></i><span>${esc(d[0])}</span><b class="num">${n(d[1])}</b><small class="num">${pct(d[1], T.tot)}%</small></li>`).join('')}</ul>`;
+     return `<div class="sp-pf-dn2"><section class="card sp-kd-dn"><h2>권역별 교육 인원</h2><div class="sp-kd-dw">${spDonutSvg(RG.length ? RG : [['없음', 0, '#ccc']], n(T.tot), '명')}${lg(RG)}</div></section>
+      <section class="card sp-kd-dn"><h2>학교급별 교육 인원</h2><div class="sp-kd-dw">${spDonutSvg(LV.length ? LV : [['없음', 0, '#ccc']], n(T.tot), '명')}${lg(LV)}</div></section></div>`; })()}
    <div class="sp-pf-r2">
     <section class="card sp-rdc"><div class="card-h"><h2>프로그램별 교육 인원</h2><span class="sp-sub">${termLb} · 수업 시작 달 기준</span><span class="sp"></span>
       <label><span class="sr">달 고르기</span><select class="sel" id="spPMon">${[['전체', '전체 달'], ...M.map(m => [m, `${m.slice(0, 4)}년 ${+m.slice(5)}월`])].map(([k, l]) => `<option value="${k}" ${SP_PMON === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
@@ -1722,16 +1739,16 @@ VIEWS.perf = (el, quiet) => {   /* quiet = 기수 · 권역 · 달만 바꿀 때
        return !L.length ? '<p class="sp-kd">해당하는 수업이 없어요</p>' : `<div class="sp-rdw"><div class="sp-rdbox">${spRadar(V)}<div class="sp-ptip" hidden></div></div>
        <ol class="sp-rdl">${[...V].sort((a, b) => b.v - a.v).map(x => `<li data-rk="${x.p.k}" style="--fc:${SP_PC[x.p.k]}"><span class="nm"><i></i>${esc(x.p.n)}</span><span class="sp-rdb"><i style="width:${tot ? x.v / Math.max(...V.map(y => y.v)) * 100 : 0}%"></i></span><b class="num">${n(x.v)}<small>명</small></b><small class="num">${tot ? Math.round(x.v / tot * 100) : 0}%</small></li>`).join('')}
         <li class="tot"><span class="nm">합계</span><span></span><b class="num">${n(tot)}<small>명</small></b><small class="num">${SP_PMON === '전체' ? '' : `수업 ${C.length}건`}</small></li></ol></div>`; })()}</section>
-    <section class="card"><div class="card-h"><h2>운영 단계 현황</h2><span class="sp-sub">수업 ${T.k}건 중 끝낸 수</span></div>
-     <ol class="sp-pf-st">${ST.map(x => `<li><span>${x.l}</span><span class="sp-pf-sb"><i style="width:${pct(x.v, T.k)}%"></i></span><b class="num">${x.v}<small>/${T.k}</small></b></li>`).join('')}</ol>
-     <h3 class="sp-pf-h3">학교급별 교육 인원</h3><ol class="sp-pf-st lv">${['초', '중', '고'].map(v => { const C = L.filter(c => spLv(c) === v), t = ppl(C); return `<li><span>${{ 초: '초등학교', 중: '중학교', 고: '고등학교' }[v]}</span><span class="sp-pf-sb"><i style="width:${pct(t, T.tot)}%"></i></span><b class="num">${n(t)}<small>명</small></b></li>`; }).join('')}</ol></section>
+    <section class="card sp-pf-stc"><div class="card-h"><h2>운영 단계 현황</h2><span class="sp-sub">수업 ${T.k}건 중 끝낸 수</span></div>
+     <div class="sp-pf-use"><span>운영 완료율</span><div class="sp-kd-sl" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct(ST[4].v, T.k)}" aria-label="출석 확인까지 끝난 수업 ${pct(ST[4].v, T.k)}%"><i style="width:${pct(ST[4].v, T.k)}%"></i><b style="left:${pct(ST[4].v, T.k)}%"></b></div><b class="num">${pct(ST[4].v, T.k)}%</b></div>
+     <div class="sp-pf-vb" role="img" aria-label="${ST.map(x => `${x.l} ${x.v}건`).join(', ')}">${ST.map((x, i) => `<div class="col"><b class="num">${x.v}</b><div class="bb"><i style="height:${pct(x.v, T.k)}%;--d:${i * 50}ms"></i></div><span>${x.l}</span></div>`).join('')}</div></section>
    </div>
-   <section class="card"><div class="card-h"><h2>프로그램별 실적</h2><span class="sp-sub">${termLb}${regOnly ? ' · ' + SP_PREG : ''} · 진한 막대 = 목표 실적, 옅은 막대 = 목표 외</span></div>
-    <div class="sp-pf-pg">${R.map(x => `<article class="sp-pf-pc" style="--fc:${SP_PC[x.p.k]}"><header><b>${esc(x.p.n)}</b><span class="sp-ptag">${esc(x.p.tgt)}</span><small>${esc(x.p.full)}</small></header>
-      <div class="sp-pf-pn"><b class="num" data-cnt="${x.tg}" data-ck="p-${x.p.k}">${n(x.tg)}</b><span>${x.g ? `/ ${n(x.g)}명` : '명'}</span><em class="num">${x.g ? pct(x.tg, x.g) + '%' : ''}</em></div>
-      <div class="sp-pf-pb" aria-hidden="true"><i style="width:${x.g ? Math.min(100, x.tg / x.g * 100) : (x.tot ? x.tg / x.tot * 100 : 0)}%"></i><i class="o" style="width:${x.g ? Math.min(100 - Math.min(100, x.tg / x.g * 100), x.out / x.g * 100) : (x.tot ? x.out / x.tot * 100 : 0)}%"></i></div>
-      ${spSpark(x.p.k, mon)}
-      <dl><div><dt>수업</dt><dd class="num">${x.C.length}</dd></div><div><dt>학교</dt><dd class="num">${x.sch}</dd></div><div><dt>교육 인원</dt><dd class="num">${n(x.tot)}</dd></div><div><dt>목표 외</dt><dd class="num">${n(x.out)}</dd></div><div><dt>운영 완료</dt><dd class="num">${n(x.dn)}</dd></div></dl></article>`).join('')}</div></section>
+   <section class="sp-pf-pgs" aria-label="프로그램별 실적"><div class="sp-stk2-h"><h2>프로그램별 실적</h2><span class="sp-sub">${termLb}${regOnly ? ' · ' + esc(SP_PREG) : ''} · 진한 막대 = 목표 실적, 옅은 막대 = 목표 외</span></div>
+    <div class="sp-pf-pg2">${R.map(x => `<article class="sp-pf-pc2" style="--fc:${SP_PC[x.p.k]}"><div class="sp-pf-th" aria-hidden="true">${spPgIc(x.p.k)}</div>
+      <div class="sp-pf-bd"><header><b>${esc(x.p.n)}</b><span class="sp-ptag">${esc(x.p.tgt)}</span></header><small class="fl">${esc(x.p.full)}</small>
+       <div class="sp-pf-pn"><b class="num" data-cnt="${x.tg}" data-ck="p-${x.p.k}">${n(x.tg)}</b><span>${x.g ? `/ ${n(x.g)}명` : '명'}</span><em class="num">${x.g ? pct(x.tg, x.g) + '%' : ''}</em></div>
+       <div class="sp-pf-pb" aria-hidden="true"><i style="width:${x.g ? Math.min(100, x.tg / x.g * 100) : (x.tot ? x.tg / x.tot * 100 : 0)}%"></i><i class="o" style="width:${x.g ? Math.min(100 - Math.min(100, x.tg / x.g * 100), x.out / x.g * 100) : (x.tot ? x.out / x.tot * 100 : 0)}%"></i></div>
+       <ul class="dt"><li><i></i>수업 <b class="num">${x.C.length}</b></li><li><i></i>학교 <b class="num">${x.sch}</b></li><li><i class="o"></i>목표 외 <b class="num">${n(x.out)}</b></li><li><i class="d"></i>운영 완료 <b class="num">${n(x.dn)}</b></li></ul></div></article>`).join('')}</div></section>
    <section class="card"><div class="card-h"><h2>권역 × 프로그램 교육 인원</h2><span class="sp-sub">${termLb} · 진할수록 많음</span></div>
     <div class="tbl-wrap sp-flat" tabindex="0" role="region" aria-label="권역 프로그램 교육 인원 표"><table class="sp-pf-hm"><thead><tr><th>권역</th>${SP.P.map(p => `<th>${esc(p.n)}</th>`).join('')}<th>계</th></tr></thead><tbody>
      ${regs.map(r => `<tr class="${SP_PREG === r ? 'on' : ''}"><th>${esc(r)}</th>${SP.P.map(p => { const v = cell(r, p.k); return `<td style="--i:${SP.P.indexOf(p) + regs.indexOf(r)};background:${shade(v)};color:${v / cMax > .55 ? '#fff' : 'var(--text)'}"><span class="num">${v ? n(v) : '·'}</span></td>`; }).join('')}<td class="sum num">${n(ppl(all.filter(c => c.reg === r)))}</td></tr>`).join('')}
