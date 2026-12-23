@@ -1210,3 +1210,11 @@ input.sp-ksn{width:100%;min-width:0;box-sizing:border-box}
 .btn.a{background:#C0412F;border-color:#C0412F}.btn.a:hover{background:#A8382A;border-color:#A8382A}
 .rq th small,.rq td small{color:#62657A}
 .rq-na{color:#62657A}
+/* 월별 결과보고 표 글씨 키움 · 주강사 / 보조강사 칸 */
+.rq-t{font-size:17px}
+.rq-t th{font-size:15.5px}
+.rq-t td small{font-size:14px}
+.rq-t tfoot td{font-size:17.5px}
+.rq-pg{font-size:15.5px}
+.rq-t td.sp-rq-in{font-size:17px;font-weight:600;color:var(--text);white-space:nowrap}
+.rq-t td.sp-rq-in.none{color:#62657A;font-weight:500}
