@@ -1203,3 +1203,10 @@ input.sp-ksn{width:100%;min-width:0;box-sizing:border-box}
 @media (max-width:760px){.sp-bk .bd-big{font-size:clamp(32px,9.5vw,46px)!important}.sp-bk-hero .bd-lb{flex-wrap:wrap;row-gap:6px}.sp-bk-ro{margin-left:0;flex-basis:100%;width:max-content;max-width:100%}}
 @media (max-width:1180px){.sp-bk .bd-hero>.bd-mo,.sp-bk .bd-hero>.sp-bs-mix{grid-column:1/-1}}
 @media (max-width:760px){.sp-bk-hero .bd-lb{display:grid;grid-template-columns:auto 1fr;align-items:center}.sp-bk-ro{grid-column:1/-1;justify-self:start;flex-basis:auto;width:auto}}
+/* 월별 결과보고 · 강사비 달 고르기: 흐린 연도 글씨 대비, 휴대폰에서 달 줄이 화면을 넓히지 않게 */
+.ip-m small{color:#62657A}
+.ip-ms{max-width:100%;min-width:0;overflow-x:auto}
+.ac>*{min-width:0}
+.btn.a{background:#C0412F;border-color:#C0412F}.btn.a:hover{background:#A8382A;border-color:#A8382A}
+.rq th small,.rq td small{color:#62657A}
+.rq-na{color:#62657A}

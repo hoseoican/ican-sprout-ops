@@ -5931,6 +5931,13 @@ input.sp-ksn{width:100%;min-width:0;box-sizing:border-box}
 @media (max-width:760px){.sp-bk .bd-big{font-size:clamp(32px,9.5vw,46px)!important}.sp-bk-hero .bd-lb{flex-wrap:wrap;row-gap:6px}.sp-bk-ro{margin-left:0;flex-basis:100%;width:max-content;max-width:100%}}
 @media (max-width:1180px){.sp-bk .bd-hero>.bd-mo,.sp-bk .bd-hero>.sp-bs-mix{grid-column:1/-1}}
 @media (max-width:760px){.sp-bk-hero .bd-lb{display:grid;grid-template-columns:auto 1fr;align-items:center}.sp-bk-ro{grid-column:1/-1;justify-self:start;flex-basis:auto;width:auto}}
+/* 월별 결과보고 · 강사비 달 고르기: 흐린 연도 글씨 대비, 휴대폰에서 달 줄이 화면을 넓히지 않게 */
+.ip-m small{color:#62657A}
+.ip-ms{max-width:100%;min-width:0;overflow-x:auto}
+.ac>*{min-width:0}
+.btn.a{background:#C0412F;border-color:#C0412F}.btn.a:hover{background:#A8382A;border-color:#A8382A}
+.rq th small,.rq td small{color:#62657A}
+.rq-na{color:#62657A}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0D6D3A"><link rel="icon" type="image/png" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 </head>
@@ -12669,6 +12676,7 @@ function spBudSumView() {
 /* 지출 시트 자동 연동(원본) → 예산 시트(호서대) 하나로 합침: 원본 줄 · 자동 불러오기를 끔
    (켜 두면 서버의 「지출 시트」가 예산 시트에서 온 지출을 덮어쓸 수 있음) */
 xsBar = () => ''; xsBarPaint = () => { }; xsBarWire = () => { }; xsAuto = async () => { };
+mtAuto = async () => { }; irAuto = async () => { };   /* 소외지역형 매칭 시트 · 강사 수업 기록 연동도 디지털새싹에서는 쓰지 않음(서버에 없는 요청이라 경고가 뜸) */
 const SP_BUDV0 = VIEWS.budget;
 VIEWS.budget = el => { SP_BUDV0(el); const B = $('.bd', el); if (!B) return;
   if (SP_BUDT !== 'hs') { B.classList.add('sp-bk'); B.innerHTML = SP_BUDT === 'kw' ? spBudKView() : spBudSumView(); }
@@ -14102,6 +14110,19 @@ document.addEventListener('click', e => { const a = e.target.closest?.('[data-mg
 /* 달력에서 날짜를 누르면, 아래 자세히 칸이 화면 밖이면 그 칸까지 살짝 내려 줌 (12-21) */
 document.addEventListener('click', e => { const d = e.target.closest?.('.xc-d[data-k]'); if (!d) return;
   setTimeout(() => { const sd = $('#xcSide'); if (!sd) return; const r = sd.getBoundingClientRect(); if (r.top > innerHeight - 120) sd.scrollIntoView({ block: 'nearest', behavior: UI.calm || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, 60); });
+
+/* ───────── 월별 결과보고: 원본은 학급(DB.ops)에서 읽음 → 디지털새싹은 운영현황 수업(DB.sp.cls, 호서대학교만)에서 ───────── */
+rpRows = m => { const R = rpM(m);
+  return (DB.sp?.cls || []).map(c => {
+    const all = spSessions(c).map(x => x.date).filter(Boolean).sort(), ds = all.filter(d => d.slice(0, 7) === m); if (!ds.length) return null;
+    const S = +c.ses || all.length, D = all.length, sesOf = i => Math.floor((i + 1) * S / D) - Math.floor(i * S / D);   /* 총 차시를 수업 날짜에 고르게 나눔 */
+    const ses = all.reduce((a, d, i) => a + (d.slice(0, 7) === m ? sesOf(i) : 0), 0), cumSes = all.reduce((a, d, i) => a + (d.slice(0, 7) <= m ? sesOf(i) : 0), 0), p = SP.PK[c.prog];
+    return { o: c, no: c.id, rg: c.area || c.reg || '', org: c.sch || '', prog: p ? p.n : (c.prog || ''), field: '창의과학', first: ds[0], last: ds[ds.length - 1], days: ds.length, ses, cumSes,
+      n: R.nOv[c.id] != null ? +R.nOv[c.id] : (+c.n || 0), inst: c.main?.n || '', asst: c.asst?.n || '', rural: false, opt: '', unconf: 0 };
+  }).filter(Boolean).sort((a, b) => a.rg.localeCompare(b.rg, 'ko') || a.org.localeCompare(b.org, 'ko') || String(a.prog).localeCompare(String(b.prog), 'ko')); };
+{ const RD0 = rpDraw; rpDraw = a => { RD0(a); $$('#rpBody a[href="#cal"]').forEach(x => { x.href = '#ops'; x.textContent = '운영현황으로'; }); $$('#rpBody .rq-tw').forEach(x => { x.tabIndex = 0; x.setAttribute('role', 'region'); x.setAttribute('aria-label', (x.closest('.rq')?.querySelector('h2')?.textContent || '표') + ' 표'); }); }; }   /* 디지털새싹은 수업 일정 메뉴 대신 운영현황 */
+/* 결과보고 프로그램 글자색: 흰 바탕에서 읽히게 진한 색으로(대비 4.5 이상) */
+RP_PAL.splice(0, RP_PAL.length, '#0E6134', '#2563C9', '#9A5B00', '#B03A2E', '#0A7A3E', '#3F6F0C', '#8B5A2B', '#1E3A8A', '#A82A68', '#5E6B00', '#0B7A44', '#A84E00', '#2367AE', '#A33E55', '#3A5948', '#7A5C00');
 
 let who=null; try{ who=sessionStorage.getItem('isprout-ops-user'); }catch(e){}
 if(LIVE&&!liveToken()) who=null;
