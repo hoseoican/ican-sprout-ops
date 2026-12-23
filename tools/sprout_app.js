@@ -653,6 +653,9 @@ function spBudBar() {
    ${S?.iss?.length ? `<details class="sp-bsync-i"><summary>시트에서 확인할 점 ${S.iss.length}건</summary><ul>${S.iss.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}
    <a class="btn sm ghost" href="${SP_BUD_URL}" target="_blank" rel="noopener">시트 열기 ↗</a><button type="button" class="btn sm p sp-upd" id="spBudUpd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3.9M4 4v4h4M4 13a8 8 0 0 0 14.9 3.9M20 20v-4h-4"/></svg>업데이트하기</button></section>`;
 }
+/* 지출 시트 자동 연동(원본) → 예산 시트(호서대) 하나로 합침: 원본 줄 · 자동 불러오기를 끔
+   (켜 두면 서버의 「지출 시트」가 예산 시트에서 온 지출을 덮어쓸 수 있음) */
+xsBar = () => ''; xsBarPaint = () => { }; xsBarWire = () => { }; xsAuto = async () => { };
 const SP_BUDV0 = VIEWS.budget;
 VIEWS.budget = el => { SP_BUDV0(el); const B = $('.bd', el); if (!B) return; B.insertAdjacentHTML('afterbegin', spBudBar()); $('#spBudUpd', el).onclick = e => spBudUpdate(e.currentTarget, el);
   if (!DB.sp.budSync && !SP_BUD_SAMPLE && window.ICAN_SHEET_API && !spBudUpdate.tried) { spBudUpdate.tried = 1; $('#spBudUpd', el).click(); } };   /* 처음 열 때 한 번 자동으로 가져오기 */
