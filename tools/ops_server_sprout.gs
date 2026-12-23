@@ -1,5 +1,6 @@
-/** 디지털새싹 운영센터 서버 (Apps Script · 「디지털새싹(민규)」 시트에 붙여서 웹 앱으로 배포)
- *  SERVER_VER 2026.12.23-1
+/** 디지털새싹 운영센터 서버 (Apps Script 따로 선 프로젝트 · 웹 앱으로 배포)
+ *  SERVER_VER 2026.12.23-2 · 따로 선 프로젝트(시트에 붙이지 않음): 시트 ID로 「디지털새싹(민규)」를 열어 씀
+ *  (그 시트에 붙은 Apps Script는 운영 시트 읽기 서버라 그대로 둠)
  *
  *  하는 일
  *   - 로그인: 「운영진」 탭(이름 · 비밀번호 · 사용)에 적힌 사람만 들어옴. 5번 틀리면 10분 막힘.
@@ -7,12 +8,14 @@
  *     여러 사람이 동시에 고치면 나중에 저장하려는 사람에게 「먼저 저장했어요」 안내(버전 번호로 확인).
  *   - 백업: 하루에 한 번 「운영센터_데이터_백업_yyyyMMdd.json」을 만들고 14개까지만 남김.
  *
- *  처음 한 번
+ *  처음 한 번 (script.google.com 「새 프로젝트」에 이 코드를 붙여 넣고 저장한 뒤)
  *   1) 위 함수 고르기에서 setup 을 고르고 「실행」 → 권한 허용 → 「운영진」 탭이 생김.
  *   2) 「운영진」 탭에 이름 · 비밀번호를 적고 사용 칸에 Y.
  *   3) 배포 → 새 배포 → 유형 「웹 앱」, 실행 계정 「나」, 액세스 「모든 사용자」 → 나온 주소(…/exec)를 운영센터 config.js ICAN_API 에.
  *   코드를 고친 뒤에는 「배포 관리 → 연필 → 버전: 새 버전 → 배포」로 다시 배포(주소 그대로). */
-var SERVER_VER = '2026.12.23-1';
+var SERVER_VER = '2026.12.23-2';
+var SS_ID = '1SLAXwIEI_Qqxz6J4ok4FAKMAco2w5xYizHdoHvsRVYY';   // 「디지털새싹(민규)」 — 운영진 탭 · 데이터 파일 폴더
+function ss_() { return SpreadsheetApp.openById(SS_ID); }
 var STAFF_TAB = '운영진';
 var DATA_NAME = '운영센터_데이터.json';
 var TOKEN_HOURS = 12;
@@ -42,7 +45,7 @@ function doPost(e) {
 
 /* ───── 처음 한 번: 「운영진」 탭 만들기 ───── */
 function setup() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName(STAFF_TAB);
+  var ss = ss_(), sh = ss.getSheetByName(STAFF_TAB);
   if (!sh) {
     sh = ss.insertSheet(STAFF_TAB, 0);
     sh.getRange(1, 1, 1, 4).setValues([['이름', '비밀번호', '사용 (Y면 로그인 가능)', '마지막 로그인']])
@@ -54,7 +57,7 @@ function setup() {
   var blank = ss.getSheetByName('시트1'); if (blank && ss.getSheets().length > 1 && blank.getLastRow() === 0) ss.deleteSheet(blank);
   prop_('SECRET') || prop_('SECRET', Utilities.getUuid() + Utilities.getUuid());
   dataFile_();
-  SpreadsheetApp.getUi && SpreadsheetApp.getActive().toast('준비가 끝났어요. 「운영진」 탭에 이름 · 비밀번호 · 사용 Y를 적고 웹 앱으로 배포하세요.', '운영센터 서버', 8);
+  Logger.log('준비가 끝났어요. 「운영진」 탭에 이름 · 비밀번호 · 사용 Y를 적고 웹 앱으로 배포하세요.');
 }
 
 /* ───── 로그인 ───── */
@@ -66,7 +69,7 @@ function login_(q) {
   var row = staff_().filter(function (s) { return s.name === name; })[0];
   if (!row || !row.on || String(row.pw) !== pw) { cache.put(ck, String(fail + 1), LOCK_MIN * 60); return { ok: false, error: 'BAD_LOGIN' }; }
   cache.remove(ck);
-  try { SpreadsheetApp.getActiveSpreadsheet().getSheetByName(STAFF_TAB).getRange(row.r, 4).setValue(new Date()); } catch (x) { }
+  try { ss_().getSheetByName(STAFF_TAB).getRange(row.r, 4).setValue(new Date()); } catch (x) { }
   var exp = Date.now() + TOKEN_HOURS * 3600 * 1000, body = Utilities.base64EncodeWebSafe(name + '|' + exp, Utilities.Charset.UTF_8);
   return { ok: true, name: name, token: body + '.' + sign_(body) };
 }
@@ -79,7 +82,7 @@ function who_(token) {
 }
 function staff_() {
   var cache = CacheService.getScriptCache(), c = cache.get('staff'); if (c) return JSON.parse(c);
-  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(STAFF_TAB); if (!sh) return [];
+  var sh = ss_().getSheetByName(STAFF_TAB); if (!sh) return [];
   var V = sh.getDataRange().getDisplayValues(), out = [];
   for (var i = 1; i < V.length; i++) { var n = String(V[i][0] || '').trim(); if (n) out.push({ r: i + 1, name: n, pw: String(V[i][1] || ''), on: /^y/i.test(String(V[i][2] || '').trim()) }); }
   cache.put('staff', JSON.stringify(out), 60);
@@ -108,7 +111,7 @@ function save_(q, who) {
 function ver_() { var P = PropertiesService.getScriptProperties(); return { ok: true, ver: +(P.getProperty('VER') || 0), by: P.getProperty('BY') || '', at: P.getProperty('AT') || '' }; }
 function dataFile_() {
   var id = prop_('FILE'); if (id) { try { return DriveApp.getFileById(id); } catch (x) { } }
-  var ss = SpreadsheetApp.getActiveSpreadsheet(), par = DriveApp.getFileById(ss.getId()).getParents(), dir = par.hasNext() ? par.next() : DriveApp.getRootFolder();
+  var par = DriveApp.getFileById(SS_ID).getParents(), dir = par.hasNext() ? par.next() : DriveApp.getRootFolder();
   var it = dir.getFilesByName(DATA_NAME), f = it.hasNext() ? it.next() : dir.createFile(DATA_NAME, '', 'application/json');
   prop_('FILE', f.getId()); return f;
 }
