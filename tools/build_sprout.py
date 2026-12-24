@@ -19,7 +19,7 @@ R = [('<h2 class="lg-title">2027년 초등학교<br>방과후 프로그램 공�
 T = os.path.join(here, 'sprout_login.')
 R.append(('<title>운영센터 · I CAN 해요 · 디지털새싹</title>', '<title>운영센터 · I CAN 해요 · 디지털새싹</title>\n<meta name="claude:search" content="디지털새싹 사업 운영진이 쓰는 운영센터 화면입니다. 운영 학급 · 프로그램 · 강사 · 예산 · 결과보고를 한곳에서 관리합니다. 초록 사업 색의 옆 메뉴와 카드형 현황 요약, 지역 지도로 구성된 관리자 대시보드입니다.">', 1))
 A = os.path.join(here, 'sprout_app.')
-R.append(('</style>', open(T + 'css', encoding='utf-8').read() + open(A + 'css', encoding='utf-8').read() + open(os.path.join(here, 'sprout_anchor.css'), encoding='utf-8').read() + '</style>', 1))   # 앵커 톤(소외지역형 ican-ops 1562401과 같은 묶음)은 맨 뒤
+R.append(('</style>', open(T + 'css', encoding='utf-8').read() + open(A + 'css', encoding='utf-8').read() + open(os.path.join(here, 'sprout_anchor.css'), encoding='utf-8').read() + open(os.path.join(here, 'sprout_kn.css'), encoding='utf-8').read() + '</style>', 1))   # 앵커 톤(소외지역형 ican-ops 1562401과 같은 묶음)은 맨 뒤
 
 for a, b, *n in R:
     assert a in s, a[:60]

@@ -6088,7 +6088,7 @@ body:not([data-rt="dash"]) .card-h h2,body:not([data-rt="dash"]) .card h2{color:
 /* 단추 */
 body:not([data-rt="dash"]) .btn{border:0;background:#fff;color:var(--a-ink);box-shadow:var(--a-shb);border-radius:12px;font-weight:650;transition:transform .14s cubic-bezier(.23,1,.32,1),box-shadow .14s,filter .14s}
 body:not([data-rt="dash"]) .btn:hover{filter:brightness(.98)}body:not([data-rt="dash"]) .btn:active{transform:scale(.96)}
-body:not([data-rt="dash"]) .btn.a,body:not([data-rt="dash"]) .btn.pri{background:var(--a-pine);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),2px 4px 9px rgba(60,48,34,.26)}
+body:not([data-rt="dash"]) .btn.a,body:not([data-rt="dash"]) .btn.pri,body:not([data-rt="dash"]) .btn.p{border-color:transparent;background:var(--a-pine);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),2px 4px 9px rgba(60,48,34,.26)}
 body:not([data-rt="dash"]) .btn.a:hover{background:var(--a-pine2)}
 body:not([data-rt="dash"]) .btn.ghost{box-shadow:none;background:transparent}
 /* 고르기 칸 · 찾기 */
@@ -6133,6 +6133,164 @@ body:not([data-rt="dash"]) .tcol{border-radius:22px}
 .nav a[aria-current=page] .cnt{color:var(--a-pine2)!important}
 .tcol .empty{color:#62657A}
 .xc-b.dn{opacity:1}.xc-b.dn b,.xc-b.dn em{color:#4A5952;opacity:1}.xc-b.dn b{text-decoration:line-through;text-decoration-color:rgba(74,89,82,.45)}
+/* ───────── 교구 관리(ANCHOR늘봄총괄센터 모양) ───────── */
+.kn{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}.kn .sp{flex:1}
+.kn #kmBody{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
+.kn-hd{display:flex;align-items:center;justify-content:flex-end;margin-top:-6px}
+.kn-tabs{display:inline-flex;gap:4px;padding:5px;border-radius:18px;background:#F1F0ED;box-shadow:inset 1px 2px 5px rgba(50,46,40,.11),inset -1px -1px 2px rgba(255,255,255,.9)}
+.kn-tabs button{white-space:nowrap;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 18px;border:0;border-radius:14px;background:none;font:inherit;font-size:15px;font-weight:700;color:#4B453E;cursor:pointer;transition:background .2s,color .2s,transform .14s var(--ease-out)}
+.kn-tabs button:active{transform:scale(.96)}
+.kn-tabs button[aria-selected=true]{background:#24524A;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),2px 4px 9px rgba(36,82,74,.28)}
+.kn-tabs em{font-style:normal;min-width:22px;height:22px;padding:0 6px;border-radius:999px;display:grid;place-items:center;font-size:12.5px;font-weight:800;background:#B5322C;color:#fff;box-sizing:border-box}
+.kn-tabs button[aria-selected=true] em{background:#fff;color:#24524A}
+.kn-tabs button:focus-visible{outline:3px solid #2C2A28;outline-offset:2px}
+/* 그림 카드 */
+.kn-kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.kn-k{position:relative;min-width:0;min-height:226px;display:flex;flex-direction:column;align-items:flex-start;padding:18px 20px 0;border:0;border-radius:28px;text-align:left;font:inherit;color:#2C2A28;cursor:pointer;overflow:hidden;box-shadow:0 1px 2px rgba(50,46,40,.05),0 12px 26px rgba(50,46,40,.09);transition:transform .16s var(--ease-out),box-shadow .18s}
+.kn-k:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(50,46,40,.06),0 18px 34px rgba(50,46,40,.13)}.kn-k:active{transform:scale(.98)}
+.kn-k:focus-visible{outline:3px solid #2C2A28;outline-offset:3px}
+.kn-k.todo{background:#FBEECD}.kn-k.out{background:#DFECE4}.kn-k.late{background:#B5502C;color:#fff}.kn-k.done{background:#ECEBE8}
+.kn-k.kn-on{box-shadow:0 0 0 3px #2C2A28,0 12px 26px rgba(50,46,40,.12)}.kn-k.late.kn-on{box-shadow:0 0 0 3px #6E2A14,0 12px 26px rgba(50,46,40,.14)}
+.kn-kt{font-size:16px;font-weight:800}
+.kn-k>b{font-size:36px;font-weight:800;letter-spacing:-.03em;line-height:1.15;margin-top:4px}.kn-k>b small{font-size:17px;font-weight:800;margin-left:1px}
+.kn-ks{font-size:14px;font-weight:600;opacity:.82;max-width:100%}
+.kn-k>svg{display:block;width:100%;max-width:210px;margin:auto auto 0}
+/* 알림 띠 */
+.kn-al{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}.kn-al:empty{display:none}
+.kn-a{display:flex;align-items:center;gap:12px;margin:0;padding:10px 10px 10px 18px;border-radius:20px;background:#ECEBE8;font-size:15px;color:#4B453E}
+.kn-a.bad{background:#F8DEDA}.kn-a>span{flex:1;min-width:0}.kn-a b{color:#2C2A28;margin-right:4px}
+.kn-a .btn{height:46px;padding:0 18px;border-radius:14px;flex:none}
+/* 고르기 줄 */
+.kn-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.kn-bar .seg{margin:0;max-width:100%;overflow-x:auto;scrollbar-width:none}.kn-bar .seg::-webkit-scrollbar{display:none}.kn-f .seg-b{white-space:nowrap;flex:none}
+.kn-sel{height:48px;padding:0 40px 0 18px;border:0;border-radius:18px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M6 8l4 4 4-4' fill='none' stroke='%232C2A28' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center/18px;-webkit-appearance:none;appearance:none;font:inherit;font-size:15px;font-weight:700;color:#2C2A28;box-shadow:0 0 0 1px #DCD9D4,2px 3px 7px rgba(84,70,52,.12);cursor:pointer}
+.kn-q{position:relative;flex:1 1 220px;min-width:200px}
+.kn-q svg{position:absolute;left:16px;top:50%;width:18px;height:18px;transform:translateY(-50%);fill:none;stroke:#8A8278;stroke-width:2}
+.kn-q input{width:100%;height:48px;box-sizing:border-box;padding:0 16px 0 44px;border:0;border-radius:999px;background:#F1F0ED;box-shadow:inset 1px 2px 5px rgba(50,46,40,.11),inset -1px -1px 2px rgba(255,255,255,.9);font:inherit;font-size:15px}
+.kn-cnt{margin:-4px 0 -6px;font-size:15px;font-weight:700;color:#4B453E}.kn-cnt b{color:#2C2A28}
+/* 강사 줄 */
+.kn-lw{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.kn-lw.open{grid-template-columns:minmax(0,1fr) minmax(340px,380px)}
+.kn-list{display:grid;gap:10px;min-width:0}
+.kn-r{display:grid;grid-template-columns:48px minmax(0,1fr) minmax(0,1.15fr) auto minmax(120px,auto);grid-template-areas:"av who pg chs st";align-items:center;gap:6px 16px;padding:14px 18px 14px 14px;border-radius:22px;background:#fff;box-shadow:0 0 0 1px #EBE9E5,0 6px 16px rgba(50,46,40,.05);cursor:pointer;transition:transform .14s var(--ease-out),box-shadow .2s}
+.kn-r:hover{box-shadow:0 0 0 1px #E0DCD4,0 12px 24px rgba(50,46,40,.09)}.kn-r:active{transform:scale(.99)}
+.kn-r:focus-visible{outline:3px solid #2C2A28;outline-offset:2px}
+.kn-r.kn-on{background:#F1F8F4;box-shadow:0 0 0 2.5px #24524A,0 10px 22px rgba(36,82,74,.12)}
+.kn-lw.open .kn-r{grid-template-columns:48px minmax(0,1fr) minmax(0,1.1fr) auto;grid-template-areas:"av who pg st" "chs chs chs chs"}
+.kn-av{grid-area:av;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--fc) 42%,#fff);color:#2C2A28;font-size:18px;font-weight:800;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),1px 3px 6px rgba(84,70,52,.14)}
+.kn-who,.kn-pg{display:grid;min-width:0}
+.kn-who{grid-area:who}.kn-pg{grid-area:pg}
+.kn-who b{font-size:17px;font-weight:800;color:#2C2A28}.kn-pg b{font-size:16px;font-weight:700;color:#2C2A28}
+.kn-who b,.kn-pg b,.kn-who small,.kn-pg small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kn-who small,.kn-pg small{font-size:14px;color:#6E675E}
+.kn-chs{grid-area:chs;display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.kn-ch{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 12px 0 8px;border-radius:13px;background:#F7F4EE}
+.kn-ch svg{width:24px;height:24px}.kn-ch b{font-size:15px;font-weight:800;color:#2C2A28}
+.kn-none{font-style:normal;font-size:13px;font-weight:800;color:#A92E28;background:#F8DEDA;padding:4px 10px;border-radius:8px}
+.kn-st{grid-area:st;display:grid;justify-items:end;gap:4px;text-align:right}
+.kn-pill{font-style:normal;font-size:13px;font-weight:800;padding:3px 9px;border-radius:8px;white-space:nowrap}
+.kn-pill.todo{background:#FBEECD;color:#7A5A12}.kn-pill.out{background:#DFECE4;color:#24524A}.kn-pill.late{background:#F8DEDA;color:#A92E28}.kn-pill.done{background:#ECEBE8;color:#5E584F}
+.kn-due{font-size:15px;font-weight:800;color:#4B453E;white-space:nowrap}.kn-due.late{color:#A92E28}.kn-due.todo{color:#7A5A12}
+/* 오른쪽 자세히 */
+.kn-p{position:sticky;top:16px;display:grid;gap:14px;padding:20px;border-radius:26px;background:#fff;box-shadow:0 0 0 1px #EBE9E5,0 14px 32px rgba(50,46,40,.1);animation:knIn .32s var(--ease-out)}
+@keyframes knIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+.kn-p header{display:flex;align-items:flex-start;gap:12px}.kn-p header>div{flex:1;min-width:0;display:grid;gap:4px;justify-items:start}
+.kn-p header b{font-size:21px;font-weight:800;color:#2C2A28}
+.kn-pp{display:grid;gap:2px}.kn-pp b{font-size:16px;color:#2C2A28}.kn-pp small{font-size:14px;color:#6E675E}
+.kn-p h3{margin:4px 0 0;padding-bottom:10px;border-bottom:1px solid #EBE9E5;font-size:17px;font-weight:800;color:#2C2A28}.kn-p h3 small{font-size:14px;font-weight:600;color:#6E675E;margin-left:6px}
+.kn-pi{display:grid;gap:12px}
+.kn-it{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px}
+.kn-it.r{grid-template-columns:44px minmax(0,1fr);row-gap:10px}.kn-rls{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kn-ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:#F7F4EE;box-shadow:inset 0 1px 0 #fff,0 1px 3px rgba(50,46,40,.1)}.kn-ic svg{width:30px;height:30px}
+.kn-in{display:grid;min-width:0}.kn-in b{font-size:15.5px;color:#2C2A28;word-break:keep-all}.kn-in small{font-size:13.5px;color:#6E675E}
+.kn-rl{display:grid;gap:6px}.kn-rl>span{font-size:14px;font-weight:700;color:#2C2A28}
+.kn-stp{display:inline-flex;align-items:center;gap:6px;padding:4px;border-radius:16px;background:#F1F0ED;box-shadow:inset 1px 2px 5px rgba(50,46,40,.1)}
+.kn-stp button{width:36px;height:36px;border:0;border-radius:12px;background:#fff;font-size:20px;font-weight:700;color:#2C2A28;cursor:pointer;box-shadow:0 0 0 1px #DCD9D4,1px 2px 5px rgba(84,70,52,.14);transition:transform .12s var(--ease-out)}
+.kn-stp button:active{transform:scale(.92)}
+.kn-stp input{width:42px;height:36px;border:0;background:transparent;text-align:center;font:inherit;font-size:18px;font-weight:800;color:#2C2A28;-moz-appearance:textfield}
+.kn-stp input::-webkit-inner-spin-button{-webkit-appearance:none}
+.kn-pf{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kn-pf .fld:only-child{grid-column:1/-1}
+.kn-pu,.kn-pe{margin:0;font-size:14px;color:#6E675E;line-height:1.55}
+.kn-p footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:4px}
+.kn-empty,.kn-hint{margin:0;padding:40px 20px;text-align:center;color:#6E675E;border-radius:22px;background:#fff;box-shadow:0 0 0 1px #EBE9E5}
+.kn-hint{padding:18px;background:transparent;box-shadow:none}
+/* 교구 구성 */
+.kn-pg-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.kn-pc{display:grid;grid-template-columns:48px minmax(0,1fr) auto;grid-template-areas:"av pn pk";align-items:center;gap:14px;padding:14px 16px 14px 14px;border:0;border-radius:22px;background:#fff;text-align:left;font:inherit;cursor:pointer;box-shadow:0 0 0 1px #EBE9E5,0 6px 16px rgba(50,46,40,.05);transition:transform .14s var(--ease-out),box-shadow .2s}
+.kn-pc:hover{transform:translateY(-2px);box-shadow:0 0 0 1px #E0DCD4,0 12px 24px rgba(50,46,40,.09)}.kn-pc:active{transform:scale(.98)}
+.kn-pc.kn-on{background:#F1F8F4;box-shadow:0 0 0 2.5px #24524A,0 10px 22px rgba(36,82,74,.12)}
+.kn-pc:focus-visible{outline:3px solid #2C2A28;outline-offset:2px}
+.kn-pn{grid-area:pn;display:grid;min-width:0}.kn-pn b{font-size:17px;font-weight:800;color:#2C2A28;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kn-pn small{font-size:14px;color:#6E675E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kn-pk{grid-area:pk;display:flex;align-items:center;gap:6px}
+.kn-pk i{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#F7F4EE}.kn-pk i svg{width:26px;height:26px}
+.kn-pk em.num{font-style:normal;font-size:13px;font-weight:800;color:#6E675E}
+.kn-ed{scroll-margin-top:16px}
+/* 재고 */
+.kn-hero{display:grid;gap:16px;padding:22px 22px 20px;border-radius:30px;background:#24524A;color:#fff;box-shadow:0 14px 32px rgba(36,82,74,.25)}
+.kn-hh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.kn-hh>span:first-child{display:grid}.kn-hh small{font-size:14.5px;color:#CFE2DA}.kn-hh b{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.2}.kn-hh b i,.kn-sb b i{font-style:normal;font-size:16px;margin-left:2px}.kn-hh em{font-style:normal;font-size:14px;color:#CFE2DA}
+.kn-late{height:54px;padding:0 22px;border-radius:999px;background:#C4683C!important;color:#fff!important;font-size:15px;font-weight:800;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),2px 4px 10px rgba(0,0,0,.22)!important}
+.kn-hub{height:54px;padding:0 22px;border-radius:999px;display:grid;align-content:center;justify-items:start;line-height:1.25;background:#fff!important;color:#2C2A28!important}.kn-hub b{font-size:15px}.kn-hub small{font-size:12.5px;color:#6E675E;font-weight:600}
+.kn-sbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kn-sb{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px;padding:16px 18px;border-radius:24px;color:#2C2A28}
+.kn-sb.own{background:#F6C667}.kn-sb.away{background:#E8AD88}.kn-sb.lost{background:#D3DCD8}
+.kn-sb>span{display:grid;gap:2px;min-width:0}.kn-sb small{font-size:15px;font-weight:700}.kn-sb b{font-size:32px;font-weight:800;letter-spacing:-.03em;line-height:1.15}.kn-sb em{font-style:normal;font-size:14px;font-weight:700}
+.kn-sb>svg{width:104px;height:auto}
+.kn-bar2{grid-column:1/-1;display:block;height:8px;margin-top:-2px;border-radius:99px;background:rgba(255,255,255,.55);overflow:hidden}.kn-bar2 i{display:block;height:100%;border-radius:99px;background:#2C2A28}
+.kn-lg{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#6E675E}.kn-lg u{display:inline-block;width:18px;height:2.5px;background:#2C2A28}
+.kn-sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.kn-sc{position:relative;display:grid;align-content:start;gap:2px;padding:16px 64px 16px 16px;border:0;border-radius:24px;background:#fff;text-align:left;font:inherit;cursor:pointer;min-height:236px;box-shadow:0 0 0 1px #EBE9E5,0 8px 20px rgba(50,46,40,.06);transition:transform .16s var(--ease-out),box-shadow .2s}
+.kn-sc:hover{transform:translateY(-3px);box-shadow:0 0 0 1px #E0DCD4,0 16px 30px rgba(50,46,40,.1)}.kn-sc:active{transform:scale(.98)}
+.kn-sc:focus-visible{outline:3px solid #2C2A28;outline-offset:2px}
+.kn-sct{display:flex;align-items:center;gap:10px;margin-bottom:10px}.kn-sct .kn-ic{width:56px;height:56px;border-radius:16px}.kn-sct .kn-ic svg{width:38px;height:38px}
+.kn-cons{font-style:normal;font-size:12.5px;font-weight:800;padding:3px 8px;border-radius:8px;background:#F1F0ED;color:#5E584F}
+.kn-scn{font-size:17px;font-weight:800;color:#2C2A28;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kn-sc small{font-size:14px;color:#6E675E}
+.kn-scv{font-size:30px;font-weight:800;letter-spacing:-.03em;color:#2C2A28;line-height:1.15}.kn-scv i{font-style:normal;font-size:16px;margin-left:1px}
+.kn-scf{display:flex;align-items:center;gap:8px;margin-top:8px}.kn-scf b{font-size:14.5px;color:#2C2A28}
+.kn-sh{font-style:normal;margin-left:auto;font-size:13px;font-weight:800;padding:3px 8px;border-radius:8px;background:#F8DEDA;color:#A92E28;white-space:nowrap}
+.kn-sc .kn-scf{margin-right:-50px}
+.kn-tub{position:absolute;right:16px;top:16px;bottom:56px;width:34px;border-radius:8px 8px 17px 17px;background:#F1EFEA;box-shadow:inset 2px 2px 6px rgba(50,46,40,.16),0 0 0 1px #E2DED6;overflow:hidden}
+.kn-tub i{position:absolute;left:0;right:0;bottom:0;border-radius:4px 4px 0 0;background:linear-gradient(90deg,#4F8C78,#6FA592)}
+.kn-sc.bad .kn-tub i{background:linear-gradient(90deg,#C4683C,#D98A5E)}
+.kn-tub u{position:absolute;left:0;right:0;height:2.5px;margin-bottom:-1px;background:#2C2A28}
+.kn-sc.unk .kn-scv{color:#8A8278}
+/* 그림 움직임(조용히, 움직임 줄이기면 멈춤) */
+.kna-bob{animation:knaBob 2.6s ease-in-out infinite alternate}.kna-go{animation:knaGo 3.6s ease-in-out infinite alternate}.kna-drv{animation:knaDrv 1.1s ease-in-out infinite alternate}.kna-rod{animation:knaRod 1.5s linear infinite}.kna-eye{transform-box:fill-box;transform-origin:center;animation:knaEye 4.4s linear infinite}
+@keyframes knaBob{to{transform:translateY(-7px)}}@keyframes knaGo{from{transform:translateX(-9px)}to{transform:translateX(9px)}}@keyframes knaDrv{to{transform:translateY(-1.6px)}}@keyframes knaRod{to{transform:translateX(24px)}}@keyframes knaEye{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){.kna-bob,.kna-go,.kna-drv,.kna-rod,.kna-eye,.kn-p{animation:none}}
+@media (max-width:1180px){.kn-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.kn-lw.open{grid-template-columns:minmax(0,1fr)}.kn-p{position:static}}
+@media (max-width:760px){.kn-hd{margin-top:0}.kn-tabs{width:100%}.kn-tabs button{flex:1;justify-content:center;padding:0 8px;font-size:14px}.kn-k{min-height:190px;padding:14px 14px 0}.kn-k>b{font-size:30px}.kn-sbs{grid-template-columns:1fr}
+ .kn-r,.kn-lw.open .kn-r{grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"av who st" "pg pg pg" "chs chs chs"}.kn-pg{padding-left:60px}
+ .kn-sel{flex:1 1 140px}.kn-pf{grid-template-columns:1fr}}
+/* ── 디지털새싹 맞춤(배송 · 반납) ── */
+.sp-kn .kn-ch.use{background:#FBF3E6}.sp-kn .kn-ch.use b{color:#8A5A12}
+.sp-kn .kn-r.over{box-shadow:inset 3px 0 0 #B5322C,0 1px 2px rgba(50,46,40,.04)}
+.sp-kn .kn-iq{font-size:20px;font-weight:800;color:#2C2A28;white-space:nowrap}.sp-kn .kn-iq small{font-size:13px;font-weight:700;color:#6C665D;margin-left:2px}
+.sp-kn .kn-dt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
+.sp-kn .kn-dt div{background:#F7F4EE;border-radius:14px;padding:10px 12px;min-width:0}
+.sp-kn .kn-dt dt{font-size:12.5px;font-weight:700;color:#6C665D}.sp-kn .kn-dt dd{margin:3px 0 0;font-size:14.5px;font-weight:700;color:#2C2A28}
+.sp-kn .kn-tags{display:flex;flex-wrap:wrap;gap:6px;margin:0;align-items:center}
+.sp-kn .kn-memo{font-size:13px;color:#7A5A12;background:#FBEECD;border-radius:8px;padding:3px 9px}
+.sp-kn .kn-pe{margin:0;font-size:14px;color:#6C665D}
+.sp-kn .kn-p .sp-ked{border:0;padding:0;margin:0;background:none;box-shadow:none}
+.sp-kn .kn-p .sp-ked-g{grid-template-columns:minmax(0,1fr)}
+.sp-kn .kn-p .sp-ked-d{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sp-kn .kn-p .sp-ked-add{flex-wrap:wrap}
+.kn-tot{display:grid}
+.kn-tot>summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;padding:16px 52px 16px 22px;position:relative;background:#fff;border-radius:20px;box-shadow:0 0 0 1px #EBE9E5,0 8px 20px rgba(50,46,40,.05)}
+.kn-tot>summary::-webkit-details-marker{display:none}
+.kn-tot>summary::after{content:"";position:absolute;right:24px;top:50%;width:9px;height:9px;margin-top:-7px;border-right:2px solid #6C665D;border-bottom:2px solid #6C665D;transform:rotate(45deg);transition:transform .22s cubic-bezier(.23,1,.32,1)}
+.kn-tot[open]>summary::after{transform:rotate(-135deg);margin-top:-2px}
+.kn-tot>summary b{font-size:15.5px;font-weight:800;color:#2C2A28}.kn-tot>summary span{font-size:13px;color:#6C665D}
+.kn-tot>summary:focus-visible{outline:3px solid #2C2A28;outline-offset:2px}
+.kn-tot .sp-krow{margin-top:16px}
+@media (prefers-reduced-motion:reduce){.kn-tot>summary::after{transition:none}}
+@media (max-width:760px){.sp-kn .kn-p .sp-ked-d,.sp-kn .kn-dt{grid-template-columns:minmax(0,1fr)}}
+.kn-k.late .kn-ks,.kn-k.late .kn-kt{color:#fff;opacity:1}
+.sp-kn .kn-f .seg-b .num{color:#5E584F}.sp-kn .kn-f .seg-b[aria-pressed=true] .num{color:#24524A}
+.sp-kit .kn-late,.kn .kn-late{background:#A8502A!important}
+.kn-hh .sp{flex:1}.sp-kc-im.kn-ic{width:52px;height:52px;border-radius:14px}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0D6D3A"><link rel="icon" type="image/png" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 </head>
@@ -13375,7 +13533,17 @@ function spDetailBind(box, c) {
    배송: 수업 시작 7일 전 자동으로 「배송 예정」, 배송 담당자를 수업마다 지정(설정 > 담당자 목록) → 새싹 매니저가 담당자에게 알림
    「배송 완료」 → 수업의 「교구 배송」 단계가 자동으로 끝남. 반납: 수업 끝난 다음 날 자동으로 「반납 예정」, 교구가 오면 「반납 완료」 → 「교구 반납」 단계 끝남
    나중에 사업 현황 센터 교구대장과 연동 예정 */
-let SP_KT = 'prep', SP_KHL = '', SP_KP = '전체', SP_KED = '', SP_KTOT = '';   /* SP_KTOT = 합계 고치는 칸 「카드|프로그램|교구」(프로그램 비면 공용 교구 전체) */   /* 탭 · 강조할 수업 · 고른 프로그램 · 교구 고치는 수업 */
+/* ───────── 교구 그림(ANCHOR늘봄총괄센터 · 소외지역형 운영센터와 같은 그림) ───────── */
+const KM_ART={"todo": "<svg aria-hidden=\"true\" viewBox=\"0 0 190 104\"><rect x=\"10\" y=\"90\" width=\"170\" height=\"8\" rx=\"4\" fill=\"#c79a5b\"></rect><rect x=\"18\" y=\"58\" width=\"38\" height=\"32\" rx=\"5\" fill=\"#d9b38c\"></rect><rect x=\"33.0\" y=\"58\" width=\"8\" height=\"14.7\" rx=\"2\" fill=\"#f0d9bb\"></rect><rect x=\"26\" y=\"32\" width=\"28\" height=\"26\" rx=\"5\" fill=\"#c98a5e\"></rect><rect x=\"36.0\" y=\"32\" width=\"8\" height=\"12.0\" rx=\"2\" fill=\"#ecc7a4\"></rect><rect x=\"136\" y=\"62\" width=\"36\" height=\"28\" rx=\"5\" fill=\"#8fb0c8\"></rect><rect x=\"150.0\" y=\"62\" width=\"8\" height=\"12.9\" rx=\"2\" fill=\"#d5e5ef\"></rect><g class=\"kna-bob\"><path d=\"M78 62l-9-9 14-3zM116 62l9-9-14-3z\" fill=\"#efd5b5\"></path><g transform=\"translate(76 20) scale(.98)\"><rect x=\"6\" y=\"9\" width=\"28\" height=\"24\" rx=\"8\" fill=\"#7ba3d0\"></rect><circle cx=\"15\" cy=\"20\" r=\"3.400\" fill=\"#fff\"></circle><circle cx=\"25\" cy=\"20\" r=\"3.400\" fill=\"#fff\"></circle><circle cx=\"15\" cy=\"20\" r=\"1.500\" fill=\"#2c2a28\"></circle><circle cx=\"25\" cy=\"20\" r=\"1.500\" fill=\"#2c2a28\"></circle><path d=\"M20 9V3\" stroke=\"#3a332b\" stroke-width=\"2\" stroke-linecap=\"round\"></path><circle cx=\"20\" cy=\"2.500\" r=\"2.500\" fill=\"#b5502c\"></circle></g><rect x=\"72\" y=\"50\" width=\"50\" height=\"34\" rx=\"6\" fill=\"#dca878\"></rect><rect x=\"89\" y=\"50\" width=\"16\" height=\"13\" rx=\"3\" fill=\"#f3dfc4\"></rect></g></svg>", "out": "<svg aria-hidden=\"true\" viewBox=\"0 0 190 104\"><rect x=\"38\" y=\"6\" width=\"114\" height=\"48\" rx=\"8\" fill=\"#24524a\"></rect><rect x=\"38\" y=\"6\" width=\"114\" height=\"48\" rx=\"8\" fill=\"none\" stroke=\"#c79a5b\" stroke-width=\"4\"></rect><path d=\"M52 22h26M52 32h40M112 38l9-14 9 9 8-12\" fill=\"none\" stroke=\"#dcebe5\" stroke-width=\"2.600\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><rect x=\"30\" y=\"46\" width=\"28\" height=\"48\" rx=\"14\" fill=\"#e5b64a\"></rect><g class=\"kna-eye\" fill=\"#2c2a28\"><circle cx=\"39\" cy=\"59\" r=\"1.900\"></circle><circle cx=\"49\" cy=\"59\" r=\"1.900\"></circle></g><path d=\"M41 64q3 3 6 0\" fill=\"none\" stroke=\"#2c2a28\" stroke-width=\"1.600\" stroke-linecap=\"round\"></path><rect x=\"81\" y=\"42\" width=\"28\" height=\"52\" rx=\"14\" fill=\"#e29bb0\"></rect><g class=\"kna-eye\" fill=\"#2c2a28\"><circle cx=\"90\" cy=\"55\" r=\"1.900\"></circle><circle cx=\"100\" cy=\"55\" r=\"1.900\"></circle></g><path d=\"M92 60q3 3 6 0\" fill=\"none\" stroke=\"#2c2a28\" stroke-width=\"1.600\" stroke-linecap=\"round\"></path><rect x=\"132\" y=\"47\" width=\"28\" height=\"47\" rx=\"14\" fill=\"#7ba3d0\"></rect><g class=\"kna-eye\" fill=\"#2c2a28\"><circle cx=\"141\" cy=\"60\" r=\"1.900\"></circle><circle cx=\"151\" cy=\"60\" r=\"1.900\"></circle></g><path d=\"M143 65q3 3 6 0\" fill=\"none\" stroke=\"#2c2a28\" stroke-width=\"1.600\" stroke-linecap=\"round\"></path><rect x=\"8\" y=\"78\" width=\"174\" height=\"26\" rx=\"8\" fill=\"#dcb98b\"></rect><rect x=\"8\" y=\"78\" width=\"174\" height=\"6\" rx=\"3\" fill=\"#efd5b5\"></rect><g class=\"kna-go\"><rect x=\"62\" y=\"64\" width=\"19\" height=\"14\" rx=\"5\" fill=\"#4e8c78\"></rect><circle cx=\"68\" cy=\"70\" r=\"1.700\" fill=\"#fff\"></circle><circle cx=\"75\" cy=\"70\" r=\"1.700\" fill=\"#fff\"></circle></g><circle cx=\"122\" cy=\"71\" r=\"7\" fill=\"#e5934e\"></circle></svg>", "late": "<svg aria-hidden=\"true\" viewBox=\"0 0 190 104\"><rect x=\"0\" y=\"92\" width=\"190\" height=\"12\" fill=\"#4a3a30\" opacity=\".5\"></rect><g class=\"kna-rod\" stroke=\"#ffe9c9\" stroke-width=\"2.400\" stroke-linecap=\"round\"><path d=\"M-20 98h12M4 98h12M28 98h12M52 98h12M76 98h12M100 98h12M124 98h12M148 98h12M172 98h12\"></path></g><g class=\"kna-drv\"><path d=\"M18 46l9-11h29v46H18z\" fill=\"#f7d58b\"></path><path d=\"M27 46l6-7h15v17H24z\" fill=\"#cfe6ef\"></path><rect x=\"54\" y=\"22\" width=\"108\" height=\"60\" rx=\"9\" fill=\"#f2b441\"></rect><rect x=\"66\" y=\"33\" width=\"84\" height=\"38\" rx=\"6\" fill=\"#fff3d8\"></rect><rect x=\"74\" y=\"44\" width=\"24\" height=\"25\" rx=\"5\" fill=\"#d9b38c\"></rect><rect x=\"82.0\" y=\"44\" width=\"8\" height=\"11.5\" rx=\"2\" fill=\"#f0d9bb\"></rect><rect x=\"102\" y=\"38\" width=\"30\" height=\"31\" rx=\"5\" fill=\"#8fb0c8\"></rect><rect x=\"113.0\" y=\"38\" width=\"8\" height=\"14.3\" rx=\"2\" fill=\"#d5e5ef\"></rect><rect x=\"14\" y=\"74\" width=\"150\" height=\"10\" rx=\"5\" fill=\"#d9962a\"></rect></g><g fill=\"#2c2a28\"><circle cx=\"44\" cy=\"86\" r=\"11\"></circle><circle cx=\"134\" cy=\"86\" r=\"11\"></circle></g><circle cx=\"44\" cy=\"86\" r=\"4.500\" fill=\"#f1efea\"></circle><circle cx=\"134\" cy=\"86\" r=\"4.500\" fill=\"#f1efea\"></circle></svg>", "done": "<svg aria-hidden=\"true\" viewBox=\"0 0 190 104\"><rect x=\"10\" y=\"90\" width=\"170\" height=\"8\" rx=\"4\" fill=\"#a9a296\"></rect><rect x=\"10\" y=\"44\" width=\"170\" height=\"7\" rx=\"3.500\" fill=\"#a9a296\"></rect><path d=\"M18 44v50M172 44v50\" stroke=\"#a9a296\" stroke-width=\"5\"></path><rect x=\"26\" y=\"18\" width=\"34\" height=\"26\" rx=\"5\" fill=\"#d9b38c\"></rect><rect x=\"39.0\" y=\"18\" width=\"8\" height=\"12.0\" rx=\"2\" fill=\"#f0d9bb\"></rect><rect x=\"66\" y=\"22\" width=\"28\" height=\"22\" rx=\"5\" fill=\"#8fb0c8\"></rect><rect x=\"76.0\" y=\"22\" width=\"8\" height=\"10.1\" rx=\"2\" fill=\"#d5e5ef\"></rect><rect x=\"132\" y=\"16\" width=\"34\" height=\"28\" rx=\"5\" fill=\"#c98a5e\"></rect><rect x=\"145.0\" y=\"16\" width=\"8\" height=\"12.9\" rx=\"2\" fill=\"#ecc7a4\"></rect><rect x=\"28\" y=\"62\" width=\"30\" height=\"28\" rx=\"5\" fill=\"#a9c26a\"></rect><rect x=\"39.0\" y=\"62\" width=\"8\" height=\"12.9\" rx=\"2\" fill=\"#e1ecc4\"></rect><rect x=\"64\" y=\"58\" width=\"40\" height=\"32\" rx=\"5\" fill=\"#d9b38c\"></rect><rect x=\"80.0\" y=\"58\" width=\"8\" height=\"14.7\" rx=\"2\" fill=\"#f0d9bb\"></rect><rect x=\"134\" y=\"64\" width=\"30\" height=\"26\" rx=\"5\" fill=\"#e29bb0\"></rect><rect x=\"145.0\" y=\"64\" width=\"8\" height=\"12.0\" rx=\"2\" fill=\"#f7dbe3\"></rect><g class=\"kna-drv\"><circle cx=\"118\" cy=\"68\" r=\"16\" fill=\"#4e8c78\"></circle><path d=\"M111 68.500l5 5 9-10\" fill=\"none\" stroke=\"#fff\" stroke-width=\"3.400\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></g></svg>", "own": "<svg aria-hidden=\"true\" viewBox=\"0 0 96 74\"><rect x=\"2\" y=\"65\" width=\"92\" height=\"7\" rx=\"3.500\" fill=\"#9a6a22\"></rect><rect x=\"8\" y=\"34\" width=\"34\" height=\"31\" rx=\"5\" fill=\"#c98a5e\"></rect><rect x=\"21.0\" y=\"34\" width=\"8\" height=\"14.3\" rx=\"2\" fill=\"#ecc7a4\"></rect><rect x=\"46\" y=\"40\" width=\"28\" height=\"25\" rx=\"5\" fill=\"#7f9fb8\"></rect><rect x=\"56.0\" y=\"40\" width=\"8\" height=\"11.5\" rx=\"2\" fill=\"#d5e5ef\"></rect><g class=\"kna-bob\"><rect x=\"24\" y=\"8\" width=\"28\" height=\"25\" rx=\"5\" fill=\"#fff3d8\"></rect><rect x=\"34.0\" y=\"8\" width=\"8\" height=\"11.5\" rx=\"2\" fill=\"#e5b64a\"></rect></g></svg>", "away": "<svg aria-hidden=\"true\" viewBox=\"0 0 96 74\"><rect x=\"2\" y=\"65\" width=\"92\" height=\"7\" rx=\"3.500\" fill=\"#8a4a28\"></rect><rect x=\"14\" y=\"14\" width=\"28\" height=\"51\" rx=\"14\" fill=\"#fff3e4\"></rect><g class=\"kna-eye\" fill=\"#2c2a28\"><circle cx=\"23\" cy=\"27\" r=\"1.900\"></circle><circle cx=\"33\" cy=\"27\" r=\"1.900\"></circle></g><path d=\"M25 32q3 3 6 0\" fill=\"none\" stroke=\"#2c2a28\" stroke-width=\"1.600\" stroke-linecap=\"round\"></path><rect x=\"58\" y=\"20\" width=\"28\" height=\"45\" rx=\"14\" fill=\"#f2c94c\"></rect><g class=\"kna-eye\" fill=\"#2c2a28\"><circle cx=\"67\" cy=\"33\" r=\"1.900\"></circle><circle cx=\"77\" cy=\"33\" r=\"1.900\"></circle></g><path d=\"M69 38q3 3 6 0\" fill=\"none\" stroke=\"#2c2a28\" stroke-width=\"1.600\" stroke-linecap=\"round\"></path><g class=\"kna-bob\"><rect x=\"38\" y=\"42\" width=\"24\" height=\"22\" rx=\"5\" fill=\"#c4683c\"></rect><rect x=\"46.0\" y=\"42\" width=\"8\" height=\"10.1\" rx=\"2\" fill=\"#f3d3bf\"></rect></g></svg>", "lost": "<svg aria-hidden=\"true\" viewBox=\"0 0 96 74\"><rect x=\"2\" y=\"65\" width=\"92\" height=\"7\" rx=\"3.500\" fill=\"#7f918b\"></rect><rect x=\"26\" y=\"24\" width=\"44\" height=\"41\" rx=\"8\" fill=\"none\" stroke=\"#5f716b\" stroke-width=\"3\" stroke-dasharray=\"6 6\"></rect><g class=\"kna-bob\"><path d=\"M42 40c0-9 13-9 13-1 0 6-7 5-7 11\" fill=\"none\" stroke=\"#33443f\" stroke-width=\"4.500\" stroke-linecap=\"round\"></path><circle cx=\"48\" cy=\"57\" r=\"2.900\" fill=\"#33443f\"></circle></g></svg>"};
+const KM_ICO={"3D 펜": "<svg aria-hidden=\"true\" viewBox=\"0 0 40 40\"><path d=\"M27 5l8 8L15 33l-10 2 2-10z\" fill=\"#e29bb0\"></path><path d=\"M27 5l8 8-4 4-8-8z\" fill=\"#a8465f\"></path><path d=\"M7 27l6 6\"></path></svg>", "뉴스포츠 공": "<svg aria-hidden=\"true\" viewBox=\"0 0 40 40\"><path d=\"M6 20a14 14 0 1 0 28 0a14 14 0 1 0 -28 0z\" fill=\"#e5934e\"></path><path d=\"M20 6a14 14 0 0 1 14 14H20z\" fill=\"#f4bd86\"></path><path d=\"M6 20h28M20 6v28\"></path></svg>", "온습도계": "<svg aria-hidden=\"true\" viewBox=\"0 0 40 40\"><path d=\"M20 4h0a5 5 0 0 1 5 5v14a5 5 0 0 1 -5 5h0a5 5 0 0 1 -5 -5v-14a5 5 0 0 1 5 -5zM12.5 29a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0 -15 0z\" fill=\"#dcebe5\"></path><path d=\"M20 14h0a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h0a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2zM15.2 29a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0z\" fill=\"#c4502c\"></path><path d=\"\"></path></svg>", "태블릿": "<svg aria-hidden=\"true\" viewBox=\"0 0 40 40\"><path d=\"M9 8h22a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4h-22a4 4 0 0 1 -4 -4v-16a4 4 0 0 1 4 -4z\" fill=\"#4b5a66\"></path><path d=\"M10 11h20a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-20a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2z\" fill=\"#a9d5e6\"></path><path d=\"M13 24l5-6 4 4 3-3 3 5\"></path></svg>", "감정 카드": "<svg aria-hidden=\"true\" viewBox=\"0 0 40 40\"><path d=\"M17 5h11a4 4 0 0 1 4 4v19a4 4 0 0 1 -4 4h-11a4 4 0 0 1 -4 -4v-19a4 4 0 0 1 4 -4z\" fill=\"#c9b8ea\"></path><path d=\"M11 9h11a4 4 0 0 1 4 4v19a4 4 0 0 1 -4 4h-11a4 4 0 0 1 -4 -4v-19a4 4 0 0 1 4 -4z\" fill=\"#fff\"></path><path d=\"M12 20h.1M21 20h.1M12.500 26c2 2.500 6 2.500 8 0\"></path></svg>", "도예 도구 상자": "<svg aria-hidden=\"true\" viewBox=\"0 0 40 40\"><path d=\"M5 13l15-7 15 7v16l-15 7-15-7z\" fill=\"#d9b38c\"></path><path d=\"M5 13l15 7 15-7-15-7z\" fill=\"#efd5b5\"></path><path d=\"M20 20v16M12 9.500l15 7\"></path></svg>", "돋보기": "<svg aria-hidden=\"true\" viewBox=\"0 0 40 40\"><path d=\"M6 17a11 11 0 1 0 22 0a11 11 0 1 0 -22 0z\" fill=\"#cf8a5f\"></path><path d=\"M10 17a7 7 0 1 0 14 0a7 7 0 1 0 -14 0z\" fill=\"#dcefF6\"></path><path d=\"M25 25l9 9\"></path></svg>", "리듬 악기": "<svg aria-hidden=\"true\" viewBox=\"0 0 40 40\"><path d=\"M6 14h28v13c0 5-28 5-28 0z\" fill=\"#c4683c\"></path><path d=\"M6 14c0-6 28-6 28 0s-28 6-28 0z\" fill=\"#fff3e4\"></path><path d=\"M10 20l5 8 5-8 5 8 5-8\"></path></svg>", "마을 지도 판": "<svg aria-hidden=\"true\" viewBox=\"0 0 40 40\"><path d=\"M8 8h24a3 3 0 0 1 3 3v18a3 3 0 0 1 -3 3h-24a3 3 0 0 1 -3 -3v-18a3 3 0 0 1 3 -3z\" fill=\"#cfe0b4\"></path><path d=\"M5 24l9-7 8 8 13-9v13a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z\" fill=\"#8fb0c8\"></path><path d=\"M15 8v24M25 8v24\"></path></svg>", "물감 세트": "<svg aria-hidden=\"true\" viewBox=\"0 0 40 40\"><path d=\"M20 6c10 0 16 6 15 14-1 6-7 5-10 5s-3 4-1 6-1 4-4 4C10 35 5 28 5 20S11 6 20 6z\" fill=\"#ead9bd\"></path><path d=\"M10.2 17a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0zM17.2 12.5a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0zM25.2 16a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0z\" fill=\"#b5502c\"></path><path d=\"\"></path></svg>", "보드게임": "<svg aria-hidden=\"true\" viewBox=\"0 0 40 40\"><path d=\"M13 6h14a7 7 0 0 1 7 7v14a7 7 0 0 1 -7 7h-14a7 7 0 0 1 -7 -7v-14a7 7 0 0 1 7 -7z\" fill=\"#a996d6\"></path><path d=\"M11 14a3 3 0 1 0 6 0a3 3 0 1 0 -6 0zM23 14a3 3 0 1 0 6 0a3 3 0 1 0 -6 0zM17 20a3 3 0 1 0 6 0a3 3 0 1 0 -6 0zM11 26a3 3 0 1 0 6 0a3 3 0 1 0 -6 0zM23 26a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z\" fill=\"#fff\"></path><path d=\"\"></path></svg>", "보호 안경": "<svg aria-hidden=\"true\" viewBox=\"0 0 40 40\"><path d=\"M10 13h20a7 7 0 0 1 7 7v1a7 7 0 0 1 -7 7h-20a7 7 0 0 1 -7 -7v-1a7 7 0 0 1 7 -7z\" fill=\"#e9c46a\"></path><path d=\"M8 20.5a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM22 20.5a5 5 0 1 0 10 0a5 5 0 1 0 -10 0z\" fill=\"#fff6dc\"></path><path d=\"M18 20h4\"></path></svg>", "블루투스 스피커": "<svg aria-hidden=\"true\" viewBox=\"0 0 40 40\"><path d=\"M16 4h8a6 6 0 0 1 6 6v20a6 6 0 0 1 -6 6h-8a6 6 0 0 1 -6 -6v-20a6 6 0 0 1 6 -6z\" fill=\"#5f7f78\"></path><path d=\"M13.5 25a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0 -13 0zM17 11.5a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z\" fill=\"#dcebe5\"></path><path d=\"\"></path></svg>", "손 인형": "<svg aria-hidden=\"true\" viewBox=\"0 0 40 40\"><path d=\"M10 15a10 10 0 1 0 20 0a10 10 0 1 0 -20 0zM10 36c0-9 4-13 10-13s10 4 10 13z\" fill=\"#e39a72\"></path><path d=\"M14.7 15a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0zM21.7 15a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0z\" fill=\"#4b2c1c\"></path><path d=\"M17 20c2 2 4 2 6 0\"></path></svg>", "연극 소품 상자": "<svg aria-hidden=\"true\" viewBox=\"0 0 40 40\"><path d=\"M5 13l15-7 15 7v16l-15 7-15-7z\" fill=\"#d9b38c\"></path><path d=\"M5 13l15 7 15-7-15-7z\" fill=\"#efd5b5\"></path><path d=\"M20 20v16M12 9.500l15 7\"></path></svg>", "연습용 드론": "<svg aria-hidden=\"true\" viewBox=\"0 0 40 40\"><path d=\"M3 12a6 6 0 1 0 12 0a6 6 0 1 0 -12 0zM25 12a6 6 0 1 0 12 0a6 6 0 1 0 -12 0zM3 29a6 6 0 1 0 12 0a6 6 0 1 0 -12 0zM25 29a6 6 0 1 0 12 0a6 6 0 1 0 -12 0z\" fill=\"#bcd3e6\"></path><path d=\"M18 14h4a5 5 0 0 1 5 5v3a5 5 0 0 1 -5 5h-4a5 5 0 0 1 -5 -5v-3a5 5 0 0 1 5 -5z\" fill=\"#3f6a9f\"></path><path d=\"M9 12l8 6M31 12l-8 6M9 29l8-5M31 29l-8-5\"></path></svg>", "영어 그림책": "<svg aria-hidden=\"true\" viewBox=\"0 0 40 40\"><path d=\"M20 10c-4-3-9-4-15-3v23c6-1 11 0 15 3z\" fill=\"#6bb3d3\"></path><path d=\"M20 10c4-3 9-4 15-3v23c-6-1-11 0-15 3z\" fill=\"#a7d5e8\"></path><path d=\"M20 10v23\"></path></svg>", "전통 놀이 상자": "<svg aria-hidden=\"true\" viewBox=\"0 0 40 40\"><path d=\"M5 13l15-7 15 7v16l-15 7-15-7z\" fill=\"#d9b38c\"></path><path d=\"M5 13l15 7 15-7-15-7z\" fill=\"#efd5b5\"></path><path d=\"M20 20v16M12 9.500l15 7\"></path></svg>", "줄넘기": "<svg aria-hidden=\"true\" viewBox=\"0 0 40 40\"><path d=\"M8 19h0a3 3 0 0 1 3 3v9a3 3 0 0 1 -3 3h0a3 3 0 0 1 -3 -3v-9a3 3 0 0 1 3 -3zM32 19h0a3 3 0 0 1 3 3v9a3 3 0 0 1 -3 3h0a3 3 0 0 1 -3 -3v-9a3 3 0 0 1 3 -3z\" fill=\"#e5b64a\"></path><path d=\"M7.5 19h1a2.5 2.5 0 0 1 2.5 2.5v0a2.5 2.5 0 0 1 -2.5 2.5h-1a2.5 2.5 0 0 1 -2.5 -2.5v0a2.5 2.5 0 0 1 2.5 -2.5zM31.5 19h1a2.5 2.5 0 0 1 2.5 2.5v0a2.5 2.5 0 0 1 -2.5 2.5h-1a2.5 2.5 0 0 1 -2.5 -2.5v0a2.5 2.5 0 0 1 2.5 -2.5z\" fill=\"#8a6108\"></path><path d=\"M8 19C8 1 32 1 32 19\"></path></svg>", "코딩 로봇": "<svg aria-hidden=\"true\" viewBox=\"0 0 40 40\"><path d=\"M14 11h12a7 7 0 0 1 7 7v6a7 7 0 0 1 -7 7h-12a7 7 0 0 1 -7 -7v-6a7 7 0 0 1 7 -7z\" fill=\"#7ba3d0\"></path><path d=\"M11.8 20a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0zM21.8 20a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0z\" fill=\"#ffffff\"></path><path d=\"M20 11V6M15 27h10M4 19v5M36 19v5\"></path></svg>", "토론 도서": "<svg aria-hidden=\"true\" viewBox=\"0 0 40 40\"><path d=\"M20 10c-4-3-9-4-15-3v23c6-1 11 0 15 3z\" fill=\"#6bb3d3\"></path><path d=\"M20 10c4-3 9-4 15-3v23c-6-1-11 0-15 3z\" fill=\"#a7d5e8\"></path><path d=\"M20 10v23\"></path></svg>", "팀 조끼": "<svg aria-hidden=\"true\" viewBox=\"0 0 40 40\"><path d=\"M12 5l5 4h6l5-4 6 6-4 6v18H10V17l-4-6z\" fill=\"#b9d56f\"></path><path d=\"M18 9h4v26h-4z\" fill=\"#fffbe0\"></path><path d=\"M10 26h20\"></path></svg>", "과학 실험 꾸러미": "<svg aria-hidden=\"true\" viewBox=\"0 0 40 40\"><path d=\"M9 14h22l3 18a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z\" fill=\"#dfae87\"></path><path d=\"M15 19h10a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-10a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3z\" fill=\"#fff3e4\"></path><path d=\"M14 14c0-10 12-10 12 0\"></path></svg>", "만들기 재료 꾸러미": "<svg aria-hidden=\"true\" viewBox=\"0 0 40 40\"><path d=\"M9 14h22l3 18a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z\" fill=\"#dfae87\"></path><path d=\"M15 19h10a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-10a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3z\" fill=\"#fff3e4\"></path><path d=\"M14 14c0-10 12-10 12 0\"></path></svg>", "미술 재료 꾸러미": "<svg aria-hidden=\"true\" viewBox=\"0 0 40 40\"><path d=\"M9 14h22l3 18a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z\" fill=\"#dfae87\"></path><path d=\"M15 19h10a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-10a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3z\" fill=\"#fff3e4\"></path><path d=\"M14 14c0-10 12-10 12 0\"></path></svg>", "점토 꾸러미": "<svg aria-hidden=\"true\" viewBox=\"0 0 40 40\"><path d=\"M9 14h22l3 18a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z\" fill=\"#dfae87\"></path><path d=\"M15 19h10a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-10a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3z\" fill=\"#fff3e4\"></path><path d=\"M14 14c0-10 12-10 12 0\"></path></svg>", "환경 실험 꾸러미": "<svg aria-hidden=\"true\" viewBox=\"0 0 40 40\"><path d=\"M9 14h22l3 18a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z\" fill=\"#dfae87\"></path><path d=\"M15 19h10a3 3 0 0 1 3 3v3a3 3 0 0 1 -3 3h-10a3 3 0 0 1 -3 -3v-3a3 3 0 0 1 3 -3z\" fill=\"#fff3e4\"></path><path d=\"M14 14c0-10 12-10 12 0\"></path></svg>", "활동지 묶음": "<svg aria-hidden=\"true\" viewBox=\"0 0 40 40\"><path d=\"M13 4h16a3 3 0 0 1 3 3v24a3 3 0 0 1 -3 3h-16a3 3 0 0 1 -3 -3v-24a3 3 0 0 1 3 -3z\" fill=\"#d9d4ca\"></path><path d=\"M10 7h16a3 3 0 0 1 3 3v24a3 3 0 0 1 -3 3h-16a3 3 0 0 1 -3 -3v-24a3 3 0 0 1 3 -3z\" fill=\"#ffffff\"></path><path d=\"M12 15h12M12 21h12M12 27h7\"></path></svg>"};
+/* 회계 화면 그림(ANCHOR 그림과 같은 결) */
+const AK_ART={"coins": "<svg viewBox=\"0 0 190 104\"><rect x=\"10\" y=\"90\" width=\"170\" height=\"8\" rx=\"4\" fill=\"#c79a5b\"/><rect x=\"18\" y=\"84\" width=\"34\" height=\"7\" rx=\"3.5\" fill=\"#e9b949\"/><rect x=\"18\" y=\"77\" width=\"34\" height=\"7\" rx=\"3.5\" fill=\"#d39b2f\"/><rect x=\"18\" y=\"70\" width=\"34\" height=\"7\" rx=\"3.5\" fill=\"#e9b949\"/><rect x=\"18\" y=\"63\" width=\"34\" height=\"7\" rx=\"3.5\" fill=\"#d39b2f\"/><rect x=\"140\" y=\"84\" width=\"34\" height=\"7\" rx=\"3.5\" fill=\"#e9b949\"/><rect x=\"140\" y=\"77\" width=\"34\" height=\"7\" rx=\"3.5\" fill=\"#d39b2f\"/><rect x=\"140\" y=\"70\" width=\"34\" height=\"7\" rx=\"3.5\" fill=\"#e9b949\"/><rect x=\"140\" y=\"63\" width=\"34\" height=\"7\" rx=\"3.5\" fill=\"#d39b2f\"/><rect x=\"140\" y=\"56\" width=\"34\" height=\"7\" rx=\"3.5\" fill=\"#e9b949\"/><rect x=\"140\" y=\"49\" width=\"34\" height=\"7\" rx=\"3.5\" fill=\"#d39b2f\"/><rect x=\"58\" y=\"84\" width=\"30\" height=\"7\" rx=\"3.5\" fill=\"#e9b949\"/><rect x=\"58\" y=\"77\" width=\"30\" height=\"7\" rx=\"3.5\" fill=\"#d39b2f\"/><g class=\"kna-bob\"><circle cx=\"102\" cy=\"50\" r=\"26\" fill=\"#f2c94c\" stroke=\"#d39b2f\" stroke-width=\"4\"/><g class=\"kna-eye\"><circle cx=\"94\" cy=\"47\" r=\"3.2\" fill=\"#2c2a28\"/><circle cx=\"110\" cy=\"47\" r=\"3.2\" fill=\"#2c2a28\"/></g><path d=\"M95 58q7 6 14 0\" fill=\"none\" stroke=\"#2c2a28\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><circle cx=\"88\" cy=\"55\" r=\"3\" fill=\"#f0a07a\" opacity=\".7\"/><circle cx=\"116\" cy=\"55\" r=\"3\" fill=\"#f0a07a\" opacity=\".7\"/></g></svg>", "envelope": "<svg viewBox=\"0 0 190 104\"><rect x=\"10\" y=\"90\" width=\"170\" height=\"8\" rx=\"4\" fill=\"#c79a5b\"/><g class=\"kna-bob\"><rect x=\"62\" y=\"22\" width=\"56\" height=\"30\" rx=\"4\" fill=\"#9cc5a1\"/><circle cx=\"90\" cy=\"37\" r=\"8\" fill=\"none\" stroke=\"#5e8f69\" stroke-width=\"2.4\"/></g><rect x=\"50\" y=\"40\" width=\"80\" height=\"50\" rx=\"7\" fill=\"#fbf3e4\" stroke=\"#e2cfae\" stroke-width=\"2\"/><path d=\"M50 46l40 26 40-26\" fill=\"none\" stroke=\"#e2cfae\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><circle cx=\"90\" cy=\"72\" r=\"7\" fill=\"#b5502c\"/><path d=\"M148 90c-14 0-16-12-16-22 0-11 7-19 16-19s16 8 16 19c0 10-2 22-16 22z\" fill=\"#e8a0b0\"/><g class=\"kna-eye\"><circle cx=\"143\" cy=\"66\" r=\"2.6\" fill=\"#2c2a28\"/><circle cx=\"153\" cy=\"66\" r=\"2.6\" fill=\"#2c2a28\"/></g><path d=\"M145 74q3 3 6 0\" fill=\"none\" stroke=\"#2c2a28\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M32 90c-11 0-13-9-13-17 0-9 6-15 13-15s13 6 13 15c0 8-2 17-13 17z\" fill=\"#7ba3d0\"/><g class=\"kna-eye\"><circle cx=\"28\" cy=\"71\" r=\"2.4\" fill=\"#2c2a28\"/><circle cx=\"36\" cy=\"71\" r=\"2.4\" fill=\"#2c2a28\"/></g></svg>", "hourglass": "<svg viewBox=\"0 0 190 104\"><rect x=\"10\" y=\"90\" width=\"170\" height=\"8\" rx=\"4\" fill=\"#c79a5b\"/><rect x=\"70\" y=\"14\" width=\"50\" height=\"8\" rx=\"4\" fill=\"#a87a45\"/><rect x=\"70\" y=\"82\" width=\"50\" height=\"8\" rx=\"4\" fill=\"#a87a45\"/><path d=\"M76 22h38c0 18-14 22-14 30s14 12 14 30H76c0-18 14-22 14-30S76 40 76 22z\" fill=\"#e8f1f4\" stroke=\"#c9d8de\" stroke-width=\"2\"/><path d=\"M82 28h26c-2 9-10 13-13 18-3-5-11-9-13-18z\" fill=\"#e9b949\"/><path d=\"M80 82c2-9 9-13 15-13s13 4 15 13z\" fill=\"#e9b949\"/><g class=\"kna-drv\"><circle cx=\"95\" cy=\"58\" r=\"2\" fill=\"#d39b2f\"/></g><rect x=\"140\" y=\"84\" width=\"34\" height=\"7\" rx=\"3.5\" fill=\"#e9b949\"/><rect x=\"140\" y=\"77\" width=\"34\" height=\"7\" rx=\"3.5\" fill=\"#d39b2f\"/><rect x=\"140\" y=\"70\" width=\"34\" height=\"7\" rx=\"3.5\" fill=\"#e9b949\"/><path d=\"M34 90c-12 0-14-10-14-19 0-10 6-17 14-17s14 7 14 17c0 9-2 19-14 19z\" fill=\"#f2c94c\"/><g class=\"kna-eye\"><circle cx=\"30\" cy=\"70\" r=\"2.5\" fill=\"#2c2a28\"/><circle cx=\"39\" cy=\"70\" r=\"2.5\" fill=\"#2c2a28\"/></g><path d=\"M31 78h7\" stroke=\"#2c2a28\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>", "calendar": "<svg viewBox=\"0 0 190 104\"><rect x=\"10\" y=\"90\" width=\"170\" height=\"8\" rx=\"4\" fill=\"#c79a5b\"/><rect x=\"52\" y=\"26\" width=\"86\" height=\"62\" rx=\"9\" fill=\"#fff\" stroke=\"#e5ded2\" stroke-width=\"2\"/><path d=\"M52 35a9 9 0 0 1 9-9h68a9 9 0 0 1 9 9v9H52z\" fill=\"#b5502c\"/><rect x=\"70\" y=\"18\" width=\"6\" height=\"16\" rx=\"3\" fill=\"#6e5a46\"/><rect x=\"114\" y=\"18\" width=\"6\" height=\"16\" rx=\"3\" fill=\"#6e5a46\"/><rect x=\"62\" y=\"52\" width=\"9\" height=\"7\" rx=\"2\" fill=\"#efe8dc\"/><rect x=\"77\" y=\"52\" width=\"9\" height=\"7\" rx=\"2\" fill=\"#efe8dc\"/><rect x=\"92\" y=\"52\" width=\"9\" height=\"7\" rx=\"2\" fill=\"#efe8dc\"/><rect x=\"107\" y=\"52\" width=\"9\" height=\"7\" rx=\"2\" fill=\"#efe8dc\"/><rect x=\"122\" y=\"52\" width=\"9\" height=\"7\" rx=\"2\" fill=\"#efe8dc\"/><rect x=\"62\" y=\"64\" width=\"9\" height=\"7\" rx=\"2\" fill=\"#efe8dc\"/><rect x=\"77\" y=\"64\" width=\"9\" height=\"7\" rx=\"2\" fill=\"#efe8dc\"/><rect x=\"92\" y=\"64\" width=\"9\" height=\"7\" rx=\"2\" fill=\"#efe8dc\"/><rect x=\"107\" y=\"64\" width=\"9\" height=\"7\" rx=\"2\" fill=\"#efe8dc\"/><rect x=\"122\" y=\"64\" width=\"9\" height=\"7\" rx=\"2\" fill=\"#efe8dc\"/><rect x=\"62\" y=\"76\" width=\"9\" height=\"7\" rx=\"2\" fill=\"#efe8dc\"/><rect x=\"77\" y=\"76\" width=\"9\" height=\"7\" rx=\"2\" fill=\"#efe8dc\"/><rect x=\"92\" y=\"76\" width=\"9\" height=\"7\" rx=\"2\" fill=\"#efe8dc\"/><rect x=\"107\" y=\"76\" width=\"9\" height=\"7\" rx=\"2\" fill=\"#efe8dc\"/><rect x=\"122\" y=\"76\" width=\"9\" height=\"7\" rx=\"2\" fill=\"#efe8dc\"/><g class=\"kna-bob\"><circle cx=\"111\" cy=\"67\" r=\"8\" fill=\"#6fa592\"/><path d=\"M107 67l3 3 5-6\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><path d=\"M158 90c-11 0-13-9-13-17 0-9 6-15 13-15s13 6 13 15c0 8-2 17-13 17z\" fill=\"#a99bd8\"/><g class=\"kna-eye\"><circle cx=\"154\" cy=\"71\" r=\"2.4\" fill=\"#2c2a28\"/><circle cx=\"162\" cy=\"71\" r=\"2.4\" fill=\"#2c2a28\"/></g></svg>", "people": "<svg viewBox=\"0 0 190 104\"><rect x=\"10\" y=\"90\" width=\"170\" height=\"8\" rx=\"4\" fill=\"#c79a5b\"/><rect x=\"28\" y=\"76\" width=\"134\" height=\"14\" rx=\"5\" fill=\"#dcc3a0\"/><g class=\"kna-bob\"><path d=\"M62 78c-15 0-17-13-17-24 0-12 8-21 17-21s17 9 17 21c0 11-2 24-17 24z\" fill=\"#f2c94c\"/><g class=\"kna-eye\"><circle cx=\"57\" cy=\"52\" r=\"3.2\" fill=\"#2c2a28\"/><circle cx=\"67\" cy=\"52\" r=\"3.2\" fill=\"#2c2a28\"/></g><path d=\"M58 61q4 4 8 0\" fill=\"none\" stroke=\"#2c2a28\" stroke-width=\"2\" stroke-linecap=\"round\"/></g><path d=\"M100 78c-15 0-17-14-17-26 0-13 8-22 17-22s17 9 17 22c0 12-2 26-17 26z\" fill=\"#e8a0b0\"/><g class=\"kna-eye\"><circle cx=\"95\" cy=\"48\" r=\"3.2\" fill=\"#2c2a28\"/><circle cx=\"105\" cy=\"48\" r=\"3.2\" fill=\"#2c2a28\"/></g><path d=\"M96 57q4 4 8 0\" fill=\"none\" stroke=\"#2c2a28\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M138 78c-14 0-16-12-16-22 0-11 7-19 16-19s16 8 16 19c0 10-2 22-16 22z\" fill=\"#7ba3d0\"/><g class=\"kna-eye\"><circle cx=\"133\" cy=\"55\" r=\"3.2\" fill=\"#2c2a28\"/><circle cx=\"143\" cy=\"55\" r=\"3.2\" fill=\"#2c2a28\"/></g><rect x=\"88\" y=\"66\" width=\"24\" height=\"14\" rx=\"3\" fill=\"#fff\"/><path d=\"M92 71h16M92 75h10\" stroke=\"#c9c1b4\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>", "check": "<svg viewBox=\"0 0 190 104\"><rect x=\"10\" y=\"90\" width=\"170\" height=\"8\" rx=\"4\" fill=\"#c79a5b\"/><rect x=\"58\" y=\"18\" width=\"74\" height=\"72\" rx=\"8\" fill=\"#c79a5b\"/><rect x=\"64\" y=\"26\" width=\"62\" height=\"60\" rx=\"4\" fill=\"#fff\"/><rect x=\"80\" y=\"13\" width=\"30\" height=\"12\" rx=\"4\" fill=\"#8a6a45\"/><circle cx=\"74\" cy=\"40\" r=\"5\" fill=\"#6fa592\"/><path d=\"M71.5 40l2 2 3.5-4\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"84\" y=\"37\" width=\"34\" height=\"6\" rx=\"3\" fill=\"#e5ded2\"/><circle cx=\"74\" cy=\"55\" r=\"5\" fill=\"#6fa592\"/><path d=\"M71.5 55l2 2 3.5-4\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"84\" y=\"52\" width=\"28\" height=\"6\" rx=\"3\" fill=\"#e5ded2\"/><circle cx=\"74\" cy=\"70\" r=\"5\" fill=\"#6fa592\"/><path d=\"M71.5 70l2 2 3.5-4\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"84\" y=\"67\" width=\"22\" height=\"6\" rx=\"3\" fill=\"#e5ded2\"/><g class=\"kna-bob\"><rect x=\"142\" y=\"38\" width=\"10\" height=\"44\" rx=\"3\" fill=\"#f2c94c\" transform=\"rotate(18 147 60)\"/><path d=\"M140 82l6 9 3-11z\" fill=\"#2c2a28\" transform=\"rotate(18 147 60)\"/></g><path d=\"M30 90c-11 0-13-9-13-17 0-9 6-15 13-15s13 6 13 15c0 8-2 17-13 17z\" fill=\"#9cc5a1\"/><g class=\"kna-eye\"><circle cx=\"26\" cy=\"71\" r=\"2.4\" fill=\"#2c2a28\"/><circle cx=\"34\" cy=\"71\" r=\"2.4\" fill=\"#2c2a28\"/></g></svg>", "piggy": "<svg viewBox=\"0 0 190 104\"><rect x=\"10\" y=\"90\" width=\"170\" height=\"8\" rx=\"4\" fill=\"#c79a5b\"/><g class=\"kna-bob\"><circle cx=\"100\" cy=\"20\" r=\"9\" fill=\"#f2c94c\" stroke=\"#d39b2f\" stroke-width=\"3\"/></g><ellipse cx=\"96\" cy=\"62\" rx=\"40\" ry=\"26\" fill=\"#f2b8c6\"/><path d=\"M70 44l-6-12 14 6z\" fill=\"#e89cae\"/><rect x=\"88\" y=\"38\" width=\"18\" height=\"4\" rx=\"2\" fill=\"#c97b8f\"/><ellipse cx=\"136\" cy=\"62\" rx=\"9\" ry=\"10\" fill=\"#e89cae\"/><circle cx=\"134\" cy=\"59\" r=\"1.8\" fill=\"#b0566c\"/><circle cx=\"134\" cy=\"65\" r=\"1.8\" fill=\"#b0566c\"/><g class=\"kna-eye\"><circle cx=\"118\" cy=\"54\" r=\"3\" fill=\"#2c2a28\"/><circle cx=\"118\" cy=\"54\" r=\"3\" fill=\"#2c2a28\"/></g><rect x=\"68\" y=\"82\" width=\"10\" height=\"9\" rx=\"3\" fill=\"#e89cae\"/><rect x=\"112\" y=\"82\" width=\"10\" height=\"9\" rx=\"3\" fill=\"#e89cae\"/><path d=\"M56 60q-8-2-6 6\" fill=\"none\" stroke=\"#e89cae\" stroke-width=\"3\" stroke-linecap=\"round\"/><rect x=\"150\" y=\"84\" width=\"26\" height=\"7\" rx=\"3.5\" fill=\"#e9b949\"/><rect x=\"150\" y=\"77\" width=\"26\" height=\"7\" rx=\"3.5\" fill=\"#d39b2f\"/><rect x=\"150\" y=\"70\" width=\"26\" height=\"7\" rx=\"3.5\" fill=\"#e9b949\"/><rect x=\"18\" y=\"84\" width=\"26\" height=\"7\" rx=\"3.5\" fill=\"#e9b949\"/><rect x=\"18\" y=\"77\" width=\"26\" height=\"7\" rx=\"3.5\" fill=\"#d39b2f\"/></svg>", "ledger": "<svg viewBox=\"0 0 190 104\"><rect x=\"10\" y=\"90\" width=\"170\" height=\"8\" rx=\"4\" fill=\"#c79a5b\"/><path d=\"M95 34c-14-8-32-9-46-6v58c14-3 32-2 46 6z\" fill=\"#fff\" stroke=\"#e5ded2\" stroke-width=\"2\"/><path d=\"M95 34c14-8 32-9 46-6v58c-14-3-32-2-46 6z\" fill=\"#fbf3e4\" stroke=\"#e5ded2\" stroke-width=\"2\"/><path d=\"M58 44h28M104 44h28\" stroke=\"#d9cfbf\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M58 53h28M104 53h28\" stroke=\"#d9cfbf\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M58 62h28M104 62h28\" stroke=\"#d9cfbf\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M58 71h28M104 71h28\" stroke=\"#d9cfbf\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><g class=\"kna-bob\"><path d=\"M122 26h10v20l-5-4-5 4z\" fill=\"#b5502c\"/></g><path d=\"M162 90c-10 0-12-8-12-15 0-8 5-14 12-14s12 6 12 14c0 7-2 15-12 15z\" fill=\"#f2c94c\"/><g class=\"kna-eye\"><circle cx=\"158\" cy=\"73\" r=\"2.3\" fill=\"#2c2a28\"/><circle cx=\"166\" cy=\"73\" r=\"2.3\" fill=\"#2c2a28\"/></g></svg>", "swap": "<svg viewBox=\"0 0 190 104\"><rect x=\"10\" y=\"90\" width=\"170\" height=\"8\" rx=\"4\" fill=\"#c79a5b\"/><rect x=\"22\" y=\"48\" width=\"46\" height=\"42\" rx=\"7\" fill=\"#d9b38c\"/><rect x=\"39\" y=\"48\" width=\"12\" height=\"16\" rx=\"3\" fill=\"#f0d9bb\"/><rect x=\"122\" y=\"40\" width=\"50\" height=\"50\" rx=\"7\" fill=\"#8fb0c8\"/><rect x=\"141\" y=\"40\" width=\"12\" height=\"18\" rx=\"3\" fill=\"#d5e5ef\"/><g class=\"kna-go\"><path d=\"M78 56h30l-7-7M108 56l-7 7\" fill=\"none\" stroke=\"#6fa592\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M112 74H82l7-7M82 74l7 7\" fill=\"none\" stroke=\"#b5502c\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></svg>", "meeting": "<svg viewBox=\"0 0 190 104\"><rect x=\"10\" y=\"90\" width=\"170\" height=\"8\" rx=\"4\" fill=\"#c79a5b\"/><path d=\"M50 70c-13 0-15-12-15-22 0-11 7-19 15-19s15 8 15 19c0 10-2 22-15 22z\" fill=\"#7ba3d0\"/><g class=\"kna-eye\"><circle cx=\"45\" cy=\"46\" r=\"2.6\" fill=\"#2c2a28\"/><circle cx=\"55\" cy=\"46\" r=\"2.6\" fill=\"#2c2a28\"/></g><g class=\"kna-bob\"><path d=\"M95 66c-14 0-16-13-16-24 0-12 7-20 16-20s16 8 16 20c0 11-2 24-16 24z\" fill=\"#f2c94c\"/><g class=\"kna-eye\"><circle cx=\"90\" cy=\"40\" r=\"2.8\" fill=\"#2c2a28\"/><circle cx=\"100\" cy=\"40\" r=\"2.8\" fill=\"#2c2a28\"/></g><path d=\"M91 49q4 3 8 0\" fill=\"none\" stroke=\"#2c2a28\" stroke-width=\"2\" stroke-linecap=\"round\"/></g><path d=\"M140 70c-13 0-15-12-15-22 0-11 7-19 15-19s15 8 15 19c0 10-2 22-15 22z\" fill=\"#e8a0b0\"/><g class=\"kna-eye\"><circle cx=\"135\" cy=\"46\" r=\"2.6\" fill=\"#2c2a28\"/><circle cx=\"145\" cy=\"46\" r=\"2.6\" fill=\"#2c2a28\"/></g><rect x=\"22\" y=\"66\" width=\"146\" height=\"14\" rx=\"6\" fill=\"#c79a5b\"/><rect x=\"30\" y=\"80\" width=\"8\" height=\"10\" fill=\"#a87a45\"/><rect x=\"152\" y=\"80\" width=\"8\" height=\"10\" fill=\"#a87a45\"/><rect x=\"82\" y=\"58\" width=\"26\" height=\"10\" rx=\"2\" fill=\"#fff\"/><rect x=\"120\" y=\"58\" width=\"9\" height=\"9\" rx=\"2\" fill=\"#fbf3e4\" stroke=\"#d9cfbf\"/></svg>", "doc": "<svg viewBox=\"0 0 190 104\"><rect x=\"10\" y=\"90\" width=\"170\" height=\"8\" rx=\"4\" fill=\"#c79a5b\"/><rect x=\"66\" y=\"30\" width=\"58\" height=\"60\" rx=\"5\" fill=\"#efe8dc\" transform=\"rotate(-6 95 60)\"/><rect x=\"66\" y=\"26\" width=\"58\" height=\"64\" rx=\"5\" fill=\"#fff\" stroke=\"#e5ded2\" stroke-width=\"2\"/><rect x=\"74\" y=\"38\" width=\"42\" height=\"5\" rx=\"2.5\" fill=\"#e5ded2\"/><rect x=\"74\" y=\"47\" width=\"30\" height=\"5\" rx=\"2.5\" fill=\"#e5ded2\"/><rect x=\"74\" y=\"56\" width=\"42\" height=\"5\" rx=\"2.5\" fill=\"#e5ded2\"/><rect x=\"74\" y=\"65\" width=\"30\" height=\"5\" rx=\"2.5\" fill=\"#e5ded2\"/><g class=\"kna-bob\"><circle cx=\"112\" cy=\"78\" r=\"11\" fill=\"none\" stroke=\"#b5502c\" stroke-width=\"3\"/><path d=\"M107 78l4 4 6-7\" fill=\"none\" stroke=\"#b5502c\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><path d=\"M34 90c-11 0-13-9-13-17 0-9 6-15 13-15s13 6 13 15c0 8-2 17-13 17z\" fill=\"#a99bd8\"/><g class=\"kna-eye\"><circle cx=\"30\" cy=\"71\" r=\"2.4\" fill=\"#2c2a28\"/><circle cx=\"38\" cy=\"71\" r=\"2.4\" fill=\"#2c2a28\"/></g><rect x=\"146\" y=\"84\" width=\"28\" height=\"7\" rx=\"3.5\" fill=\"#e9b949\"/><rect x=\"146\" y=\"77\" width=\"28\" height=\"7\" rx=\"3.5\" fill=\"#d39b2f\"/><rect x=\"146\" y=\"70\" width=\"28\" height=\"7\" rx=\"3.5\" fill=\"#e9b949\"/><rect x=\"146\" y=\"63\" width=\"28\" height=\"7\" rx=\"3.5\" fill=\"#d39b2f\"/></svg>"};
+const akArt=k=>AK_ART[k]?AK_ART[k].replace("<svg ","<svg class=\"ak-art\" aria-hidden=\"true\" "):"";
+/* 교구 이름으로 그림 고르기(이름에 든 낱말로, 없으면 상자) */
+const KM_ICO_K=[['로봇','코딩 로봇'],['태블릿','태블릿'],['드론','연습용 드론'],['3D','3D 펜'],['펜','3D 펜'],['뉴스포츠','뉴스포츠 공'],['공','뉴스포츠 공'],['조끼','팀 조끼'],['돋보기','돋보기'],['카드','감정 카드'],['보드','보드게임'],['게임','보드게임'],['활동지','활동지 묶음'],['교재','활동지 묶음'],['파일','활동지 묶음'],['실험','과학 실험 꾸러미'],['점토','점토 꾸러미'],['물감','물감 세트'],['미술','미술 재료 꾸러미'],['꾸러미','만들기 재료 꾸러미'],['재료','만들기 재료 꾸러미'],['키트','만들기 재료 꾸러미'],['그림책','영어 그림책'],['책','토론 도서'],['도서','토론 도서'],['악기','리듬 악기'],['스피커','블루투스 스피커'],['안경','보호 안경'],['지도','마을 지도 판'],['인형','손 인형'],['줄넘기','줄넘기'],['온습도','온습도계'],['온도','온습도계'],['소품','연극 소품 상자'],['상자','도예 도구 상자']];
+KM_ICO_K.unshift(...[['스파이크','코딩 로봇'],['큐로','코딩 로봇'],['위즈브릭','코딩 로봇'],['오즈','코딩 로봇'],['코드위즈','태블릿'],['노트북','태블릿'],['라우터','블루투스 스피커'],['메이킹','만들기 재료 꾸러미'],['E-Book','영어 그림책'],['맵','마을 지도 판']]);   /* 디지털새싹 교구 이름 */
+const kmIco=n=>{ n=String(n||''); const k=KM_ICO_K.find(([w])=>n.includes(w)); return KM_ICO[(k&&k[1])||'도예 도구 상자']||''; };
+let SP_KF = 'all', SP_KSORT = 'urgent', SP_KQ = '', SP_KSEL = '', SP_KHL = '', SP_KP = '전체', SP_KED = '', SP_KTOT = '';   /* SP_KTOT = 합계 고치는 칸 「카드|프로그램|교구」(프로그램 비면 공용 교구 전체) */   /* 상태 고르기 · 정렬 · 찾기 · 자세히 볼 수업 · 강조할 수업 · 고른 프로그램 · 교구 고치는 수업 */
 const SP_KOPEN = new Set();   /* 펼친 묶음(카드:프로그램). 처음엔 모두 접힘, 프로그램 하나를 고르면 펼침 */
 const spDd = d => { const k = dday(d); return k > 0 ? `D-${k}` : k === 0 ? '오늘' : `${-k}일 지남`; };
 /* 교구 배송 담당자: 한 명, 설정 > 담당자에서 정함(DB.sp.kitWho). 알림 · 현황 센터에 이 이름이 뜸 */
@@ -13509,7 +13677,7 @@ function spKitEditBind(el, c) {
       if (c.st.kin && !c.st.kout) c.st.kout = c.st.kin;   /* 반납만 있고 배송이 없으면 배송도 같은 날로 */
       if ($('#spKVen', box).checked) c.kit.vendor = true; else delete c.kit.vendor;
       const m = v('spKMemo').trim(); if (m) c.kit.memo = m; else delete c.kit.memo;
-      save(); SP_KED = ''; if (SP_KT === 'prep' && c.st.kout) SP_KT = c.st.kin ? 'done' : 'out'; else if (SP_KT === 'out' && !c.st.kout) SP_KT = 'prep'; else if (SP_KT === 'done' && !c.st.kin) SP_KT = c.st.kout ? 'out' : 'prep';
+      save(); SP_KED = ''; SP_KSEL = c.id; if (SP_KF !== 'all' && spKnS(c) !== SP_KF) SP_KF = 'all';
       SP_KHL = c.id; refresh();
       toastUndo(`${c.sch} 교구를 고쳤어요`, () => { c.kit = prev.kit; c.st = prev.st; save(); refresh(); }); }, 300); };
   sv.onclick = () => { if (!dirty) { toast('바뀐 것이 없어요'); return close(); }
@@ -13519,43 +13687,49 @@ function spKitEditBind(el, c) {
 VIEWS.kits = (el) => {
   if (SP_KV === 'stock') return spStockView(el);
   if (SP_KV === 'set') return spKitSetView(el);
-  const today = spToday(), ALL = DB.sp.cls.filter(c => SP.kitsOf(c).length || c.kit?.items);
-  const inTab = { prep: c => !c.st?.kout, out: c => c.st?.kout && !c.st?.kin, done: c => c.st?.kout && c.st?.kin };
+  /* 배송 · 반납 — ANCHOR늘봄총괄센터 교구 관리 모양: 그림 카드 4개 → 알림 띠 → 고르기 → 수업 한 줄 목록(누르면 오른쪽에 자세히) */
+  const today = spToday(), ALL = DB.sp.cls.filter(c => SP.kitsOf(c).length || c.kit?.items), C = spKnCount(ALL), who = spKitWho();
   if (SP_KP !== '전체' && !SP.PK[SP_KP]) SP_KP = '전체';
-  const L = ALL.filter(c => SP_KP === '전체' || c.prog === SP_KP);
-  const G = { prep: L.filter(inTab.prep), out: L.filter(inTab.out), done: L.filter(inTab.done) };
-  const sendLate = G.prep.filter(c => SP.sendDue(c) <= today).length, backLate = G.out.filter(c => SP.backDue(c) < today).length;
-  const R = G[SP_KT].sort((a, b) => (SP_KT === 'out' ? SP.backDue(a).localeCompare(SP.backDue(b)) : SP.sendDue(a).localeCompare(SP.sendDue(b))));
-  const who = spKitWho(), pc = k => ALL.filter(c => (k === '전체' || c.prog === k) && inTab[SP_KT](c)).length;
+  const q = SP_KQ.trim(), UR = { late: 0, todo: 1, out: 2, done: 3 };
+  const L = ALL.filter(c => (SP_KF === 'all' || spKnS(c) === SP_KF) && (SP_KP === '전체' || c.prog === SP_KP) && (!q || `${c.sch} ${spProg(c).n} ${c.area} ${c.topic || ''}`.includes(q)));
+  const due = c => { const s = spKnS(c); return s === 'todo' ? SP.sendDue(c) : s === 'done' ? '9' : SP.backDue(c); };
+  if (SP_KSORT === 'prog') L.sort((a, b) => SP.P.indexOf(SP.PK[a.prog]) - SP.P.indexOf(SP.PK[b.prog]) || due(a).localeCompare(due(b)));
+  else if (SP_KSORT === 'name') L.sort((a, b) => a.sch.localeCompare(b.sch, 'ko'));
+  else L.sort((a, b) => UR[spKnS(a)] - UR[spKnS(b)] || due(a).localeCompare(due(b)));
+  const sel = spFind(SP_KSEL); if (!sel || !ALL.includes(sel)) SP_KSEL = '';
+  const short = spKnShort(), sendLate = ALL.filter(c => spKnS(c) === 'todo' && SP.sendDue(c) < today).length;
+  const card = (k, t, sub) => `<button type="button" class="kn-k ${k} ${SP_KF === k ? 'kn-on' : ''}" data-go="${k}" aria-pressed="${SP_KF === k}"><span class="kn-kt">${t}</span><b class="num">${C[k]}<small>건</small></b><span class="kn-ks">${sub}</span>${KM_ART[k]}</button>`;
+  const inTab = { prep: c => !c.st?.kout, out: c => c.st?.kout && !c.st?.kin };
+  const G = { prep: ALL.filter(c => inTab.prep(c) && (SP_KP === '전체' || c.prog === SP_KP)), out: ALL.filter(c => inTab.out(c) && (SP_KP === '전체' || c.prog === SP_KP)) };
   const anyOpen = box => SP.P.some(p => SP_KOPEN.has(`${box}:${p.k}`));
   const foldAll = box => SP_KP === '전체' ? `<button type="button" class="btn sm ghost sp-fall" data-fall="${box}">${anyOpen(box) ? '모두 접기' : '모두 펼치기'}</button>` : '';
-  el.innerHTML = `<div class="sp-kit">
-   <div class="sp-krow1">${spKvSeg()}</div>
-   <div class="filters" role="group" aria-label="프로그램"><span class="lb">프로그램</span><div class="chips"><button type="button" class="chip" data-kp="전체" aria-pressed="${SP_KP === '전체'}">전체<span class="n">${pc('전체')}</span></button>${SP.P.filter(p => p.kits.length).map(p => `<button type="button" class="chip sp-pchip" data-kp="${p.k}" aria-pressed="${SP_KP === p.k}" style="--fc:${SP_PC[p.k]}">${esc(p.n)}<span class="n">${pc(p.k)}</span></button>`).join('')}</div>
-    <span class="sp"></span><span class="sp-kwho">배송 담당 <b>${who ? esc(who) : '정하지 않음'}</b><button type="button" class="btn sm ghost" id="spKWho">${who ? '바꾸기' : '설정에서 정하기'}</button></span></div>
-   <div class="sp-krow">
-    <section class="card"><div class="card-h"><h2>보낼 교구</h2><span class="sp"></span>${sendLate ? `<span class="pill bad">배송 예정일 됨 ${sendLate}건</span>` : `<span class="pill mute">${G.prep.length}개 수업</span>`}${foldAll('prep')}</div>${spKitSum('prep', G.prep, '보낼 교구가 없어요', ALL.filter(inTab.prep))}</section>
-    <section class="card"><div class="card-h"><h2>학교에 나가 있는 교구</h2><span class="sp"></span>${backLate ? `<span class="pill bad">반납 예정일 지남 ${backLate}건</span>` : `<span class="pill mute">${G.out.length}개 수업</span>`}${foldAll('out')}</div>${spKitSum('out', G.out, '나가 있는 교구가 없어요', ALL.filter(inTab.out))}<p class="sp-knote">소모품은 「반납 완료」를 누르면 목록에서 정리돼요(돌려받지 않음).</p></section>
-   </div>
-   <div class="sp-trow"><div class="seg sp-tabs" role="tablist" aria-label="교구 상태">${[['prep', '배송 준비'], ['out', '반납 대기'], ['done', '끝난 수업']].map(([k, l]) => `<button type="button" role="tab" class="seg-b" data-kt="${k}" aria-selected="${SP_KT === k}">${l}<span class="num">${G[k].length}</span></button>`).join('')}</div></div>
-   ${R.length ? `<div class="tbl-wrap" tabindex="0" role="region" aria-label="교구 표"><table class="t sp-tb"><thead><tr><th>학교</th><th>프로그램</th><th>교육 기간</th><th>교구 · 수량</th><th>${SP_KT === 'out' ? '반납 예정' : SP_KT === 'done' ? '배송 · 반납' : '배송 예정'}</th><th>${SP_KT === 'done' ? '결과' : '처리'}</th></tr></thead><tbody>
-    ${R.map(c => { const K = SP.kitsOf(c), sd = SP.sendDue(c), bd = SP.backDue(c), use = K.filter(k => !k.back);
-      const due = SP_KT === 'prep' ? `<b class="num">${spMD(sd)}</b> <span class="pill ${sd < today ? 'bad' : dday(sd) <= 3 ? 'warn' : 'mute'}">${spDd(sd)}</span>`
-        : SP_KT === 'out' ? `<b class="num">${spMD(bd)}</b> <span class="pill ${bd < today ? 'bad' : bd === today ? 'warn' : 'mute'}">${spDd(bd)}</span>`
-        : `<span class="sp-sub num">배송 ${spMD(c.st.kout)} · 반납 ${spMD(c.st.kin)}</span>`;
-      const chips = SP_KT === 'done' ? K.filter(k => k.back).map(k => `<span>${esc(k.n)} <b class="num">${k.q}</b></span>`).join('') + (use.length ? `<span class="use">소모품 ${use.length}종 정리</span>` : '')
-        : K.map(k => `<span class="${k.back ? '' : 'use'}">${esc(k.n)} <b class="num">${k.q}</b>${k.back ? '' : ' <i>소모</i>'}</span>`).join('');
-      const act = SP_KT === 'prep' ? `<button type="button" class="btn sm sp-go" data-kk="kout" data-id="${c.id}">배송 완료</button>` : SP_KT === 'out' ? `<button type="button" class="btn sm sp-go" data-kk="kin" data-id="${c.id}">반납 완료</button>` : `<span class="pill good">반납 완료</span>`;
-      const ed = `<button type="button" class="btn sm ghost sp-ke" data-ke="${c.id}" aria-expanded="${SP_KED === c.id}">${ic('edit')}${SP_KT === 'done' ? '고치기' : '교구 고치기'}</button>`;
-      return `<tr data-kid="${c.id}" class="${SP_KT === 'out' && bd < today ? 'sp-late' : ''} ${SP_KHL === c.id ? 'sp-hl' : ''} ${SP_KED === c.id ? 'sp-edon' : ''}"><td><b>${esc(c.sch)}</b><div class="sp-sub">${esc(c.area)} · ${c.n}명</div></td><td>${esc(spProg(c).n)}${c.topic ? ` <small class="sp-sub">${esc(c.topic)}</small>` : ''}</td><td class="num">${spMD(c.start)} ~ ${spMD(c.end)}</td>
-       <td><div class="sp-kc">${chips}</div><div class="sp-kc2">${c.kit?.items ? '<span class="pill data">수량 고침</span>' : ''}${c.kit?.sendAt || c.kit?.backAt ? '<span class="pill data">날짜 직접 정함</span>' : ''}${c.kit?.memo ? `<span class="sp-kmemo" title="${esc(c.kit.memo)}">${esc(c.kit.memo)}</span>` : ''}${c.kit?.vendor && SP_KT === 'prep' ? '<span class="pill data">업체 배송</span>' : ''}${ed}</div></td>
-       <td class="num">${due}</td><td>${act}</td></tr>${SP_KED === c.id ? `<tr class="sp-edrow"><td colspan="6">${spKitEditor(c)}</td></tr>` : ''}`; }).join('')}
-   </tbody></table></div>` : '<div class="card empty">해당하는 수업이 없어요</div>'}
-   <p class="sp-demo">배송 예정일은 수업 시작 7일 전, 반납 예정일은 수업 끝난 다음 날로 자동으로 잡혀요. 배송 · 반납 완료를 누르면 그 수업의 진행 단계도 함께 끝나요. 교구 수량은 인원으로 자동 계산(인원 + 1, 2인 1조는 인원 ÷ 2 + 1)하고, 「교구 고치기」로 수업마다 늘리거나 빼거나 추가할 수 있어요. 배송 · 반납 때는 톡방에 사진을 올려 주세요.</p></div>`;
+  el.innerHTML = `<div class="kn sp-kn">${spKvSeg(C.todo + C.late, short.length)}
+   <section class="kn-kpi" aria-label="교구 배송 · 반납 요약">${card('todo', '배송할 차례', '학교로 보낼 교구')}${card('out', '학교에 있음', '수업이 끝나면 돌려받음')}${card('late', '반납할 차례', '수업이 끝났는데 아직')}${card('done', '끝남', '돌려받거나 다 씀')}</section>
+   <div class="kn-al">${short.length ? `<p class="kn-a bad"><span><b>모자란 교구</b> ${short.slice(0, 3).map(s => `${esc(s.n)} ${s.short}개`).join(', ')}${short.length > 3 ? ` 외 ${short.length - 3}종` : ''}</span><button type="button" class="btn" data-kv="stock">재고 보기</button></p>` : ''}
+    ${sendLate ? `<p class="kn-a bad"><span><b>배송 예정일 지남 ${sendLate}건</b> 「배송 완료」 전이에요</span><button type="button" class="btn" data-go="todo">보기</button></p>` : ''}
+    <p class="kn-a"><span><b>배송 담당</b> ${who ? esc(who) : '아직 정하지 않았어요 · 새싹 매니저가 이 사람에게 배송 알림을 보내요'}</span><button type="button" class="btn" id="spKWho">${who ? '바꾸기' : '설정에서 정하기'}</button></p></div>
+   <div class="kn-bar"><div class="seg kn-f" role="group" aria-label="상태로 고르기">${[['all', '모두', ALL.length], ['todo', '배송할 차례', C.todo], ['out', '학교에 있음', C.out], ['late', '반납할 차례', C.late], ['done', '끝남', C.done]].map(([k, l, n]) => `<button type="button" class="seg-b" data-f="${k}" aria-pressed="${SP_KF === k}">${l}<span class="num">${n}</span></button>`).join('')}</div>
+    <select class="kn-sel" id="spKnP" aria-label="프로그램으로 고르기"><option value="전체">모든 프로그램</option>${SP.P.filter(p => p.kits.length).map(p => `<option value="${p.k}" ${SP_KP === p.k ? 'selected' : ''}>${esc(p.n)}</option>`).join('')}</select>
+    <select class="kn-sel" id="spKnSort" aria-label="정렬">${[['urgent', '급한 순'], ['prog', '프로그램 순'], ['name', '학교 이름 순']].map(([k, l]) => `<option value="${k}" ${SP_KSORT === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+    <label class="kn-q"><span class="sr">학교 · 프로그램 찾기</span>${ic('search')}<input id="spKnQ" type="search" placeholder="학교, 프로그램 찾기…" value="${esc(SP_KQ)}" autocomplete="off"></label></div>
+   <p class="kn-cnt">모두 <b class="num">${L.length}</b>건</p>
+   ${L.length ? `<div class="kn-lw ${sel ? 'open' : ''}"><div class="kn-list">${L.map(spKnRow).join('')}</div>${sel ? spKnPanel(sel) : ''}</div>` : `<p class="kn-empty">${ALL.length ? '조건에 맞는 수업이 없어요' : '교구가 있는 수업이 아직 없어요'}</p>`}
+   <details class="kn-tot"${SP_KTOT ? ' open' : ''}><summary><b>교구 합계</b><span>보낼 교구 · 학교에 나가 있는 교구를 프로그램별로 모아 보고, 합계에서 바로 고쳐요</span></summary>
+    <div class="sp-krow">
+     <section class="card"><div class="card-h"><h2>보낼 교구</h2><span class="sp"></span><span class="pill mute">${G.prep.length}개 수업</span>${foldAll('prep')}</div>${spKitSum('prep', G.prep, '보낼 교구가 없어요', ALL.filter(inTab.prep))}</section>
+     <section class="card"><div class="card-h"><h2>학교에 나가 있는 교구</h2><span class="sp"></span><span class="pill mute">${G.out.length}개 수업</span>${foldAll('out')}</div>${spKitSum('out', G.out, '나가 있는 교구가 없어요', ALL.filter(inTab.out))}<p class="sp-knote">소모품은 「반납 완료」를 누르면 목록에서 정리돼요(돌려받지 않음).</p></section></div></details>
+   <p class="sp-demo">배송 예정일은 수업 시작 7일 전, 반납 예정일은 수업 끝난 다음 날로 자동으로 잡혀요. 배송 · 반납 완료를 누르면 그 수업의 진행 단계도 함께 끝나요. 교구 수량은 인원으로 자동 계산하고, 「교구 고치기」로 수업마다 바꿀 수 있어요.</p></div>`;
   $$('[data-kv]', el).forEach(b => b.onclick = () => spKvGo(el, b.dataset.kv));
-  $$('[data-kp]', el).forEach(b => b.onclick = () => { SP_KP = b.dataset.kp; SP_KHL = ''; SP_KED = ''; SP_KTOT = ''; VIEWS.kits(el); $(`[data-kp="${SP_KP}"]`, el)?.focus(); });
-  $$('[data-kt]', el).forEach(b => b.onclick = () => { SP_KT = b.dataset.kt; SP_KHL = ''; SP_KED = ''; VIEWS.kits(el); $(`[data-kt="${SP_KT}"]`, el)?.focus(); });
-  /* 접고 펼치기: 다시 그리지 않고 칸만 여닫아 부드럽게(grid-template-rows) */
+  $$('[data-go]', el).forEach(b => b.onclick = () => { SP_KF = SP_KF === b.dataset.go && b.classList.contains('kn-k') ? 'all' : b.dataset.go; SP_KSEL = ''; SP_KED = ''; VIEWS.kits(el); $(`.kn-k[data-go="${b.dataset.go}"]`, el)?.focus(); });
+  $$('[data-f]', el).forEach(b => b.onclick = () => { SP_KF = b.dataset.f; SP_KSEL = ''; SP_KED = ''; VIEWS.kits(el); $(`[data-f="${SP_KF}"]`, el)?.focus(); });
+  $('#spKnP', el).onchange = e => { SP_KP = e.target.value; SP_KSEL = ''; SP_KED = ''; SP_KTOT = ''; VIEWS.kits(el); $('#spKnP', el)?.focus(); };
+  $('#spKnSort', el).onchange = e => { SP_KSORT = e.target.value; VIEWS.kits(el); $('#spKnSort', el)?.focus(); };
+  const qi = $('#spKnQ', el); let qt; qi.oninput = () => { clearTimeout(qt); qt = setTimeout(() => { SP_KQ = qi.value; const at = qi.selectionStart; VIEWS.kits(el); const n = $('#spKnQ', el); n.focus(); n.setSelectionRange(at, at); }, 220); };
+  const pick = id => { SP_KSEL = SP_KSEL === id ? '' : id; SP_KED = ''; VIEWS.kits(el); const p = $('#spKnX', el);
+    if (p) { if (matchMedia('(max-width:1180px)').matches) p.scrollIntoView({ block: 'start', behavior: UI.calm ? 'auto' : 'smooth' }); p.querySelector('#spKnXClose')?.focus({ preventScroll: true }); } else $(`.kn-r[data-kid="${id}"]`, el)?.focus(); };
+  $$('.kn-r', el).forEach(r => { r.onclick = () => pick(r.dataset.kid); r.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(r.dataset.kid); } }; });
+  const xc = $('#spKnXClose', el); if (xc) xc.onclick = () => { const id = SP_KSEL; SP_KSEL = ''; SP_KED = ''; VIEWS.kits(el); $(`.kn-r[data-kid="${id}"]`, el)?.focus(); };
+  /* 접고 펼치기(교구 합계): 다시 그리지 않고 칸만 여닫음 */
   $$('[data-fold]', el).forEach(b => b.onclick = () => { const g = b.closest('.sp-kgrp'), on = !g.classList.contains('open'); g.classList.toggle('open', on); b.setAttribute('aria-expanded', String(on));
     if (SP_KP === '전체') { on ? SP_KOPEN.add(b.dataset.fold) : SP_KOPEN.delete(b.dataset.fold); const box = b.dataset.fold.split(':')[0], fa = $(`[data-fall="${box}"]`, el); if (fa) fa.textContent = anyOpen(box) ? '모두 접기' : '모두 펼치기'; } });
   $$('[data-fall]', el).forEach(b => b.onclick = () => { const box = b.dataset.fall, on = !anyOpen(box);
@@ -13571,13 +13745,48 @@ VIEWS.kits = (el) => {
     const p = $('[data-tot]', el); if (p) { p.querySelector('#spTotN')?.focus({ preventScroll: true }); p.scrollIntoView({ block: 'nearest', behavior: UI.calm ? 'auto' : 'smooth' }); } else $(`[data-kedit="${CSS.escape(k)}"]`, el)?.focus(); });
   spTotBind(el);
   $('#spKWho', el).onclick = () => { SET.tab = 'staff'; SET.d = null; location.hash = 'set'; };
-  if (SP_KHL) { const r = $(`tr[data-kid="${SP_KHL}"]`, el); if (r) { r.scrollIntoView({ block: 'center', behavior: UI.calm ? 'auto' : 'smooth' }); r.querySelector('button')?.focus({ preventScroll: true }); } SP_KHL = ''; }
+  if (SP_KHL) { const r = $(`.kn-r[data-kid="${SP_KHL}"]`, el); if (r) { r.scrollIntoView({ block: 'center', behavior: UI.calm ? 'auto' : 'smooth' }); r.focus({ preventScroll: true }); } SP_KHL = ''; }
 };
+/* 교구 상태(보기용): 배송할 차례 · 학교에 있음 · 반납할 차례(반납 예정일이 됨) · 끝남 */
+const spKnS = c => !c.st?.kout ? 'todo' : c.st?.kin ? 'done' : SP.backDue(c) <= spToday() ? 'late' : 'out';
+const SP_KNL = { todo: '배송할 차례', out: '학교에 있음', late: '반납할 차례', done: '끝남' };
+const spKnCount = A => { const C = { todo: 0, out: 0, late: 0, done: 0 }; A.forEach(c => C[spKnS(c)]++); return C; };
+/* 모자란 교구: 처음 보유 수를 적은 교구만(반납 교구 = 보유 − 나가 있음, 소모품 = 보유 − 이미 보냄) 보낼 수보다 적으면 */
+const spKnShort = () => { const S = DB.sp.stock || {}; return spStockRows().map(r => { const own = S[r.n]; if (own == null || own === '') return null; const left = r.back ? +own - r.out : +own - r.gone; return { ...r, short: r.send - left }; }).filter(r => r && r.short > 0).sort((a, b) => b.short - a.short); };
+function spKnRow(c) {
+  const s = spKnS(c), K = SP.kitsOf(c), p = spProg(c), sd = SP.sendDue(c), bd = SP.backDue(c);
+  const d = s === 'todo' ? dday(sd) : dday(bd);
+  const due = s === 'todo' ? (d > 0 ? `배송 D-${d}` : d === 0 ? '오늘 배송' : `배송 ${-d}일 지남`) : s === 'out' ? (d > 0 ? `반납 D-${d}` : '오늘 반납') : s === 'late' ? (d === 0 ? '오늘 반납' : `반납 ${-d}일 지남`) : `반납 ${spMD(c.st.kin)}`;
+  const chips = K.map(k => `<span class="kn-ch ${k.back ? '' : 'use'}" title="${esc(k.n)}${k.back ? '' : ' (소모품)'}">${kmIco(k.n)}<b class="num">${k.q}</b></span>`).join('');
+  return `<article class="kn-r ${s} ${SP_KSEL === c.id ? 'kn-on' : ''} ${s === 'todo' && d < 0 ? 'over' : ''}" data-kid="${c.id}" tabindex="0" role="button" aria-pressed="${SP_KSEL === c.id}" aria-label="${esc(c.sch)} ${esc(p.n)} ${SP_KNL[s]} ${due} 자세히" style="--fc:${SP_PC[c.prog] || '#8E968F'}">
+   <span class="kn-av" aria-hidden="true">${esc((c.sch || '?').slice(0, 1))}</span>
+   <span class="kn-who"><b>${esc(c.sch)}</b><small>${esc(c.area || '')} · ${c.n}명</small></span>
+   <span class="kn-pg"><b>${esc(p.n)}</b><small>${spMD(c.start)} ~ ${spMD(c.end)}${c.topic ? ` · ${esc(c.topic)}` : ''}</small></span>
+   <span class="kn-chs">${chips || '<em class="kn-none">교구 없음</em>'}</span>
+   <span class="kn-st"><em class="kn-pill ${s}">${SP_KNL[s]}</em><b class="kn-due ${s} ${s === 'todo' && d < 0 ? 'late' : ''}">${due}</b></span></article>`;
+}
+/* 오른쪽 자세히: 보낼 · 돌려받을 교구, 예정일, 처리 단추, 교구 고치기(이 칸 안에서 펼침) */
+function spKnPanel(c) {
+  const s = spKnS(c), K = SP.kitsOf(c), p = spProg(c), sd = SP.sendDue(c), bd = SP.backDue(c), B = K.filter(k => k.back), U = K.filter(k => !k.back), k0 = c.kit || {};
+  const it = k => `<div class="kn-it"><span class="kn-ic">${kmIco(k.n)}</span><span class="kn-in"><b>${esc(k.n)}</b><small>${k.back ? '반납 교구' : '소모품 · 돌려받지 않음'}${SP_SHARED[k.n] ? ' · 공용' : ''}</small></span><b class="kn-iq num">${k.q}<small>개</small></b></div>`;
+  const head = s === 'todo' ? '보낼 교구' : s === 'done' ? '보낸 교구' : '학교에 있는 교구';
+  const dates = `<dl class="kn-dt"><div><dt>배송</dt><dd class="num">${c.st?.kout ? `${spMD(c.st.kout)} 보냄${k0.who ? ` · ${esc(k0.who)}` : ''}` : `${spMD(sd)} 예정 · ${spDd(sd)}`}</dd></div><div><dt>반납</dt><dd class="num">${c.st?.kin ? `${spMD(c.st.kin)} 돌아옴` : `${spMD(bd)} 예정${c.st?.kout ? ' · ' + spDd(bd) : ''}`}</dd></div></dl>`;
+  const tags = [k0.items ? '수량 고침' : '', k0.sendAt || k0.backAt ? '날짜 직접 정함' : '', k0.vendor ? '업체가 바로 배송' : ''].filter(Boolean);
+  const act = s === 'todo' ? `<button type="button" class="btn p" data-kk="kout" data-id="${c.id}">배송 완료</button>` : s === 'out' || s === 'late' ? `<button type="button" class="btn p" data-kk="kin" data-id="${c.id}">반납 완료</button>` : '';
+  return `<aside class="kn-p" id="spKnX" aria-labelledby="spKnXT" style="--fc:${SP_PC[c.prog] || '#8E968F'}">
+   <header><span class="kn-av" aria-hidden="true">${esc((c.sch || '?').slice(0, 1))}</span><div><b id="spKnXT">${esc(c.sch)}</b><em class="kn-pill ${s}">${SP_KNL[s]}</em></div><button type="button" class="btn sm" id="spKnXClose">닫기</button></header>
+   <div class="kn-pp"><b>${esc(p.n)}${c.topic ? ` · ${esc(c.topic)}` : ''}</b><small>${esc(c.area || '')} · ${c.n}명 · ${spMD(c.start)} ~ ${spMD(c.end)}</small></div>
+   ${SP_KED === c.id ? spKitEditor(c) : `<h3>${head}</h3><div class="kn-pi">${(s === 'done' ? B : K).map(it).join('') || '<p class="kn-pe">교구가 없어요</p>'}</div>
+   ${s === 'done' && U.length ? `<p class="kn-pu">다 쓴 소모품 ${U.map(k => `${esc(k.n)} ${k.q}개`).join(', ')}</p>` : ''}
+   ${dates}${tags.length || k0.memo ? `<p class="kn-tags">${tags.map(t => `<span class="pill data">${t}</span>`).join('')}${k0.memo ? `<span class="kn-memo">${esc(k0.memo)}</span>` : ''}</p>` : ''}`}
+   ${SP_KED === c.id ? '' : `<footer><button type="button" class="btn ghost" data-ke="${c.id}">${ic('edit')}교구 고치기</button><span class="sp"></span>${act}</footer>`}</aside>`;
+}
 /* ───────── 전체 교구(재고) — 처음 보유 수를 적어 두면 보낼 · 나가 있는 · 남은 수를 자동으로 셈 (사용자 요청 12-17) ─────────
    DB.sp.stock = { 교구 이름: 처음 보유 수 }. 반납 교구: 창고에 남은 = 보유 − 학교에 나가 있는, 보낸 뒤 남는 = 남은 − 보낼.
    소모품: 창고에 남은 = 보유 − 이미 보낸(반납 완료 포함, 돌아오지 않음), 보낸 뒤 남는 = 남은 − 보낼. 공용 교구는 프로그램을 합쳐서 셈 */
-let SP_KV = 'ship', SP_STK = null;   /* 교구 관리 보기(배송 · 반납 / 전체 교구), 저장 전에 고친 보유 수 */
-const spKvSeg = () => `<div class="seg sp-kv" role="tablist" aria-label="교구 관리 보기">${[['ship', '배송 · 반납'], ['stock', '전체 교구'], ['set', '교구 짝']].map(([k, l]) => `<button type="button" role="tab" class="seg-b" data-kv="${k}" aria-selected="${SP_KV === k}">${l}</button>`).join('')}</div>`;
+let SP_KV = 'ship', SP_STK = null, SP_KSF = 'all';   /* 교구 관리 보기(배송 · 반납 / 전체 교구), 저장 전에 고친 보유 수 */
+const spKvSeg = (nShip, nShort) => { if (nShip == null) { const A = DB.sp.cls.filter(c => SP.kitsOf(c).length || c.kit?.items), C = spKnCount(A); nShip = C.todo + C.late; nShort = spKnShort().length; }
+  return `<div class="kn-hd"><span class="sp"></span><div class="kn-tabs" role="tablist" aria-label="교구 관리 보기">${[['ship', '배송 · 반납', nShip], ['stock', '재고', nShort], ['set', '교구 구성', 0]].map(([k, l, n]) => `<button type="button" role="tab" data-kv="${k}" aria-selected="${SP_KV === k}">${l}${n ? `<em class="num">${n}</em>` : ''}</button>`).join('')}</div></div>`; };
 function spStockRows() {
   const M = {}, add = (nm, back, pk) => { const r = M[nm] = M[nm] || { n: nm, back, P: new Set(), send: 0, out: 0, gone: 0 }; if (pk) r.P.add(pk); if (!back) r.back = false; return r; };
   SP.P.forEach(p => p.kits.filter(k => k.n !== '@topic').forEach(k => add(k.n, !!k.back, p.k)));
@@ -13620,19 +13829,6 @@ function spStockEditBind(el, r) {
 /* ───────── 전체 교구: 한눈에 보는 카드(추이 · 원형 두 개 · 주별 막대) + 교구 카드 (사용자 12-22 참고 이미지) ───────── */
 const spAddD = (d, k) => { const t = new Date(d + 'T00:00:00'); t.setDate(t.getDate() + k); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
 const spMon = d => { const t = new Date(d + 'T00:00:00'), w = (t.getDay() + 6) % 7; return spAddD(d, -w); };   /* 그 주 월요일 */
-/* 교구 그림(이름으로 고름) */
-const SP_KIC = {
-  robot: '<rect x="6" y="8" width="12" height="10" rx="2.5"/><path d="M12 8V5"/><circle cx="12" cy="4" r="1"/><circle cx="9.5" cy="12.5" r="1.1"/><circle cx="14.5" cy="12.5" r="1.1"/><path d="M4 12v3M20 12v3M9.5 18v2M14.5 18v2"/>',
-  board: '<rect x="4" y="6" width="16" height="12" rx="2"/><circle cx="9" cy="12" r="2"/><path d="M14 10h3M14 14h3M7 6V4M12 6V4M17 6V4"/>',
-  speaker: '<rect x="6" y="3.5" width="12" height="17" rx="3"/><circle cx="12" cy="14" r="3.2"/><circle cx="12" cy="7.5" r="1.2"/>',
-  router: '<rect x="3.5" y="12" width="17" height="6" rx="2"/><path d="M7 15h.01M10 15h.01M8 12V8M16 12V8M9.5 6.5a4 4 0 0 1 5 0"/>',
-  book: '<path d="M5 5.5A2 2 0 0 1 7 3.5h12v15H7a2 2 0 0 0-2 2z"/><path d="M5 20.5V5.5M9 8h6M9 11h4"/>',
-  mat: '<rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M3.5 12h17M12 5v14M8 8.5h.01M16 15.5h.01"/>',
-  block: '<path d="M4 10h16v9H4z"/><path d="M6 10V7.5h4V10M14 10V7.5h4V10"/>',
-  box: '<path d="M3.5 8 12 4l8.5 4v8L12 20l-8.5-4z"/><path d="M3.5 8 12 12l8.5-4M12 12v8"/>'
-};
-const spKicOf = n => /프라임|AIoT|마스터|로봇|큐로/i.test(n) ? 'robot' : /코드위즈|오즈|보드|위즈/.test(n) ? 'board' : /스피커/.test(n) ? 'speaker' : /라우터|공유기/.test(n) ? 'router' : /교재|편$|책|E-?Book/i.test(n) ? 'book' : /맵|매트/.test(n) ? 'mat' : /브릭|블록/.test(n) ? 'block' : 'box';
-const spKic = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${SP_KIC[spKicOf(n)]}</svg>`;
 /* 원형 그래프(SVG). S = [[이름, 값, 색]] */
 function spDonutSvg(S, mid, sub) {
   const T = S.reduce((a, s) => a + s[1], 0) || 1, R = 15.9155; let o = 25;
@@ -13640,55 +13836,24 @@ function spDonutSvg(S, mid, sub) {
    ${S.filter(s => s[1] > 0).map(s => { const p = s[1] / T * 100, d = `<circle cx="21" cy="21" r="${R}" fill="none" stroke="${s[2]}" stroke-width="6" stroke-dasharray="${Math.max(0, p - .6)} ${100 - Math.max(0, p - .6)}" stroke-dashoffset="${o}" pathLength="100"/>`; o -= p; return d; }).join('')}
    <text x="21" y="21" text-anchor="middle" class="m">${esc(mid)}</text><text x="21" y="26.5" text-anchor="middle" class="s">${esc(sub)}</text></svg>`;
 }
-function spKitDash(all, calc) {
-  const t = spToday(), w0 = spMon(t), back = all.filter(r => r.back);
-  const ev = DB.sp.cls.map(c => { const K = SP.kitsOf(c); return { c, out: K.filter(k => k.back).reduce((a, k) => a + k.q, 0), all: K.reduce((a, k) => a + k.q, 0), s: c.st?.kout || SP.sendDue(c), b: c.st?.kin || SP.backDue(c) }; }).filter(x => x.all);
-  /* 주별 학교에 나가 있는 반납 교구(그 주 수요일 기준), 8주 전 ~ 5주 뒤 */
-  const W = Array.from({ length: 14 }, (_, i) => spAddD(w0, (i - 8) * 7));
-  const outAt = d => ev.reduce((a, x) => a + (x.s <= d && d < x.b ? x.out : 0), 0);
-  const P = W.map(w => outAt(spAddD(w, 2))), now = outAt(t), mx = Math.max(4, ...P);
-  const X = i => 10 + i * (580 / (W.length - 1)), Y = v => 100 - v / mx * 84;
-  const line = P.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join(' ');
-  const ti = 10 + ((new Date(t) - new Date(W[0])) / 864e5 - 2) / 7 * (580 / (W.length - 1));
-  const nextSend = ev.filter(x => !x.c.st?.kout && x.s >= t && x.s < spAddD(w0, 14)).reduce((a, x) => a + x.all, 0);
-  const backDue = ev.filter(x => x.c.st?.kout && !x.c.st?.kin).reduce((a, x) => a + x.out, 0);
-  /* 원형 1: 반납 교구 상태(보유를 적은 교구만) */
-  const has = back.filter(r => calc(r).has), sum = f => has.reduce((a, r) => a + f(r), 0);
-  const store = sum(r => Math.max(0, calc(r).after)), sendQ = back.reduce((a, r) => a + r.send, 0), outQ = back.reduce((a, r) => a + r.out, 0), short = all.filter(r => { const x = calc(r); return x.has && x.after < 0; });
-  const D1 = [['창고에 남음', store, '#1E7A4C'], ['보낼 예정', sendQ, '#C9B48A'], ['학교에 나가 있음', outQ, '#4A4F5E']];
-  /* 원형 2: 프로그램별로 쓰는 교구(보낼 + 나가 있는, 모든 교구) */
-  const D2 = SP.P.map(p => [p.n, DB.sp.cls.filter(c => c.prog === p.k && !c.st?.kin).reduce((a, c) => a + SP.kitsOf(c).reduce((q, k) => q + (c.st?.kout && !k.back ? 0 : k.q), 0), 0), SP_PC[p.k]]).filter(d => d[1]).sort((a, b) => b[1] - a[1]);
-  /* 주별 배송 · 반납 예정(이번 주부터 6주) */
-  const B = Array.from({ length: 6 }, (_, i) => { const a = spAddD(w0, i * 7), z = spAddD(a, 7);
-    return { a, s: ev.filter(x => !x.c.st?.kout && x.s >= a && x.s < z).reduce((q, x) => q + x.all, 0), r: ev.filter(x => !x.c.st?.kin && x.b >= a && x.b < z).reduce((q, x) => q + x.out, 0) }; });
-  const bm = Math.max(4, ...B.map(b => Math.max(b.s, b.r)));
-  const haveQ = sum(r => calc(r).have), useP = haveQ ? Math.min(100, Math.round((outQ + sendQ) / haveQ * 100)) : 0;
-  const lg = D => `<ul class="sp-dlg">${D.slice(0, 5).map(d => `<li><i style="background:${d[2]}"></i><span>${esc(d[0])}</span><b class="num">${n(d[1])}</b></li>`).join('')}${D.length > 5 ? `<li class="more">외 ${D.length - 5}개 프로그램</li>` : ''}</ul>`;
-  return `<div class="sp-kdash">
-   <section class="card sp-kd-trend"><div class="sp-kd-tc"><h2>학교에 나가 있는 교구</h2>
-     <svg viewBox="0 0 600 112" class="sp-kd-ln" role="img" aria-label="주별 학교에 나가 있는 반납 교구 수, 지금 ${now}개"><defs><linearGradient id="spKdG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E7A4C" stop-opacity=".28"/><stop offset="1" stop-color="#1E7A4C" stop-opacity="0"/></linearGradient></defs>
-      <path d="${line} L${X(W.length - 1)} 104 L${X(0)} 104Z" fill="url(#spKdG)"/>${P.map((v, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="2.6" class="pt ${W[i] > t ? 'fu' : ''}"><title>${spMD(W[i])} 주 ${v}개</title></circle>`).join('')}<path d="${line}" class="ln" pathLength="1"/>
-      <line x1="${ti.toFixed(1)}" x2="${ti.toFixed(1)}" y1="10" y2="104" class="now"/><text x="${ti.toFixed(1)}" y="7" text-anchor="middle" class="nt">오늘</text></svg>
-     <div class="sp-kd-ax"><span>${spMD(W[0])}</span><span>${spMD(W[W.length - 1])}</span></div></div>
-    <ul class="sp-kd-tx"><li><small>지금 학교에 나가 있는</small><b class="num">${n(now)}<em>개</em></b></li><li><small>2주 안에 보낼 교구</small><b class="num">${n(nextSend)}<em>개</em></b></li><li><small>돌아올 교구</small><b class="num">${n(backDue)}<em>개</em></b></li>
-     <li class="${short.length ? 'bad' : ''}"><small>부족 예상</small><b class="num">${short.length}<em>종</em></b>${short.length ? `<span>${esc(short.slice(0, 2).map(r => r.n).join(' · '))}</span>` : ''}</li></ul></section>
-   <section class="card sp-kd-dn"><h2>반납 교구 상태</h2><div class="sp-kd-dw">${spDonutSvg(D1, n(store + sendQ + outQ), '개')}${lg(D1)}</div>${has.length < back.length ? `<p class="sp-kd-note">보유를 적은 교구 ${has.length}/${back.length}종만 「창고에 남음」에 들어가요</p>` : ''}</section>
-   <section class="card sp-kd-dn"><h2>프로그램별로 쓰는 교구</h2><div class="sp-kd-dw">${spDonutSvg(D2.length ? D2 : [['없음', 0, '#ccc']], n(D2.reduce((a, d) => a + d[1], 0)), '개')}${lg(D2)}</div></section>
-   <section class="card sp-kd-bar"><div class="sp-kd-use"><h2>보유 대비 쓰는 교구</h2><div class="sp-kd-sl" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${useP}" aria-label="보유 대비 쓰는 교구 ${useP}%"><i style="width:${useP}%"></i><b style="left:${useP}%"></b></div>
-     <p><b class="num">${useP}%</b> · 보유 ${n(haveQ)}개 중 ${n(outQ + sendQ)}개가 학교에 있거나 나갈 예정</p></div>
-    <div class="sp-kd-bars" role="img" aria-label="주별 배송 · 반납 예정 수량">${B.map(b => `<div class="col"><div class="bb"><i class="s" style="height:${b.s / bm * 100}%" title="배송 ${b.s}"></i><i class="r" style="height:${b.r / bm * 100}%" title="반납 ${b.r}"></i></div><span>${spMD(b.a)}</span></div>`).join('')}</div>
-    <ul class="sp-kd-blg"><li><i class="s"></i>배송 예정</li><li><i class="r"></i>반납 예정</li><li class="sub">주별 · 이번 주부터</li></ul></section>
-  </div>`;
-}
 function spStockView(el) {
   DB.sp.stock = DB.sp.stock || {}; const S0 = DB.sp.stock, S = SP_STK || S0;
-  const all = spStockRows(), L = all.filter(r => SP_KP === '전체' || r.P.includes(SP_KP));
+  const all = spStockRows(), L0 = all.filter(r => SP_KP === '전체' || r.P.includes(SP_KP));
   const calc = r => { const have = S[r.n], has = have !== undefined && have !== '' && have !== null, left = has ? +have - (r.back ? r.out : r.gone) : null; return { has, have: has ? +have : null, left, after: has ? left - r.send : null }; };
   const short = all.filter(r => { const x = calc(r); return x.has && x.after < 0; }), none = all.filter(r => !calc(r).has && (r.send || r.out));
+  const isShort = r => { const x = calc(r); return x.has && x.after < 0; }, L = L0.filter(r => SP_KSF === 'all' || (SP_KSF === 'back' ? r.back : SP_KSF === 'cons' ? !r.back : isShort(r)));
+  /* 재고 판(ANCHOR 모양): 반납 교구 기준 창고에 있음 · 학교에 있음 · 모자람 */
+  const BK = all.filter(r => r.back), BH = BK.filter(r => calc(r).has), own = BH.reduce((a, r) => a + calc(r).have, 0), left = BH.reduce((a, r) => a + Math.max(0, calc(r).left), 0), away = BK.reduce((a, r) => a + r.out, 0), lack = short.reduce((a, r) => a - calc(r).after, 0);
+  const base = Math.max(1, own, left + away), pt = v => { const x = v / base * 100; return x > 0 && x < 1 ? '1% 미만' : Math.round(x) + '%'; };
+  const sb = (k, t, v, art, em) => `<div class="kn-sb ${k}"><span><small>${t}</small><b class="num">${n(v)}<i>개</i></b><em>${em}</em></span>${art}<span class="kn-bar2" aria-hidden="true"><i style="width:${Math.min(100, v / base * 100).toFixed(1)}%"></i></span></div>`;
+  const late = DB.sp.cls.filter(c => (SP.kitsOf(c).length || c.kit?.items) && spKnS(c) === 'late').length;
+  const hero = `<section class="kn-hero" aria-label="재고 요약"><div class="kn-hh"><span><small>반납 교구 ${BK.length}종</small><b class="num">${n(own)}<i>개</i></b><em>${BK.length - BH.length ? `보유 수를 모르는 ${BK.length - BH.length}종은 뺀 수` : '센터가 가진 반납 교구 전체'}</em></span><span class="sp"></span>
+    ${late ? `<button type="button" class="btn kn-late" data-golate>반납할 차례 ${late}건 보기</button>` : ''}</div>
+    <div class="kn-sbs">${sb('own', '창고에 있음', left, KM_ART.own, `전체의 ${pt(left)}`)}${sb('away', '학교에 있음', away, KM_ART.away, `전체의 ${pt(away)}`)}${sb('lost', '모자람', lack, KM_ART.lost, short.length ? `${short.length}종 · 보낸 뒤 기준` : '모자란 교구 없음')}</div></section>`;
   const dirty = SP_STK ? Object.keys({ ...S0, ...SP_STK }).filter(k => String(S0[k] ?? '') !== String(SP_STK[k] ?? '')).length : 0;
   const grp = (t, d, R) => !R.length ? '' : `<section class="sp-stk2" aria-label="${t}"><div class="sp-stk2-h"><h2>${t}</h2><span class="sp-sub">${d}</span><span class="sp"></span><span class="sp-sub num">${R.length}종</span></div>
    <ul class="sp-kc-g">${R.map(r => { const x = calc(r), bad = x.has && x.after < 0, need = !x.has && (r.send || r.out);
-     return `<li class="sp-kc ${bad ? 'bad' : ''} ${SP_SE === r.n ? 'ed' : ''}"><div class="sp-kc-im">${spKic(r.n)}</div>
+     return `<li class="sp-kc ${bad ? 'bad' : ''} ${SP_SE === r.n ? 'ed' : ''}"><div class="sp-kc-im kn-ic">${kmIco(r.n)}</div>
       <div class="sp-kc-b"><div class="sp-kc-t"><b title="${esc(r.n)}">${esc(r.n)}</b>${SP_SHARED[r.n] ? '<em class="sp-shr">공용</em>' : ''}<button type="button" class="btn sm ghost sp-ke" data-se="${esc(r.n)}" aria-expanded="${SP_SE === r.n}" aria-label="${esc(r.n)} 고치기">${ic('edit')}</button></div>
        <span class="sp-pgs">${r.P.map(k => `<span style="--fc:${SP_PC[k]}">${esc(SP.PK[k].n)}</span>`).join('') || '<span class="sp-sub">쓰는 프로그램 없음</span>'}</span>
        <dl class="sp-kc-n"><div><dt>창고에 남은</dt><dd class="num">${x.has ? n(x.left) : '-'}</dd></div><div><dt>보낼</dt><dd class="num">${n(r.send)}</dd></div><div><dt>${r.back ? '나가 있는' : '이미 보낸'}</dt><dd class="num">${n(r.back ? r.out : r.gone)}</dd></div></dl>
@@ -13700,9 +13865,10 @@ function spStockView(el) {
        <div class="sp-ked-f"><button type="button" class="btn sm ghost sp-del" id="spSeDel">${ic('trash')}목록에서 지우기</button><span class="sp"></span><button type="button" class="btn sm ghost" id="spSeX">닫기</button><button type="button" class="btn sm p" id="spSeS">저장</button></div></div>` : ''}</li>`; }).join('')}</ul></section>`;
   const sortR = R => R.sort((a, b) => { const A = calc(a), B = calc(b); return ((B.has && B.after < 0) - (A.has && A.after < 0)) || (b.send + b.out) - (a.send + a.out) || a.n.localeCompare(b.n); });
   el.innerHTML = `<div class="sp-kit">
-   <div class="sp-krow1">${spKvSeg()}<span class="sp"></span><span class="sp-kwho">배송 담당 <b>${spKitWho() ? esc(spKitWho()) : '정하지 않음'}</b></span></div>
-   <div class="filters" role="group" aria-label="프로그램"><span class="lb">프로그램</span><div class="chips"><button type="button" class="chip" data-kp="전체" aria-pressed="${SP_KP === '전체'}">전체<span class="n">${all.length}</span></button>${SP.P.filter(p => p.kits.length).map(p => `<button type="button" class="chip sp-pchip" data-kp="${p.k}" aria-pressed="${SP_KP === p.k}" style="--fc:${SP_PC[p.k]}">${esc(p.n)}<span class="n">${all.filter(r => r.P.includes(p.k)).length}</span></button>`).join('')}</div></div>
-   ${spKitDash(all, calc)}
+   ${spKvSeg()}
+   ${hero}
+   <div class="kn-bar"><div class="seg kn-f" role="group" aria-label="교구 고르기">${[['all', '모두', L0.length], ['back', '반납 교구', L0.filter(r => r.back).length], ['cons', '소모품', L0.filter(r => !r.back).length], ['short', '모자란 것', L0.filter(isShort).length]].map(([k, l, c]) => `<button type="button" class="seg-b" data-sf="${k}" aria-pressed="${SP_KSF === k}">${l}<span class="num">${c}</span></button>`).join('')}</div>
+    <select class="kn-sel" id="spKsP" aria-label="프로그램으로 고르기"><option value="전체">모든 프로그램</option>${SP.P.filter(p => p.kits.length).map(p => `<option value="${p.k}" ${SP_KP === p.k ? 'selected' : ''}>${esc(p.n)}</option>`).join('')}</select></div>
    ${grp('반납 교구', '수업이 끝나면 돌아오는 교구 · 창고에 남은 = 처음 보유 − 학교에 나가 있는', sortR(L.filter(r => r.back)))}
    ${grp('소모품', '돌려받지 않는 교구 · 창고에 남은 = 처음 보유 − 이미 보낸', sortR(L.filter(r => !r.back)))}
    ${!L.length ? '<div class="card empty">해당하는 교구가 없어요</div>' : ''}
@@ -13710,7 +13876,9 @@ function spStockView(el) {
    <p class="sp-demo">공용 교구(여러 프로그램이 같이 쓰는 교구)는 프로그램을 합쳐서 셈해요. 보낼 교구 · 나가 있는 교구는 「배송 · 반납」 화면의 수업별 수량(고친 수량 포함)에서 자동으로 와요. 나중에 현황 센터 교구대장과 연결하면 보유 수를 거기서 받아요.</p>
    <div class="st-bar sp-stbar" ${dirty ? '' : 'hidden'}><span>바뀐 보유 수 ${dirty}개</span><button type="button" class="btn" id="spStkUndo">되돌리기</button><button type="button" class="btn p" id="spStkSave">저장</button></div></div>`;
   $$('[data-kv]', el).forEach(b => b.onclick = () => spKvGo(el, b.dataset.kv));
-  $$('[data-kp]', el).forEach(b => b.onclick = () => { SP_KP = b.dataset.kp; VIEWS.kits(el); $(`[data-kp="${SP_KP}"]`, el)?.focus(); });
+  $$('[data-sf]', el).forEach(b => b.onclick = () => { SP_KSF = b.dataset.sf; VIEWS.kits(el); $(`[data-sf="${SP_KSF}"]`, el)?.focus(); });
+  $('#spKsP', el).onchange = e => { SP_KP = e.target.value; VIEWS.kits(el); $('#spKsP', el)?.focus(); };
+  const gl = $('[data-golate]', el); if (gl) gl.onclick = () => { SP_KF = 'late'; SP_KSEL = ''; spKvGo(el, 'ship'); };
   $$('[data-stk]', el).forEach(i => i.onchange = () => { SP_STK = SP_STK || { ...S0 }; const v = i.value.trim(); if (v === '') delete SP_STK[i.dataset.stk]; else SP_STK[i.dataset.stk] = Math.max(0, Math.round(+v || 0));
     const k = i.dataset.stk; VIEWS.kits(el); $(`[data-stk="${CSS.escape(k)}"]`, el)?.focus(); });
   $$('[data-se]', el).forEach(b => b.onclick = () => { SP_SE = SP_SE === b.dataset.se ? '' : b.dataset.se; VIEWS.kits(el); ($('#spSeN', el) || $(`[data-se="${CSS.escape(b.dataset.se)}"]`, el))?.focus(); });
@@ -13747,7 +13915,7 @@ function spKitSetView(el) {
       ${p.topics?.length && !L.some(k => k.n === '@topic') ? `<button type="button" class="btn sm ghost" data-kat="${p.k}">주제 · 편 교구 넣기</button>` : ''}</div>
      <p class="sp-ksx">20명 수업이면 ${L.length ? L.map(k => `${k.n === '@topic' ? '주제 교구' : esc(k.n)} ${ex(k, 20)}`).join(' · ') : '교구 없음'}</p></section>`; };
   el.innerHTML = `<div class="sp-kit">
-   <div class="sp-krow1">${spKvSeg()}<span class="sp"></span><span class="sp-kwho">배송 담당 <b>${spKitWho() ? esc(spKitWho()) : '정하지 않음'}</b></span></div>
+   ${spKvSeg()}
    <p class="sp-ksi">프로그램마다 보내는 교구와 수량 규칙이에요. 여기서 바꾸면 앞으로 자동 계산되는 수량이 바뀌어요. <b>이미 배송한 수업은 그때 수량 그대로</b> 남아요. 같은 이름의 교구를 두 프로그램에 넣으면 공용 교구로 셈해요.</p>
    <datalist id="spKsNames">${all.map(x => `<option value="${esc(x)}">`).join('')}</datalist>
    <div class="sp-ksg">${SP.P.map(card).join('')}</div>
@@ -13827,7 +13995,7 @@ setBody = function () {
   return h.replace(/(<div class="st-add">)/, `${row('교구 배송 담당자', '교구를 보내는 사람 한 명이에요. 새싹 매니저 배송 알림과 현황 센터 교구대장에 이 이름이 떠요', box, 'sp-setkit')}${row('담당자 색', '수업 단계를 누르면 누른 사람의 색과 이름이 단계에 남아요. 시트에서 온 단계 · 서류가 다 들어와 끝난 단계는 회색이에요', pc, 'sp-setpc')}$1`);
 };
 /* 수업 자세히에서 교구 단계를 누르면: 교구 관리의 그 수업 줄로 */
-function spToKit(c) { SP_KT = !c.st?.kout ? 'prep' : !c.st?.kin ? 'out' : 'done'; SP_KP = '전체'; SP_KHL = c.id; if (location.hash.slice(1) === 'kits') refresh(); else location.hash = 'kits'; }
+function spToKit(c) { SP_KV = 'ship'; SP_KF = 'all'; SP_KQ = ''; SP_KP = '전체'; SP_KSEL = c.id; SP_KHL = c.id; if (location.hash.slice(1) === 'kits') refresh(); else location.hash = 'kits'; }
 
 /* ───────── 실적 (사용자 요청 12-18: 보기 쉽게, 현황 요약보다 자세히) ─────────
    ① 기수 · 권역 고르기 ② 큰 숫자 4개(목표 달성률 · 교육 인원 · 목표 외 · 운영 완료) ③ 월별 교육 인원(프로그램별 쌓은 막대) + 운영 단계 현황
@@ -13962,6 +14130,17 @@ function spRadar(V) {   /* V = [{p, v}] 프로그램 순서 */
         <text x="${lx.toFixed(1)}" y="${(ly - 2).toFixed(1)}" text-anchor="${anc}" class="lb" style="--fc:${SP_PC[x.p.k]}">${esc(x.p.n)}</text><text x="${lx.toFixed(1)}" y="${(ly + 13).toFixed(1)}" text-anchor="${anc}" class="val">${n(x.v)}명</text></g>`; }).join('')}
   </svg>`;
 }
+/* 프로그램 그림에 쓰는 선 그림 모음 */
+const SP_KIC = {
+  robot: '<rect x="6" y="8" width="12" height="10" rx="2.5"/><path d="M12 8V5"/><circle cx="12" cy="4" r="1"/><circle cx="9.5" cy="12.5" r="1.1"/><circle cx="14.5" cy="12.5" r="1.1"/><path d="M4 12v3M20 12v3M9.5 18v2M14.5 18v2"/>',
+  board: '<rect x="4" y="6" width="16" height="12" rx="2"/><circle cx="9" cy="12" r="2"/><path d="M14 10h3M14 14h3M7 6V4M12 6V4M17 6V4"/>',
+  speaker: '<rect x="6" y="3.5" width="12" height="17" rx="3"/><circle cx="12" cy="14" r="3.2"/><circle cx="12" cy="7.5" r="1.2"/>',
+  router: '<rect x="3.5" y="12" width="17" height="6" rx="2"/><path d="M7 15h.01M10 15h.01M8 12V8M16 12V8M9.5 6.5a4 4 0 0 1 5 0"/>',
+  book: '<path d="M5 5.5A2 2 0 0 1 7 3.5h12v15H7a2 2 0 0 0-2 2z"/><path d="M5 20.5V5.5M9 8h6M9 11h4"/>',
+  mat: '<rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M3.5 12h17M12 5v14M8 8.5h.01M16 15.5h.01"/>',
+  block: '<path d="M4 10h16v9H4z"/><path d="M6 10V7.5h4V10M14 10V7.5h4V10"/>',
+  box: '<path d="M3.5 8 12 4l8.5 4v8L12 20l-8.5-4z"/><path d="M3.5 8 12 12l8.5-4M12 12v8"/>'
+};
 /* 프로그램 그림(실적 카드) */
 const SP_PGIC = { aesop: 'book', jys: 'robot', atlas: 'mat', davinci: 'board', alphago: 'chip', newton: 'block', marco: 'globe' };
 const spPgIc = k => { const t = SP_PGIC[k] || 'box'; return t === 'chip' ? '<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg>'
