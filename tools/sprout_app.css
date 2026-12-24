@@ -1301,3 +1301,21 @@ input.sp-ksn{width:100%;min-width:0;box-sizing:border-box}
 @media (max-width:1240px){.pf3 .sp-kd-dw{grid-template-columns:116px minmax(0,1fr);gap:18px}.pf3 .sp-dn{width:116px;height:116px}.pf3 .pf3-dn{padding:20px}}
 @media (max-width:760px){.pf3 .sp-kd-dw{grid-template-columns:96px minmax(0,1fr);gap:14px}.pf3 .sp-dn{width:96px;height:96px}.pf3 .sp-dlg li{font-size:13.5px}}
 @media (min-width:761px) and (max-width:1240px){.pf3 .sp-kd-dw{grid-template-columns:minmax(0,1fr);justify-items:center;gap:16px}.pf3 .sp-kd-dw .sp-dlg{width:100%}.pf3 .sp-dn{width:132px;height:132px}}
+/* 실적 덜 피곤하게(12-24): 한눈에 볼 숫자만 남기고 나머지는 「자세히 보기」·마우스 올림으로 */
+.pf3 .sp-pf-dn2 .sp-dlg li{grid-template-columns:10px minmax(0,1fr) auto}
+.pf3 .sp-dlg b{font-size:15px;color:var(--pk)}
+.pf3-it{align-items:center;grid-template-columns:64px minmax(0,1fr);padding:16px 18px}
+.pf3-ill{width:64px;height:64px;border-radius:16px}.pf3-ill svg{width:34px;height:34px}
+.pf3-ib{gap:6px}.pf3-ib header b{font-size:16px}
+.pf3-num b{font-size:24px}
+.pf3-more{display:grid}
+.pf3-more>summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;padding:16px 52px 16px 22px;position:relative;background:#fff;border-radius:20px;box-shadow:0 1px 2px rgba(60,48,34,.05),0 8px 20px rgba(60,48,34,.06);transition:box-shadow .2s}
+.pf3-more>summary::-webkit-details-marker{display:none}
+.pf3-more>summary::after{content:"";position:absolute;right:24px;top:50%;width:9px;height:9px;margin-top:-7px;border-right:2px solid var(--pm);border-bottom:2px solid var(--pm);transform:rotate(45deg);transition:transform .22s cubic-bezier(.23,1,.32,1)}
+.pf3-more[open]>summary::after{transform:rotate(-135deg);margin-top:-2px}
+@media (hover:hover){.pf3-more>summary:hover{box-shadow:0 1px 2px rgba(60,48,34,.05),0 12px 26px rgba(60,48,34,.1)}}
+.pf3-more>summary:focus-visible{outline:2px solid var(--pk);outline-offset:3px}
+.pf3-mt{font-size:15.5px;font-weight:800;color:var(--pk)}.pf3-ms{font-size:13px;color:var(--pm)}
+.pf3-mb{display:grid;gap:18px;margin-top:18px}
+.pf3-more[open] .pf3-mb{animation:spFade .25s ease both}
+@media (prefers-reduced-motion:reduce){.pf3-more>summary::after{transition:none}.pf3-more[open] .pf3-mb{animation:none}}
