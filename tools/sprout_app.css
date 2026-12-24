@@ -1218,3 +1218,86 @@ input.sp-ksn{width:100%;min-width:0;box-sizing:border-box}
 .rq-t td.sp-rq-in{font-size:17px;font-weight:600;color:var(--text);white-space:nowrap}
 .rq-t td.sp-rq-in.none{color:#62657A;font-weight:500}
 .sp-knote{display:block;margin:14px 2px 0;font-size:13.5px;line-height:1.5;color:#5F6270}
+
+/* ───────── 실적 — 참고 이미지 톤 (12-24): 모래빛 판 위 흰 카드, 산호 · 모래 · 숯 · 회갈색 ───────── */
+.sp-perf.pf3{--pc1:#E2574C;--pc1i:#B23F31;--pc2:#CDB892;--pc3:#57524D;--pc4:#A39689;--pt:#F2ECE3;--ptr:#EEE8E0;--pk:#2C2A28;--pm:#6C665D;
+ background:#EDE6DB;border-radius:30px;padding:20px;gap:18px}
+.pf3 .card{margin:0;border:0;border-radius:24px;box-shadow:0 1px 2px rgba(60,48,34,.05),0 10px 26px rgba(60,48,34,.08)}
+.pf3 .card-h h2,.pf3 .sp-kd-dn h2{color:var(--pk);font-size:16px;font-weight:800}
+.pf3 .sp-sub{color:var(--pm)}
+/* 추이 카드 */
+.pf3 .sp-pf-hero{grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:30px;padding:26px 28px;margin:0}
+.pf3 .sp-pf-ln .l1{stroke:var(--pc1);stroke-width:3}
+.pf3 .sp-pf-ln .l2{stroke:var(--pc2)}
+.pf3 .sp-pf-ln .pt circle{fill:#fff;stroke:var(--pc1);stroke-width:2.4}
+.pf3 .sp-pf-ln .pt text{fill:#3A3633}
+.pf3 .sp-pf-ax{color:var(--pm)}
+.pf3 .sp-pf-lg{color:var(--pm)}.pf3 .sp-pf-lg i{background:var(--pc1)}.pf3 .sp-pf-lg i.b{background:repeating-linear-gradient(90deg,var(--pc2) 0 4px,transparent 4px 7px)}
+.pf3-sum{display:flex;flex-direction:column;justify-content:center;gap:6px;padding-left:30px;border-left:1px solid #EFEAE3;min-width:0}
+.pf3-lb{font-size:14px;font-weight:700;color:var(--pm)}
+.pf3-big{font-size:54px;font-weight:800;letter-spacing:-.035em;line-height:1;color:var(--pk)}.pf3-big em{font-style:normal;font-size:20px;margin-left:5px;color:var(--pm);font-weight:700;letter-spacing:0}
+.pf3-sub{margin:2px 0 12px;font-size:14px;color:var(--pm)}
+.pf3-goal,.pf3-use{display:grid;gap:8px}
+.pf3-gh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px;font-weight:700;color:#4B453E}.pf3-gh b{font-size:21px;font-weight:800;color:var(--pc1i)}
+.pf3 .pf3-sl{margin:4px 0;height:8px;background:var(--ptr)}.pf3 .pf3-sl i,.pf3 .pf3-sl b{background:var(--pc1)}
+.pf3 .pf3-sl.g i,.pf3 .pf3-sl.g b{background:var(--pc3)}
+.pf3-goal small,.pf3-use small{font-size:13px;color:var(--pm)}.pf3-goal small b{color:var(--pk)}
+.pf3-kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0 0}
+.pf3-kv div{background:#F7F3EE;border-radius:16px;padding:12px 14px;min-width:0}
+.pf3-kv dt{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--pm);white-space:nowrap}.pf3-kv dd{margin:4px 0 0;font-size:22px;font-weight:800;color:var(--pk)}
+.pf3 i.c,.pf3 i.g{flex:none;width:8px;height:8px;border-radius:50%}.pf3 i.c{background:var(--pc1)}.pf3 i.g{background:var(--pc4)}
+/* 원형 두 장 */
+.pf3 .pf3-two{gap:18px;margin:0}
+.pf3 .pf3-dn{padding:22px 26px}
+.pf3 .sp-kd-dw{grid-template-columns:150px minmax(0,1fr);gap:30px}
+.pf3 .sp-dn{width:150px;height:150px}.pf3 .sp-dn circle{stroke-width:8}.pf3 .sp-dn circle:first-child{stroke:#F1ECE5}
+.pf3 .sp-dn .m{fill:var(--pk)}.pf3 .sp-dn .s{fill:var(--pm)}
+.pf3 .sp-dlg{gap:10px}.pf3 .sp-dlg li{font-size:14px}.pf3 .sp-dlg span{color:#4B453E}.pf3 .sp-dlg small{color:var(--pm)}
+/* 운영 단계: 왼쪽 막대 손잡이 · 오른쪽 막대그래프 */
+.pf3-stage{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.4fr);gap:40px;padding:24px 28px;align-items:center}
+.pf3-stl{display:grid;gap:20px;min-width:0}.pf3-stl .card-h{margin:0}
+.pf3 .pf3-bars{height:210px;gap:16px}
+.pf3 .pf3-bars .bb{background:transparent;border-radius:0}
+.pf3 .pf3-bars .bb i{width:52%;max-width:46px;background:var(--pc4);border-radius:10px 10px 4px 4px}
+.pf3 .pf3-bars .col:nth-child(5) .bb i{background:var(--pc1)}
+.pf3 .pf3-bars .col>b{color:#3A3633}.pf3 .pf3-bars span{color:var(--pm)}
+/* 프로그램별 교육 인원(다각형) */
+.pf3 .sp-rd .ring{stroke:#EBE5DD}.pf3 .sp-rd .ring.out{stroke:#E0D8CD;fill:#FBF9F6}.pf3 .sp-rd .ax{stroke:#EBE5DD}
+.pf3 .sp-rd .area{fill:rgba(226,87,76,.15);stroke:var(--pc1)}
+.pf3 .sp-rd .vx circle{stroke:var(--pc1)}.pf3 .sp-rd .vx.on circle,.pf3 .sp-rd .vx:focus-visible circle{fill:var(--pc1)}
+.pf3 .sp-rd .lb{fill:#3A3633}.pf3 .sp-rd .val,.pf3 .sp-rd .tick{fill:var(--pm)}
+.pf3 .sp-rdl .nm i{background:var(--pc4)}.pf3 .sp-rdl li:first-child .nm i{background:var(--pc1)}
+.pf3 .sp-rdb{background:#F1ECE5}.pf3 .sp-rdb i{background:var(--pc4)}.pf3 .sp-rdl li:first-child .sp-rdb i{background:var(--pc1)}
+.pf3 .sp-rdl li.hi{background:#F7F1EA}.pf3 .sp-rdl b small,.pf3 .sp-rdl li>small{color:var(--pm)}
+/* 프로그램 카드: 왼쪽 그림 칸 + 글 두 줄 + 점 두 개 */
+.pf3-items{display:grid;gap:12px}
+.pf3-ih{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;padding:6px 4px 0}.pf3-ih h2{margin:0;font-size:18px;font-weight:800;color:var(--pk)}
+.pf3-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.pf3-it{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;align-items:start;background:#fff;border-radius:22px;padding:16px;box-shadow:0 1px 2px rgba(60,48,34,.05),0 10px 24px rgba(60,48,34,.07);transition:transform .2s cubic-bezier(.23,1,.32,1),box-shadow .2s}
+@media (hover:hover){.pf3-it:hover{transform:translateY(-2px);box-shadow:0 1px 2px rgba(60,48,34,.05),0 16px 30px rgba(60,48,34,.11)}}
+.pf3-ill{width:76px;height:76px;border-radius:16px;background:var(--pt);display:grid;place-items:center}
+.pf3-ill svg{width:40px;height:40px;fill:none;stroke:#867A70;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pf3-it.sum{background:#FBF5EE}.pf3-it.sum .pf3-ill{background:#F7DFDA}.pf3-it.sum .pf3-ill svg{stroke:var(--pc1i)}
+.pf3-ib{min-width:0;display:grid;gap:5px}
+.pf3-ib header{display:flex;align-items:center;gap:6px;min-width:0}.pf3-ib header b{font-size:16.5px;font-weight:800;color:var(--pk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf3-tag{flex:none;font-size:11.5px;font-weight:700;color:#5E5348;background:var(--pt);border-radius:999px;padding:2px 8px;white-space:nowrap}
+.pf3-ib .fl{font-size:12.5px;color:var(--pm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf3-num{display:flex;align-items:baseline;gap:5px;margin-top:2px;min-width:0}.pf3-num b{font-size:25px;font-weight:800;color:var(--pk);letter-spacing:-.02em}.pf3-num span{font-size:12.5px;color:var(--pm);white-space:nowrap}.pf3-num em{margin-left:auto;font-style:normal;font-size:14px;font-weight:800;color:var(--pc1i)}
+.pf3 .pf3-pb{height:6px;background:#F1ECE5}.pf3 .pf3-pb i{background:var(--pc1)}.pf3 .pf3-pb i.o{background:#EBA39B;opacity:1}
+.pf3-dots{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:3px;font-size:12.5px;color:var(--pm)}
+.pf3-dots li{display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.pf3-dots b{color:var(--pk);font-weight:700}
+/* 권역 × 프로그램 */
+.pf3 .sp-pf-hm th{color:#4B453E}.pf3 .sp-pf-hm td.sum{background:var(--pt);color:var(--pk)}.pf3 .sp-pf-hm tr.on th{color:var(--pc1i)}
+.pf3 .sp-demo{color:#5A534B}
+/* 움직임: 카드 판 하나씩만, 프로그램 카드는 짧게 이어서 */
+.sp-perf.pf3.anim .pf3-it{animation:spFade .3s ease both;animation-delay:calc(.18s + var(--n,0) * 30ms)}
+.pf3-grid>.pf3-it:nth-child(2){--n:1}.pf3-grid>.pf3-it:nth-child(3){--n:2}.pf3-grid>.pf3-it:nth-child(4){--n:3}.pf3-grid>.pf3-it:nth-child(n+5){--n:4}
+@media (max-width:1240px){.pf3-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1180px){.pf3 .sp-pf-hero{grid-template-columns:minmax(0,1fr)}.pf3-sum{padding:18px 0 0;border-left:0;border-top:1px solid #EFEAE3}.pf3-stage{grid-template-columns:minmax(0,1fr);gap:24px}}
+@media (max-width:760px){.sp-perf.pf3{padding:12px;border-radius:22px;gap:14px}.pf3-grid{grid-template-columns:minmax(0,1fr)}.pf3-big{font-size:42px}.pf3 .sp-kd-dw{grid-template-columns:112px minmax(0,1fr);gap:18px}.pf3 .sp-dn{width:112px;height:112px}.pf3 .sp-pf-hero,.pf3-stage{padding:20px}.pf3 .pf3-bars{gap:8px;height:180px}}
+@media (prefers-reduced-motion:reduce){.sp-perf.pf3.anim .pf3-it{animation:none}.pf3-it{transition:none}}
+.pf3-ib header b{flex:none;max-width:100%}
+.pf3-tag{min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:1240px){.pf3 .sp-kd-dw{grid-template-columns:116px minmax(0,1fr);gap:18px}.pf3 .sp-dn{width:116px;height:116px}.pf3 .pf3-dn{padding:20px}}
+@media (max-width:760px){.pf3 .sp-kd-dw{grid-template-columns:96px minmax(0,1fr);gap:14px}.pf3 .sp-dn{width:96px;height:96px}.pf3 .sp-dlg li{font-size:13.5px}}
+@media (min-width:761px) and (max-width:1240px){.pf3 .sp-kd-dw{grid-template-columns:minmax(0,1fr);justify-items:center;gap:16px}.pf3 .sp-kd-dw .sp-dlg{width:100%}.pf3 .sp-dn{width:132px;height:132px}}
