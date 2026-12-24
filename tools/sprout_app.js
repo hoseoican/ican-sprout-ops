@@ -1413,7 +1413,7 @@ VIEWS.kits = (el) => {
     <span class="sp"></span><span class="sp-kwho">배송 담당 <b>${who ? esc(who) : '정하지 않음'}</b><button type="button" class="btn sm ghost" id="spKWho">${who ? '바꾸기' : '설정에서 정하기'}</button></span></div>
    <div class="sp-krow">
     <section class="card"><div class="card-h"><h2>보낼 교구</h2><span class="sp"></span>${sendLate ? `<span class="pill bad">배송 예정일 됨 ${sendLate}건</span>` : `<span class="pill mute">${G.prep.length}개 수업</span>`}${foldAll('prep')}</div>${spKitSum('prep', G.prep, '보낼 교구가 없어요', ALL.filter(inTab.prep))}</section>
-    <section class="card"><div class="card-h"><h2>학교에 나가 있는 교구</h2><span class="sp"></span>${backLate ? `<span class="pill bad">반납 예정일 지남 ${backLate}건</span>` : `<span class="pill mute">${G.out.length}개 수업</span>`}${foldAll('out')}</div>${spKitSum('out', G.out, '나가 있는 교구가 없어요', ALL.filter(inTab.out))}<p class="sp-kd sp-knote">소모품은 「반납 완료」를 누르면 목록에서 정리돼요(돌려받지 않음).</p></section>
+    <section class="card"><div class="card-h"><h2>학교에 나가 있는 교구</h2><span class="sp"></span>${backLate ? `<span class="pill bad">반납 예정일 지남 ${backLate}건</span>` : `<span class="pill mute">${G.out.length}개 수업</span>`}${foldAll('out')}</div>${spKitSum('out', G.out, '나가 있는 교구가 없어요', ALL.filter(inTab.out))}<p class="sp-knote">소모품은 「반납 완료」를 누르면 목록에서 정리돼요(돌려받지 않음).</p></section>
    </div>
    <div class="sp-trow"><div class="seg sp-tabs" role="tablist" aria-label="교구 상태">${[['prep', '배송 준비'], ['out', '반납 대기'], ['done', '끝난 수업']].map(([k, l]) => `<button type="button" role="tab" class="seg-b" data-kt="${k}" aria-selected="${SP_KT === k}">${l}<span class="num">${G[k].length}</span></button>`).join('')}</div></div>
    ${R.length ? `<div class="tbl-wrap" tabindex="0" role="region" aria-label="교구 표"><table class="t sp-tb"><thead><tr><th>학교</th><th>프로그램</th><th>교육 기간</th><th>교구 · 수량</th><th>${SP_KT === 'out' ? '반납 예정' : SP_KT === 'done' ? '배송 · 반납' : '배송 예정'}</th><th>${SP_KT === 'done' ? '결과' : '처리'}</th></tr></thead><tbody>
@@ -1542,7 +1542,7 @@ function spKitDash(all, calc) {
   const bm = Math.max(4, ...B.map(b => Math.max(b.s, b.r)));
   const haveQ = sum(r => calc(r).have), useP = haveQ ? Math.min(100, Math.round((outQ + sendQ) / haveQ * 100)) : 0;
   const lg = D => `<ul class="sp-dlg">${D.slice(0, 5).map(d => `<li><i style="background:${d[2]}"></i><span>${esc(d[0])}</span><b class="num">${n(d[1])}</b></li>`).join('')}${D.length > 5 ? `<li class="more">외 ${D.length - 5}개 프로그램</li>` : ''}</ul>`;
-  return `<div class="sp-kd">
+  return `<div class="sp-kdash">
    <section class="card sp-kd-trend"><div class="sp-kd-tc"><h2>학교에 나가 있는 교구</h2>
      <svg viewBox="0 0 600 112" class="sp-kd-ln" role="img" aria-label="주별 학교에 나가 있는 반납 교구 수, 지금 ${now}개"><defs><linearGradient id="spKdG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E7A4C" stop-opacity=".28"/><stop offset="1" stop-color="#1E7A4C" stop-opacity="0"/></linearGradient></defs>
       <path d="${line} L${X(W.length - 1)} 104 L${X(0)} 104Z" fill="url(#spKdG)"/>${P.map((v, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="2.6" class="pt ${W[i] > t ? 'fu' : ''}"><title>${spMD(W[i])} 주 ${v}개</title></circle>`).join('')}<path d="${line}" class="ln" pathLength="1"/>
@@ -2205,3 +2205,6 @@ function spRpInst() {
 { const RD0 = rpDraw; rpDraw = a => { RD0(a); $$('#rpBody a[href="#cal"]').forEach(x => { x.href = '#ops'; x.textContent = '운영현황으로'; }); spRpInst(); $$('#rpBody .rq-tw').forEach(x => { x.tabIndex = 0; x.setAttribute('role', 'region'); x.setAttribute('aria-label', (x.closest('.rq')?.querySelector('h2')?.textContent || '표') + ' 표'); }); }; }   /* 디지털새싹은 수업 일정 메뉴 대신 운영현황 */
 /* 결과보고 프로그램 글자색: 흰 바탕에서 읽히게 진한 색으로(대비 4.5 이상) */
 RP_PAL.splice(0, RP_PAL.length, '#0E6134', '#2563C9', '#9A5B00', '#B03A2E', '#0A7A3E', '#3F6F0C', '#8B5A2B', '#1E3A8A', '#A82A68', '#5E6B00', '#0B7A44', '#A84E00', '#2367AE', '#A33E55', '#3A5948', '#7A5C00');
+
+/* 앵커 톤: 지금 화면 id를 body[data-rt]에 (현황 요약은 앵커 톤의 내용 규칙에서 빠짐 — 소외지역형과 같은 방식) */
+{ const DN0 = drawNav; drawNav = () => { const id = location.hash.slice(1) || 'dash'; document.body.dataset.rt = (ROUTES.find(x => x.id === id) || { id: 'dash' }).id; DN0(); }; }
