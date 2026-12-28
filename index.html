@@ -11183,7 +11183,7 @@ async function rpDoc(m){ const D=rpData(m), C=D.C, mm=+m.slice(5), dd=new Date()
   <table class="cv"><tr><td class="o">${esc(C.org)}</td><td class="t" rowspan="2">${esc(C.biz)}<br>${mm}월 운영 결과보고</td><td class="o">산학협력단<br>${esc(C.center)}</td></tr><tr><td class="o"></td><td class="d">${dd.getFullYear()}년 ${pad(dd.getMonth()+1)}월 ${pad(dd.getDate())}일</td></tr></table>
   <h2>1. 운영대상</h2><p class="b">❍ 운영대상 : ${mm}월 운영 현황 (${D.orgs}학교 ${D.rows.length}학급, ${n(D.cum)}차시, ${n(D.stu)}명)</p>
   <h2>2. 추진결과</h2><p class="b">❍ 운영 일정</p>
-  ${T(['순번','지역','학교명','수업 일자','프로그램','진행차시','학생 수','강사'],D.rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.rg)}</td><td>${esc(r.org)}</td><td>${rpDate(r.first)} ~ ${rpDate(r.last)}</td><td>${esc(r.prog)}</td><td>${r.cumSes}</td><td>${r.n}</td><td>${esc(r.inst)}</td></tr>`).join(''),`<tfoot><tr><td colspan="5">총 합계</td><td>${n(D.cum)}</td><td>${n(D.stu)}</td><td></td></tr></tfoot>`)}
+  ${T(['순번','지역','학교명','수업 일자','프로그램','진행차시','학생 수','주강사','보조강사'],D.rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.rg)}</td><td>${esc(r.org)}</td><td>${rpDate(r.first)} ~ ${rpDate(r.last)}</td><td>${esc(r.prog)}</td><td>${r.cumSes}</td><td>${r.n}</td><td>${esc(r.inst||'')}</td><td>${esc(r.asst||'')}</td></tr>`).join(''),`<tfoot><tr><td colspan="5">총 합계</td><td>${n(D.cum)}</td><td>${n(D.stu)}</td><td></td><td></td></tr></tfoot>`)}
   ${D.ev.length?`<p class="b">❍ 특강 · 행사</p>${T(['일자','행사명','장소'],D.ev.map(e=>`<tr><td>${md(e.date)}</td><td class="l">${esc(e.title)}</td><td class="l">${esc(e.place||'')}</td></tr>`).join(''))}`:''}
   <p class="b">❍ 목표 대비 성과 달성 현황</p>${T(['지표','목표','이번 달 실적','누적 실적','달성률(%)'],D.perf.map(x=>`<tr><td class="l">${x.l}</td><td class="r">${x.t===''||x.t==null?'-':n(x.t)+(x.u==='%'?'%':x.u)}</td><td class="r">${x.pctRow?x.cur+'%':n(x.cur)+x.u}</td><td class="r">${x.pctRow?x.cum+'%':n(x.cum)+x.u}</td><td class="r">${x.rate==null?'-':(x.rate*100).toFixed(1)}</td></tr>`).join(''))}
   <h2>3. 추진예산</h2><p class="b">❍ 예산소요내역 <span class="u">(단위: 원)</span></p>${T(['세목','구분','산출근거','금액(원)'],D.need.map(x=>`<tr><td>${esc(x.item)}</td><td class="l">${esc(x.sub)}</td><td class="l">${esc(x.basis)}</td><td class="r">${n(x.amt)}</td></tr>`).join(''),`<tfoot><tr><td colspan="3">합 계</td><td class="r">${n(D.needT)}</td></tr></tfoot>`)}
@@ -11204,7 +11204,7 @@ async function rpXlsx(m,btn){ const lab=btn.innerHTML; btn.disabled=true; btn.in
  try{ const EJ=await xlLoad(), wb=new EJ.Workbook(), mm=+m.slice(5), D=rpData(m), B={top:{style:'thin'},left:{style:'thin'},bottom:{style:'thin'},right:{style:'thin'}};
   const sh=(name,head,rows,w)=>{ const ws=wb.addWorksheet(name); ws.addRow([`${D.C.biz} ${mm}월 운영 결과보고 · ${name}`]).font={bold:true,size:13}; ws.addRow([]); const h=ws.addRow(head); h.eachCell(c=>{ c.font={bold:true}; c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE9EEF3'}}; c.border=B; c.alignment={horizontal:'center',vertical:'middle',wrapText:true}; }); rows.forEach(r=>{ const x=ws.addRow(r); x.eachCell({includeEmpty:true},c=>{ c.border=B; if(typeof c.value==='number') c.numFmt='#,##0'; }); }); (w||[]).forEach((v,i)=>ws.getColumn(i+1).width=v); return ws; };
   sh('운영대상',['항목','내용'],[['학교',D.orgs],['학급',D.rows.length],['누적 차시',D.cum],[`${mm}월 학생 수`,D.stu]],[16,40]);
-  sh('운영 일정',['순번','지역','학교명','수업 일자','프로그램','진행차시(누적)','학생 수','강사'],[...D.rows.map((r,i)=>[i+1,r.rg,r.org,`${rpDate(r.first)} ~ ${rpDate(r.last)}`,r.prog,r.cumSes,r.n,r.inst]),['총 합계','','','','',D.cum,D.stu,'']],[7,8,20,15,24,14,10,14]);
+  sh('운영 일정',['순번','지역','학교명','수업 일자','프로그램','진행차시(누적)','학생 수','주강사','보조강사'],[...D.rows.map((r,i)=>[i+1,r.rg,r.org,`${rpDate(r.first)} ~ ${rpDate(r.last)}`,r.prog,r.cumSes,r.n,r.inst||'',r.asst||'']),['총 합계','','','','',D.cum,D.stu,'','']],[7,8,20,15,24,14,10,14,14]);
   sh('성과 달성',['지표','목표','이번 달','누적','달성률(%)'],D.perf.map(x=>[x.l,x.t===''?'':x.t,x.cur,x.cum,x.rate==null?'':+(x.rate*100).toFixed(1)]),[22,10,12,12,12]);
   sh('예산소요내역',['세목','구분','산출근거','금액'],[...D.need.map(x=>[x.item,x.sub,x.basis,x.amt]),['합 계','','',D.needT]],[16,30,34,14]);
   sh('예산집행',['계정과목','세목명','예산액(A)','집행누계액(B)','예산잔액(A-B)','집행예정금액'],D.ex.map(x=>[x.ac,x.sm,x.amt,x.cum,x.left,x.plan]),[16,24,15,15,15,15]);
@@ -11220,7 +11220,7 @@ const hxe=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>
 let hxZ=10;
 function hxTable(T,widths,rows){ const C=widths.length, H={head:1948,body:1665,foot:1665}, BF={head:[11,12,13],body:[15,3,16],foot:[18,19,14]}, PP={head:34,body:35,foot:35}, CP={head:26,body:52,foot:26};
  let tr='', tH=0; rows.forEach((r,ri)=>{ let col=0; tH+=H[r.k]; tr+='<hp:tr>'+r.c.map((c0,ci)=>{ const c=typeof c0==='object'?c0:{t:c0}, cs=c.cs||1, w=widths.slice(col,col+cs).reduce((a,b)=>a+b,0), first=col===0, last=col+cs>=C, bf=BF[r.k][first?0:last?2:1];
-   const x=`<hp:tc name="" header="${r.k==='head'?1:0}" hasMargin="0" protect="0" editable="0" dirty="0" borderFillIDRef="${bf}"><hp:subList id="" textDirection="HORIZONTAL" lineWrap="BREAK" vertAlign="CENTER" linkListIDRef="0" linkListNextIDRef="0" textWidth="0" textHeight="0" hasTextRef="0" hasNumRef="0"><hp:p id="0" paraPrIDRef="${PP[r.k]}" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0">${String(c.t??'')===''?`<hp:run charPrIDRef="${CP[r.k]}"/>`:`<hp:run charPrIDRef="${CP[r.k]}"><hp:t>${hxe(c.t)}</hp:t></hp:run>`}</hp:p></hp:subList><hp:cellAddr colAddr="${col}" rowAddr="${ri}"/><hp:cellSpan colSpan="${cs}" rowSpan="1"/><hp:cellSz width="${w}" height="${H[r.k]}"/><hp:cellMargin left="510" right="510" top="141" bottom="141"/></hp:tc>`; col+=cs; return x; }).join('')+'</hp:tr>'; });
+   const x=`<hp:tc name="" header="${r.k==='head'?1:0}" hasMargin="0" protect="0" editable="0" dirty="0" borderFillIDRef="${bf}"><hp:subList id="" textDirection="HORIZONTAL" lineWrap="BREAK" vertAlign="CENTER" linkListIDRef="0" linkListNextIDRef="0" textWidth="0" textHeight="0" hasTextRef="0" hasNumRef="0"><hp:p id="0" paraPrIDRef="${r.pp||PP[r.k]}" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0">${String(c.t??'')===''?`<hp:run charPrIDRef="${CP[r.k]}"/>`:`<hp:run charPrIDRef="${CP[r.k]}"><hp:t>${hxe(c.t)}</hp:t></hp:run>`}</hp:p></hp:subList><hp:cellAddr colAddr="${col}" rowAddr="${ri}"/><hp:cellSpan colSpan="${cs}" rowSpan="1"/><hp:cellSz width="${w}" height="${H[r.k]}"/><hp:cellMargin left="510" right="510" top="141" bottom="141"/></hp:tc>`; col+=cs; return x; }).join('')+'</hp:tr>'; });
  const W=widths.reduce((a,b)=>a+b,0), id=1300000000+Math.floor(Math.random()*800000000);
  return `${T.tp}<hp:tbl id="${id}" zOrder="${hxZ++}" numberingType="TABLE" textWrap="TOP_AND_BOTTOM" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" pageBreak="CELL" repeatHeader="1" rowCnt="${rows.length}" colCnt="${C}" cellSpacing="0" borderFillIDRef="4" noAdjust="1"><hp:sz width="${W}" widthRelTo="ABSOLUTE" height="${tH}" heightRelTo="ABSOLUTE" protect="0"/>${T.pos}${tr}</hp:tbl>${T.ts}`; }
 async function rpHwpx(m,btn){ const lab=btn.innerHTML; btn.disabled=true; btn.innerHTML='한글 파일 만드는 중…';
@@ -11229,7 +11229,7 @@ async function rpHwpx(m,btn){ const lab=btn.innerHTML; btn.disabled=true; btn.in
   const P=[T.cover.replace('{{ORG}}',hxe(C.org)).replace('{{TITLE}}',hxe(`${C.biz} ${mm}월 운영 결과보고`)).replace('{{DATE}}',`${dd.getFullYear()}년 ${pad(dd.getMonth()+1)}월 ${pad(dd.getDate())}일`)];
   P.push(E,H(' 1. 운영대상'),B(`  ❍ 운영대상 : ${mm}월 운영 현황 (${D.orgs}학교 ${D.rows.length}학급, ${n(D.cum)}차시, ${n(D.stu)}명)`),E);
   P.push(H(' 2. 추진결과'),B(' ❍ 운영 일정'));
-  P.push(hxTable(T,[3400,4200,9300,7400,10800,4900,4400,6509],[{k:'head',c:['순번','지역','학교명','수업 일자','프로그램','진행차시','학생 수','강사']},...D.rows.map((r,i)=>({k:'body',c:[i+1,r.rg,r.org,`${rpDate(r.first)} ~ ${rpDate(r.last)}`,r.prog,r.cumSes,r.n,r.inst||'']})),{k:'foot',c:[{t:'총 합계',cs:5},n(D.cum),n(D.stu),'']}]));
+  P.push(hxTable(T,[3300,3500,10109,7900,5500,5500,5100,4500,5500],[{k:'head',pp:35,c:['순번','지역','학교명','수업 일자','프로그램','진행차시','학생 수','주강사','보조강사']},...D.rows.map((r,i)=>({k:'body',c:[i+1,r.rg,r.org,`${rpDate(r.first)} ~ ${rpDate(r.last)}`,r.prog,r.cumSes,r.n,r.inst||'',r.asst||'']})),{k:'foot',c:[{t:'총 합계',cs:5},n(D.cum),n(D.stu),'','']}]));
   if(D.ev.length){ P.push(E,B(' ❍ 특강 · 행사'),hxTable(T,[9000,26909,15000],[{k:'head',c:['일자','행사명','장소']},...D.ev.map(e=>({k:'body',c:[md(e.date),e.title,e.place||'']}))])); }
   P.push(E,B(' ❍ 목표 대비 성과 달성 현황'),hxTable(T,[14909,9000,9000,9000,9000],[{k:'head',c:['지표','목표',`${mm}월 실적`,'누적 실적','달성률(%)']},...D.perf.map(x=>({k:'body',c:[x.l,x.t===''||x.t==null?'-':n(x.t)+(x.u==='%'?'%':x.u),x.pctRow?x.cur+'%':n(x.cur)+x.u,x.pctRow?x.cum+'%':n(x.cum)+x.u,x.rate==null?'-':(x.rate*100).toFixed(1)]}))]),E);
   P.push(H(' 3. 추진예산'),B('  ❍ 예산소요내역                                                       (단위 : 원)'));
@@ -13033,6 +13033,8 @@ const COOKIE_SVG=`<svg viewBox="0 0 320 240" aria-hidden="true" class="fc-svg">
   <circle cx="252" cy="142" r="3.5" fill="#BE7629"/><circle cx="240" cy="156" r="3" fill="#BE7629"/></g>
  <g class="fc-tab"><path d="M178 150l92 22-8 36-92-22z" fill="#fff" stroke="#7A4A1E" stroke-width="4" stroke-linejoin="round"/><path d="M188 164l60 14M184 178l48 11" stroke="#C9CED6" stroke-width="3" stroke-linecap="round"/></g>
 </svg>`;
+/* 하루 한 번: 그날 처음 로그인할 때만 보여 줌. 사람별로 마지막에 본 날짜를 이 브라우저에 적어 둠(자정에 새로 시작) */
+function fortuneDaily(name){ const K='isprout-ops-fcday', day=ymd(new Date()), all=store.get(K)||{}; if(all[name]===day||$('#fcW')) return; all[name]=day; store.set(K,all); fortuneShow(name); }
 function fortuneShow(name){
  if($('#fcW')) return; const msg=fcMsg(name), lucky=fcLucky(name), d=new Date(), WD='일월화수목금토';
  const wk=WX.real||WX.kind, wx=wk&&WX.live?`${WX_LOC.name} ${WX_LABEL[wk]} ${WX.t}°`:'';
@@ -13138,7 +13140,7 @@ $('#lgForm').onsubmit=async e=>{ e.preventDefault(); const name=$('#lgName').val
   } else { err.textContent=j&&j.error==='LOCKED'?'비밀번호를 여러 번 틀려서 10분 동안 막혔어요. 잠시 뒤 다시 해 주세요.':j?'운영진 이름 또는 비밀번호가 맞지 않아요.':'서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.'; const c=$('#lgForm'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); return; } }
  else ok=CONFIG.STAFF.includes(name)&&pw===CONFIG.DEMO_PW;
  if(!ok){ err.textContent=!name||!pw?'이름과 비밀번호를 모두 적어 주세요.':'운영진 이름 또는 비밀번호가 맞지 않아요.'; const c=$('#lgForm'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); return; }
- try{ sessionStorage.setItem('isprout-ops-user',name); }catch(e){} enter(name); setTimeout(()=>fortuneShow(name),250); };
+ try{ sessionStorage.setItem('isprout-ops-user',name); }catch(e){} enter(name); setTimeout(()=>fortuneDaily(name),250); };
 $('#ntBtn').onclick=ntOpen; $('#meBtn').onclick=meToggle; $('#ntBtn').addEventListener('keydown',e=>{ if(e.key==='Escape') ntClose(); });
 $('#logout').onclick=()=>{ $('#meMenu').hidden=true; try{ sessionStorage.removeItem('isprout-ops-user'); sessionStorage.removeItem('isprout-ops-token'); }catch(e){} $('#app').hidden=true; $('#login').hidden=false; $('#lgPw').value=''; wxInit(); $('#lgName').focus(); };
 addEventListener('hashchange',()=>{ if(!$('#app').hidden){ route(); $('#main').focus({preventScroll:true}); scrollTo(0,0); } });
@@ -15385,7 +15387,7 @@ new MutationObserver(() => $$('#view .sx-w:not([tabindex])').forEach(x => { x.ta
 
 let who=null; try{ who=sessionStorage.getItem('isprout-ops-user'); }catch(e){}
 if(LIVE&&!liveToken()) who=null;
-if(who){ enter(who); try{ if(sessionStorage.getItem('isprout-ops-fortune')){ sessionStorage.removeItem('isprout-ops-fortune'); setTimeout(()=>fortuneShow(who),400); } }catch(e){} } else $('#lgName').focus();
+if(who){ enter(who); try{ if(sessionStorage.getItem('isprout-ops-fortune')){ sessionStorage.removeItem('isprout-ops-fortune'); setTimeout(()=>fortuneDaily(who),400); } }catch(e){} } else $('#lgName').focus();
 </script>
 <script>if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname)) addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <script>
