@@ -5,6 +5,7 @@
 ## 만드는 법
 `python3 tools/build_sprout.py ../ican-ops/index.html` (ican-ops 저장소를 옆에 두고 실행)
 - 공개용(이 저장소에 올리는 판): `SPROUT_PUBLIC=1` 을 붙여 실행 → 미리보기용 시트 예시를 넣지 않음
+- 바탕이 되는 ican-ops 판: 커밋 c995c7a. 원본에서 온 줄을 디지털새싹에서 따로 고친 것은 `tools/sprout_fix.json` 에 [고치기 전, 고친 뒤]로 모아 두고 만들 때 자동으로 반영함
 
 ## 운영 시트 연결
 1. 운영 시트(호서대학교X강원대학교 디지털새싹 운영)에서 확장 프로그램 > Apps Script 를 열고 `tools/apps_script_sprout.gs` 를 붙여 넣음

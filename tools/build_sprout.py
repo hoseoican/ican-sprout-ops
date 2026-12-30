@@ -1,7 +1,7 @@
 """디지털새싹 운영센터 다시 만들기: 소외지역형(ican-ops) index.html → 디지털새싹용.
 쓰는 법(이 저장소 폴더에서): python3 tools/build_sprout.py ../ican-ops/index.html
 new_biz.py 로 기본 변환을 한 뒤, 「초등학교 방과후 프로그램 공급사업」 문구를 디지털새싹 이름 · 결과보고 문구로 바꾼다."""
-import subprocess, sys, os
+import json, subprocess, sys, os
 src = sys.argv[1]
 here = os.path.dirname(__file__)
 subprocess.run([sys.executable, os.path.join(here, 'new_biz.py'), src, 'index.html', 'sprout', '디지털새싹', 'isprout', '#2E9E62',
@@ -42,5 +42,9 @@ m = s.find('const MG_AV=`'); m2 = s.find('`;', m + 13); assert m > 0 and m2 > m
 s = s[:m] + 'const MG_AV=`' + open(os.path.join(here, 'sprout_mascot.svg'), encoding='utf-8').read().strip() + s[m2:]
 for x, y in [('캔이 매니저', '새싹 매니저'), ('매니저 캔이', '새싹 매니저')]: s = s.replace(x, y)
 s = s.replace('<div class="map-tip ctip" id="chartTip" role="tooltip"></div>', '<div class="map-tip ctip" id="chartTip" role="tooltip" aria-label="차트 값"></div>')   # 접근성: 빈 툴팁 이름
+# 원본(소외지역형)에서 온 줄을 디지털새싹에서 따로 고친 것: 흰 바탕, 결과보고 주강사 · 보조강사 두 칸, 포춘쿠키 하루 한 번, 흰 단추의 엑셀 아이콘 (tools/sprout_fix.json = [고치기 전, 고친 뒤])
+for a, b in json.load(open(os.path.join(here, 'sprout_fix.json'), encoding='utf-8')):
+    assert s.count(a) == 1, '원본이 바뀌어 sprout_fix.json 을 다시 맞춰야 함: ' + a[:80]
+    s = s.replace(a, b)
 open('index.html', 'w', encoding='utf-8').write(s)
 print('디지털새싹 이름 · 문구 바꿈')

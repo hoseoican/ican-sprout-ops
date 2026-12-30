@@ -1,6 +1,10 @@
 /* ── 디지털새싹 맞춤(배송 · 반납) ── */
 .sp-kn .kn-ch.use{background:#FBF3E6}.sp-kn .kn-ch.use b{color:#8A5A12}
-.sp-kn .kn-r.over{box-shadow:inset 3px 0 0 #B5322C,0 1px 2px rgba(50,46,40,.04)}
+/* 줄마다 따로 계산되던 칸 너비를 고정해 프로그램 · 교구 · 상태가 세로로 맞게(2026-12-30). 좁으면 교구를 아랫줄로 */
+@media (min-width:761px){.sp-kn .kn-r{grid-template-columns:48px minmax(0,1.15fr) minmax(0,1fr) 320px 124px;gap:6px 18px}
+ .sp-kn .kn-lw.open .kn-r{grid-template-columns:48px minmax(0,1.1fr) minmax(0,1fr) 124px;grid-template-areas:"av who pg st" ". chs chs chs"}}
+@media (min-width:761px) and (max-width:1240px){.sp-kn .kn-r{grid-template-columns:48px minmax(0,1.1fr) minmax(0,1fr) 124px;grid-template-areas:"av who pg st" ". chs chs chs"}}
+.sp-kn .kn-r.over .kn-due{color:#96241F}
 .sp-kn .kn-iq{font-size:20px;font-weight:800;color:#2C2A28;white-space:nowrap}.sp-kn .kn-iq small{font-size:13px;font-weight:700;color:#6C665D;margin-left:2px}
 .sp-kn .kn-dt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
 .sp-kn .kn-dt div{background:#F7F4EE;border-radius:14px;padding:10px 12px;min-width:0}

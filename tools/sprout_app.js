@@ -333,9 +333,9 @@ async function spXlsx(L, tags, btn) {
 }
 
 /* ───────── 운영현황: 학교별 · 프로그램별, 월 고르기, 카드 ───────── */
-/* 운영현황 위쪽은 소외지역형 · 방학집중형 운영현황과 같은 순서 · 같은 모양(.filters 지역 칩 → .seg 탭 → .bar 도구 줄)
+/* 운영현황: 찾기 · 고르기 한 줄 → 상태 탭 → 가로 전체 표(누르면 아래로 펼침)
    reg = '전체' | 'R:권역' | 'A:시군', tab = 수업 상태, lv = 학교급, q = 찾기, open = 아래에 펼친 수업 id */
-const SP_O = { by: 'sch', reg: '전체', tab: 'all', lv: '전체', mon: '전체', prog: '전체', q: '', sq: '', sel: '', open: '', focus: false };   /* sq: 목록 머리 「학교명」 거르기 */
+const SP_O = { by: 'sch', tab: 'all', lv: '전체', q: '', cf: {}, sel: '', open: '', focus: false, sk: 'date', sd: 1, who: '', dl: '', fk: '' };   /* cf 표 머리 필터 { 열: [값…] }, sk · sd 정렬 기준 · 방향, who 처리한 사람, dl 서류 목록을 편 수업, fk 다시 그린 뒤 초점 줄 곳 */
 const spLv = c => /고등학교$/.test(c.sch) ? '고' : /중학교$/.test(c.sch) ? '중' : '초';
 /* 최종 완료: 모든 단계가 끝나고 강의 전 · 강의 후 서류도 낼 것을 다 낸 수업(사용자 12-22) */
 const spFinal = c => !SP.next(c) && ['pre', 'post'].every(w => { const d = spDocState(c, w); return !d.need || d.all; });
@@ -424,7 +424,7 @@ function spOrgBar() {
     <a class="btn sm ghost" href="${esc(SP_SHEET_URL)}" target="_blank" rel="noopener">시트 열기 ↗</a><button type="button" class="btn sm p sp-upd" id="spUpd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3.9M4 4v4h4M4 13a8 8 0 0 0 14.9 3.9M20 20v-4h-4"/></svg>업데이트하기</button></div>`;
 }
 function spOrgBind(el) {
-  $$('[data-org]', el).forEach(b => b.onclick = () => { if (SP_ORG === b.dataset.org) return; SP_ORG = b.dataset.org; Object.assign(SP_O, { reg: '전체', sel: '', open: '', tab: 'all', prog: '전체', mon: '전체', q: '' }); VIEWS.cls(el); $(`[data-org="${SP_ORG}"]`, el)?.focus(); });
+  $$('[data-org]', el).forEach(b => b.onclick = () => { if (SP_ORG === b.dataset.org) return; SP_ORG = b.dataset.org; Object.assign(SP_O, { cf: {}, sel: '', open: '', tab: 'all', q: '' }); VIEWS.cls(el); $(`[data-org="${SP_ORG}"]`, el)?.focus(); });
   const u = $('#spUpd', el); if (u) u.onclick = () => spSheetUpdate(u, el);
 }
 
@@ -834,82 +834,185 @@ function spAppsBind(el) {
         toastUndo(`${c.sch} 수업에 사이트 변경을 반영했어요`, () => { Object.keys(c).forEach(k => delete c[k]); Object.assign(c, prev); Object.assign(a, pa); save(); refresh(); }); }, 300); }); });
 }
 
+/* 운영현황 목록: 가로 전체 표. 머리를 누르면 정렬, 학교를 누르면 바로 아래에 세부 내용이 펼쳐짐 (사용자 2026-12-30)
+   정렬 기준 = [머리 이름, 값, 칸 너비(%)]. 배정 전이라 값이 없는 수업은 오름 · 내림 모두 맨 뒤 */
+const SP_SORT = {
+  sch: ['학교', c => c.sch, 18.2], area: ['지역', c => c.area || '', 7.6], prog: ['프로그램', c => spProg(c).n, 10], date: ['일정', c => c.start || '', 14.3], n: ['인원', c => +c.n || 0, 7.6],
+  main: ['주강사', c => c.main?.n || null, 8.8], asst: ['보조강사', c => c.asst?.n || null, 9.9], step: ['진행 단계', c => SP.doneN(c) / (SP.steps(c).length || 1), 11.2], doc: ['강사 서류', c => { const d = spDocSum(c); return d.need ? d.got / d.need : null; }, 10]
+};
+const spDocSum = c => ['pre', 'post'].reduce((a, w) => { const s = spDocState(c, w); return { need: a.need + s.need, got: a.got + s.got }; }, { need: 0, got: 0 });
+const spKD = s => s ? `${+s.slice(5, 7)}월 ${+s.slice(8, 10)}일` : '';
+const spRange = (a, z) => !a ? '미정' : !z || a === z ? spKD(a) : a.slice(0, 7) === z.slice(0, 7) ? `${spKD(a)}~${+z.slice(8, 10)}일` : `${spKD(a)}~${spKD(z)}`;
+/* 처리한 사람 색. 이름이 없는 단계는 회색, 「처리한 사람」에서 한 명을 고르면 나머지도 회색 */
+const spByColor = nm => !nm || (SP_O.who && SP_O.who !== nm) ? '#A8A39A' : spPColor(nm);
+function spSorted(L) {
+  const f = (SP_SORT[SP_O.sk] || SP_SORT.date)[1];
+  return L.map(c => [f(c), c]).sort(([x, a], [y, b]) => (x === null) - (y === null) || (x === null ? 0 : typeof x === 'number' ? x - y : x.localeCompare(y, 'ko')) * SP_O.sd || (a.start || '').localeCompare(b.start || '') || a.sch.localeCompare(b.sch, 'ko')).map(x => x[1]);
+}
+function spRow(c) {
+  const S = SP.steps(c), st = c.st || {}, by = c.stBy || {}, x = SP.next(c), d = spDocSum(c), on = c.id === SP_O.open;
+  return `<tr class="${on ? 'on' : ''}" data-id="${c.id}">
+    <td class="c-sch"><button type="button" class="spt-nm" aria-expanded="${on}"><b>${esc(c.sch)}</b>${c.no ? ` <small>${c.no}분반</small>` : ''}</button></td>
+    <td class="c-area">${esc(c.area || '-')}</td>
+    <td class="c-prog"><span class="spt-pg" style="--pc:${SP_PC[c.prog] || '#8A99A3'}">${esc(spProg(c).n)}</span></td>
+    <td class="c-date num">${spRange(c.start, c.end)}</td>
+    <td class="c-n"><span class="num">${c.n || 0}</span>명</td>
+    <td class="c-main" data-l="주강사">${c.main?.n ? `<b>${esc(c.main.n)}</b>` : '<span class="spt-no">배정 전</span>'}</td>
+    <td class="c-asst" data-l="보조강사">${c.asst?.n ? `<b>${esc(c.asst.n)}</b>` : '<span class="spt-mu">없음</span>'}</td>
+    <td class="c-step"><span class="spt-st">${x ? esc(x[1]) : '모두 완료'}</span><span class="spt-sg" role="img" aria-label="${S.length}단계 중 ${SP.doneN(c)}단계 완료">${S.map(([k]) => `<i${st[k] ? ` style="background:${spByColor(by[k])}"` : ''}></i>`).join('')}</span></td>
+    <td class="c-doc num">${d.need ? `${d.got}/${d.need}` : '<span class="spt-mu">배정 전</span>'}</td>
+    <td class="c-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></td></tr>`;
+}
+
+/* 표 머리 필터: 열마다 값을 여러 개 골라 함께 적용(SP_O.cf = { 열: [값…] }, 없으면 전체). 위쪽 지역 · 프로그램 · 월 고르기도 같은 값을 바꿈 (사용자 2026-12-30)
+   v 수업 → 값(글자), l 값 → 이름, o 값 → 순서(없으면 가나다), g 값 → 묶음 이름 */
+const SP_FL = {
+  sch: { v: c => c.sch },
+  area: { v: c => `${c.reg}|${c.area || ''}`, l: v => v.split('|')[1] || '미정', g: v => v.split('|')[0], o: v => spRegs(spSrc()).indexOf(v.split('|')[0]) },
+  prog: { v: c => c.prog, l: v => spProg({ prog: v }).n, o: v => SP.P.findIndex(p => p.k === v) },
+  date: { v: spMonth, l: v => v ? `${v.slice(0, 4)}년 ${+v.slice(5, 7)}월` : '미정', o: v => +v.replace('-', '') },
+  n: { v: c => { const x = +c.n || 0; return String(x <= 10 ? 0 : x <= 15 ? 1 : x <= 20 ? 2 : 3); }, l: v => ['10명 이하', '11~15명', '16~20명', '21명 이상'][v], o: Number },
+  main: { v: c => c.main?.n || '', l: v => v || '배정 전', o: v => v ? 1 : 0 },
+  asst: { v: c => c.asst?.n || '', l: v => v || '없음', o: v => v ? 1 : 0 },
+  step: { v: c => (SP.next(c) || ['end'])[0], l: v => SP.SL[v] || '모두 완료', o: v => (SP.STEP.findIndex(s => s[0] === v) + 1) || 99 },
+  doc: { v: c => { const d = spDocSum(c); return !d.need ? '0' : !d.got ? '1' : d.got < d.need ? '2' : '3'; }, l: v => ['배정 전', '제출 전', '일부 제출', '모두 제출'][v], o: Number }
+};
+const spFlOn = k => SP_O.cf[k] || [], spFlName = (k, v) => SP_FL[k].l ? SP_FL[k].l(v) : v;
+const spFlSet = (k, V) => { if (V.length) SP_O.cf[k] = V; else delete SP_O.cf[k]; };
+/* 고른 값 이름. 묶음을 통째로 골랐으면 묶음 이름으로, 셋부터는 「다빈치 외 2」 */
+function spFlSum(k, ALL) {
+  const f = SP_FL[k]; let A = spFlOn(k);
+  if (f.g) { const full = [...new Set(A.map(f.g))].filter(g => [...new Set(ALL.map(f.v))].filter(v => f.g(v) === g).every(v => A.includes(v))); A = [...full, ...A.filter(v => !full.includes(f.g(v))).map(v => spFlName(k, v))]; }
+  else A = A.map(v => spFlName(k, v));
+  return A.length > 2 ? `${A[0]} 외 ${A.length - 1}` : A.join(', ');
+}
+/* 필터 창: 하나만 열리고, 목록을 다시 그려도 그대로 떠 있음. 고르는 즉시 목록에 적용
+   k 열, A 이 열만 빼고 거른 수업(건수용), el 화면, redraw 목록 다시 그리기, ani 마우스로 열었는지(키보드면 바로 나타남) */
+let spFlW = null;
+function spFlClose(back) {
+  if (!spFlW) return; const { w, el, off, at } = spFlW; spFlW = null; off(); w.remove(); el.style.minHeight = '';
+  const b = at(); if (!b) return; if (b.dataset.fl) b.setAttribute('aria-expanded', 'false'); if (back) b.focus({ preventScroll: true });
+}
+function spFlOpen(k, A, el, redraw, ani) {
+  const again = spFlW?.k === k; spFlClose(again); if (again) return;
+  const f = SP_FL[k], name = SP_SORT[k][0], N = new Map(); A.forEach(c => { const v = f.v(c); N.set(v, (N.get(v) || 0) + 1); }); spFlOn(k).forEach(v => N.has(v) || N.set(v, 0));
+  const o = f.o || (() => 0), V = [...N.keys()].sort((a, b) => o(a) - o(b) || spFlName(k, a).localeCompare(spFlName(k, b), 'ko'));
+  const box = (attr, l, x, cl = '') => `<label class="${cl}"><input type="checkbox" ${attr}><span>${esc(l)}</span><em class="num">${n(x)}</em></label>`, row = v => box(`data-v="${esc(v)}"`, spFlName(k, v), N.get(v));
+  const sum = L => L.reduce((a, v) => a + N.get(v), 0), G = f.g ? [...new Set(V.map(f.g))] : [];
+  const w = document.createElement('div'); w.className = 'spt-popw';
+  w.innerHTML = `<div class="spt-pop" role="dialog" aria-label="${name} 필터"><header><b>${name} 필터</b><button type="button" data-clr>선택 해제</button></header>
+   ${V.length > 10 ? `<label class="search"><span class="sr">${name} 찾기</span>${ic('search')}<input type="search" placeholder="${name} 찾기…" autocomplete="off" enterkeyhint="done"></label>` : ''}
+   <div class="ls">${box('data-all', '전체', A.length, 'al')}${G.length ? G.map(g => { const L = V.filter(v => f.g(v) === g); return `<div class="g" role="group" aria-label="${esc(g)}">${box(`data-g="${esc(g)}"`, g, sum(L), 'gh')}${L.map(row).join('')}</div>`; }).join('') : V.map(row).join('')}<p hidden>찾는 값이 없어요</p></div>
+   <footer><button type="button" class="btn p" data-ok>확인</button></footer></div>`;
+  const pop = w.firstElementChild, q = $('[type=search]', pop), I = $$('[data-v]', pop), all = $('[data-all]', pop);
+  const at = () => { const b = $(`[data-fl="${k}"]`, el); return b?.getClientRects().length ? b : $('#spFl', el); }, seen = () => I.filter(i => !i.parentNode.hidden), finding = () => !!q?.value.trim();
+  /* 자리: 머리 단추 바로 아래. 아래가 좁으면 위로. 휴대폰 너비에서는 CSS가 화면 아래에 붙임 */
+  const place = () => { const b = at(); if (!b || innerWidth <= 640) { pop.removeAttribute('style'); return; }
+    const r = b.getBoundingClientRect(), dn = innerHeight - r.bottom - 18, up = r.top - 18, flip = dn < 300 && up > dn; pop.style.maxHeight = Math.max(220, Math.min(480, flip ? up : dn)) + 'px';
+    pop.style.left = Math.max(12, Math.min(r.left - 10, innerWidth - pop.offsetWidth - 12)) + 'px'; pop.style.top = Math.max(12, flip ? r.top - 6 - pop.offsetHeight : r.bottom + 6) + 'px'; pop.style.transformOrigin = `${Math.round(r.left + r.width / 2 - pop.offsetLeft)}px ${flip ? '100%' : '0'}`; };
+  /* 체크 표시를 지금 고른 값에 맞춤. 찾는 중이면 「전체」는 찾은 값만 한 번에 고르는 칸 */
+  const sync = () => { const S = new Set(spFlOn(k)), vis = seen(), F = finding(); I.forEach(i => { i.checked = S.has(i.dataset.v); });
+    $$('[data-g]', pop).forEach(g => { const L = I.filter(i => f.g(i.dataset.v) === g.dataset.g), c = L.filter(i => i.checked).length; g.checked = c === L.length; g.indeterminate = c > 0 && c < L.length; });
+    const c = vis.filter(i => i.checked).length; all.checked = F ? c === vis.length : !S.size; all.indeterminate = F && c > 0 && c < vis.length; all.parentNode.hidden = !vis.length;
+    all.nextElementSibling.textContent = F ? '찾은 값 모두' : '전체'; all.parentNode.lastElementChild.textContent = n(F ? sum(vis.map(i => i.dataset.v)) : A.length); $('.ls p', pop).hidden = !!vis.length; $('[data-clr]', pop).disabled = !S.size; };
+  /* 적용: 목록이 짧아져도 머리와 창이 화면에서 움직이지 않게 스크롤을 맞춤 */
+  const set = L => { const y = at()?.getBoundingClientRect().top; spFlSet(k, L); redraw(); const dy = (at()?.getBoundingClientRect().top ?? y) - y; if (Math.abs(dy) > 1) scrollBy(0, dy); place(); sync(); };
+  const add = (vs, on) => set(V.filter(v => vs.includes(v) ? on : spFlOn(k).includes(v)));
+  pop.onchange = e => { const i = e.target, d = i.dataset; if ('v' in d) add([d.v], i.checked); else if ('g' in d) add(V.filter(v => f.g(v) === d.g), i.checked); else if ('all' in d) finding() ? add(seen().map(x => x.dataset.v), i.checked) : set([]); };
+  if (q) { q.oninput = () => { const t = q.value.replace(/\s/g, ''); I.forEach(i => { i.parentNode.hidden = !spFlName(k, i.dataset.v).replace(/\s/g, '').includes(t); });
+      $$('.g', pop).forEach(g => { const L = $$('[data-v]', g); g.hidden = L.every(i => i.parentNode.hidden); $('.gh', g).classList.toggle('hd', !!t); }); sync(); };
+    q.onkeydown = e => { if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault(); if (finding() && seen().length) { set(seen().map(i => i.dataset.v)); spFlClose(true); } }; }
+  $('[data-clr]', pop).onclick = () => { set([]); (q || all).focus(); }; $('[data-ok]', pop).onclick = () => spFlClose(true);
+  const key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); spFlClose(true); return; } if (e.key !== 'Tab' || !pop.contains(document.activeElement)) return;
+    const T = $$('input,button', pop).filter(x => !x.disabled && x.getClientRects().length), a = e.shiftKey ? T[0] : T[T.length - 1]; if (document.activeElement === a) { e.preventDefault(); (e.shiftKey ? T[T.length - 1] : T[0]).focus(); } };
+  const out = e => { if (!pop.contains(e.target) && !e.target.closest('[data-fl]')) spFlClose(); }, leave = () => spFlClose(), scr = () => requestAnimationFrame(() => spFlW?.w === w && place());
+  const E = [[document, 'keydown', key, true], [document, 'pointerdown', out, true], [window, 'scroll', scr, { passive: true }], [window, 'resize', scr, false], [window, 'hashchange', leave, false]]; E.forEach(([t, ev, h, p]) => t.addEventListener(ev, h, p));
+  document.body.append(w); el.style.minHeight = el.offsetHeight + 'px';   /* 창이 떠 있는 동안 화면 높이를 지켜 스크롤이 튀지 않게 */
+  spFlW = { k, w, el, at, off: () => E.forEach(([t, ev, h, p]) => t.removeEventListener(ev, h, p)) };
+  const b = at(); if (b?.dataset.fl) b.setAttribute('aria-expanded', 'true'); sync(); place(); const c1 = I.find(i => i.checked), ls = $('.ls', pop); if (c1) ls.scrollTop += c1.getBoundingClientRect().top - ls.getBoundingClientRect().top - 90;   /* 고른 값이 보이게 */
+  (matchMedia('(pointer:fine)').matches && q || all).focus({ preventScroll: true });
+  if (ani && spMotionOK()) pop.animate(innerWidth <= 640 ? [{ transform: 'translateY(100%)' }, { transform: 'none' }] : [{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: innerWidth <= 640 ? 260 : 150, easing: innerWidth <= 640 ? 'cubic-bezier(.32,.72,0,1)' : 'cubic-bezier(.23,1,.32,1)' });
+}
+
 VIEWS.cls = (el) => {
   const ALL = spSrc(), mons = [...new Set(ALL.map(spMonth))].sort();   /* 기관 보기(호서대학교 / 강원대학교 데이터) */
-  if (SP_O.mon !== '전체' && !mons.includes(SP_O.mon)) SP_O.mon = '전체';
-  if (SP_O.prog !== '전체' && !SP.PK[SP_O.prog]) SP_O.prog = '전체';
-  const q = SP_O.q.trim();
-  /* 거르기 하나하나. 칩 · 탭 · 고르기의 숫자는 「자기 것만 빼고」 나머지를 모두 적용해 셈 */
+  const q = SP_O.q.trim(), q1 = q.replace(/\s/g, '');
+  /* 거르기 하나하나. 탭 · 고르기 · 머리 필터의 숫자는 「자기 것만 빼고」 나머지를 모두 적용해 셈 */
   const F = {
-    reg: c => SP_O.reg === '전체' || (SP_O.reg.startsWith('R:') ? c.reg === SP_O.reg.slice(2) : c.area === SP_O.reg.slice(2)),
     tab: c => (SP_TABS.find(t => t[0] === SP_O.tab) || SP_TABS[0])[2](c),
     lv: c => SP_O.lv === '전체' || spLv(c) === SP_O.lv,
-    prog: c => SP_O.prog === '전체' || c.prog === SP_O.prog,
-    mon: c => SP_O.mon === '전체' || spMonth(c) === SP_O.mon,
-    q: c => !q || [c.sch, spProg(c).n, c.topic, c.area, c.main?.n, c.asst?.n].join(' ').includes(q),
-    sq: c => !SP_O.sq.trim() || c.sch.replace(/\s/g, '').includes(SP_O.sq.replace(/\s/g, ''))
+    q: c => !q || [c.sch, spProg(c).n, c.topic, c.area, c.main?.n, c.asst?.n].join(' ').includes(q) || c.sch.replace(/\s/g, '').includes(q1),
+    ...Object.fromEntries(Object.keys(SP_FL).map(k => [k, c => !SP_O.cf[k] || SP_O.cf[k].includes(SP_FL[k].v(c))]))
   };
   const but = skip => ALL.filter(c => Object.entries(F).every(([k, f]) => k === skip || f(c)));
-  const L = but('');
-  const RB = but('reg'), cnt = (A, f) => A.filter(f).length;
-  const regSel = SP_O.reg.startsWith('R:') ? SP_O.reg.slice(2) : SP_O.reg.startsWith('A:') ? (ALL.find(c => c.area === SP_O.reg.slice(2)) || {}).reg : '';
-  const areas = regSel ? [...new Set(ALL.filter(c => c.reg === regSel).map(c => c.area))].map(a => [a, cnt(RB, c => c.area === a)]).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], 'ko')) : [];
-  const chip = (v, label, k, dot) => `<button type="button" class="chip" data-rg="${esc(v)}" aria-pressed="${SP_O.reg === v}">${dot ? `<i class="rg-dot" style="background:${dot}"></i>` : ''}${esc(label)}<span class="n">${k}</span></button>`;
-  const regLb = SP_O.reg === '전체' ? '' : SP_O.reg.slice(2);
-  const yLb = k => `${k.slice(0, 4)}년 ${+k.slice(5, 7)}월`;
-  const TB = but('tab'), PB = but('prog'), MB = but('mon'), LB = but('lv');
-  const any = SP_O.reg !== '전체' || SP_O.tab !== 'all' || SP_O.lv !== '전체' || SP_O.prog !== '전체' || SP_O.mon !== '전체' || q || SP_O.sq.trim();
-  const topHtml = `
-   <div class="filters" role="group" aria-label="지역 필터"><span class="lb">지역</span><div class="chips">${chip('전체', '전체', RB.length)}${spRegs(ALL).map(r => chip('R:' + r, r, cnt(RB, c => c.reg === r), SP_RC[r])).join('')}</div></div>
-   ${areas.length ? `<div class="filters sp-areas" role="group" aria-label="${esc(regSel)} 시 · 군"><span class="lb">시 · 군</span><div class="chips">${areas.map(([a, k]) => chip('A:' + a, a, k)).join('')}</div></div>` : ''}
-   <div class="sp-trow"><div class="seg sp-tabs" role="tablist" aria-label="운영현황 구분">${SP_TABS.map(([k, l, f]) => `<button type="button" role="tab" class="seg-b" data-tab="${k}" aria-selected="${SP_O.tab === k}">${l}<span class="num">${cnt(TB, f)}</span></button>`).join('')}</div>
-    <span class="sp"></span><span class="pill data num" id="spCnt">수업 ${L.length} · 학교 ${new Set(L.map(c => c.sch)).size} · ${n(L.reduce((a, c) => a + (+c.n || 0), 0))}명</span>
+  const L = but(''), R = spSorted(L), cnt = (A, f) => A.filter(f).length;
+  if (!R.some(c => c.id === SP_O.open)) SP_O.open = '';
+  const RB = but('area'), TB = but('tab'), PB = but('prog'), MB = but('date'), LB = but('lv'), tabLb = (SP_TABS.find(t => t[0] === SP_O.tab) || SP_TABS[0])[1];
+  const fx = Object.keys(SP_SORT).filter(k => spFlOn(k).length), any = fx.length || SP_O.tab !== 'all' || SP_O.lv !== '전체' || q;
+  const opt = (v, l, on) => `<option value="${esc(v)}" ${on ? 'selected' : ''}>${esc(l)}</option>`;
+  const sel = (id, lb, body) => `<label><span class="sr">${lb}</span><select class="sel" id="${id}">${body}</select></label>`;
+  /* 위쪽 고르기: 머리 필터와 같은 값을 하나만 고르는 지름길. 머리에서 여러 개를 골랐으면 「프로그램 3개」로 보임 */
+  const pick = (k, l, u, V) => { const A = spFlOn(k), one = A.length === 1 && V.includes(A[0]); return [A.length ? one ? A[0] : '*' : '전체', A.length && !one ? `<option value="*" selected disabled hidden>${esc(A.length > 1 ? `${l} ${A.length}${u}` : spFlName(k, A[0]))}</option>` : '']; };
+  const AV = SP_FL.area.v, inReg = r => [...new Set(ALL.filter(c => c.reg === r).map(AV))].sort((a, b) => a.localeCompare(b, 'ko')), RG = spRegs(ALL), [pv, po] = pick('prog', '프로그램', '개', SP.P.map(p => p.k)), [mv, mo] = pick('date', '월', '개', mons);
+  const aOn = spFlOn('area'), rAll = RG.find(r => { const A = inReg(r); return A.length && A.length === aOn.length && A.every(v => aOn.includes(v)); }), [av, ao] = rAll ? ['R:' + rAll, ''] : pick('area', '지역', '곳', ALL.map(AV));
+  const regOpt = ao + opt('전체', '지역 전체', av === '전체') + RG.map(r => `<optgroup label="${esc(r)}">${opt('R:' + r, `${r} 전체 (${cnt(RB, c => c.reg === r)})`, av === 'R:' + r)}${inReg(r).map(v => opt(v, `${spFlName('area', v)} (${cnt(RB, c => AV(c) === v)})`, av === v)).join('')}</optgroup>`).join('');
+  /* 처리한 사람: 목록에 보이는 수업에서 단계를 처리한 직원(본인이 맨 앞). 누르면 그 사람이 처리한 단계만 색으로 남음 */
+  const me = spByMe(), W = {}; R.forEach(c => Object.entries(c.stBy || {}).forEach(([k, nm]) => { if (nm && nm !== '시트' && nm !== '자동' && c.st?.[k]) W[nm] = (W[nm] || 0) + 1; }));
+  if (SP_O.who && !W[SP_O.who]) SP_O.who = '';
+  const whoL = Object.entries(W).sort((a, b) => (b[0] === me) - (a[0] === me) || b[1] - a[1]);
+  const th = ([k, [l, , w]]) => { const on = SP_O.sk === k, f = spFlOn(k).length; return `<th scope="col" style="width:${w}%" aria-sort="${on ? (SP_O.sd > 0 ? 'ascending' : 'descending') : 'none'}"><span class="spt-th"><button type="button" data-so="${k}" title="${l} 정렬">${l}<svg viewBox="0 0 10 12" aria-hidden="true"><path class="${on && SP_O.sd > 0 ? 'on' : ''}" d="M2 4.2 5 1.4l3 2.8"/><path class="${on && SP_O.sd < 0 ? 'on' : ''}" d="M2 7.8l3 2.8 3-2.8"/></svg></button><button type="button" class="spt-fb${f ? ' on' : ''}" data-fl="${k}" aria-haspopup="dialog" aria-expanded="${spFlW?.k === k}" aria-label="${l} 필터${f ? `, ${esc(spFlSum(k, ALL))} 적용 중` : ''}" title="${l} 필터"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6.2 7.6V19l-3.6-2v-4.4z"/></svg></button></span></th>`; };
+  el.innerHTML = `<div class="sp-ops ${SP_ORG === 'kw' ? 'kw' : ''}">${spOrgBar()}${SP_ORG === 'kw' ? '' : spFormBar() + spAppsBar()}
+   <div class="spt-f">
+    <label class="search"><span class="sr">검색</span>${ic('search')}<input id="spQ" type="search" placeholder="학교, 프로그램, 강사 검색…" value="${esc(SP_O.q)}" autocomplete="off"></label>
+    ${sel('spSelR', '지역', regOpt)}
+    ${sel('spSelL', '학교급', [['전체', '학교급 전체'], ['초', '초등학교'], ['중', '중학교'], ['고', '고등학교']].map(([k, l]) => opt(k, k === '전체' ? l : `${l} (${cnt(LB, c => spLv(c) === k)})`, SP_O.lv === k)).join(''))}
+    ${sel('spSelP', '프로그램', po + opt('전체', '프로그램 전체', pv === '전체') + SP.P.map(p => opt(p.k, `${p.n} (${cnt(PB, c => c.prog === p.k)})`, pv === p.k)).join(''))}
+    ${sel('spSelM', '월', mo + opt('전체', '월 전체', mv === '전체') + mons.map(m => opt(m, `${spFlName('date', m)} (${cnt(MB, c => spMonth(c) === m)})`, mv === m)).join(''))}
+    ${any ? '<button type="button" class="spt-x" id="spSelX">모두 보기</button>' : ''}</div>
+   <div class="sp-trow"><div class="seg sp-tabs spt-tabs" role="tablist" aria-label="운영현황 구분">${SP_TABS.map(([k, l, f]) => `<button type="button" role="tab" class="seg-b" data-tab="${k}" aria-selected="${SP_O.tab === k}">${l}<span class="num">${cnt(TB, f)}</span></button>`).join('')}</div>
+    <span class="sp"></span>
     <button class="btn xl" type="button" id="spXl" ${L.length ? '' : 'disabled'}>${ic('dl')}엑셀 다운로드</button>${SP_ORG === 'kw' ? '' : `<button class="btn p sp-newb" type="button" id="spNew">${ic('plus')}수업 등록</button>`}</div>
-   <div class="bar sp-bar2">
-    <label class="search"><span class="sr">검색</span>${ic('search')}<input id="spQ" type="search" placeholder="학교 · 프로그램 · 강사 검색…" value="${esc(SP_O.q)}" autocomplete="off"></label>
-    <label><span class="sr">학교급</span><select class="sel" id="spSelL">${[['전체', '학교급 전체'], ['초', '초등학교'], ['중', '중학교'], ['고', '고등학교']].map(([k, l]) => `<option value="${k}" ${SP_O.lv === k ? 'selected' : ''}>${l}${k === '전체' ? '' : ` (${cnt(LB, c => spLv(c) === k)})`}</option>`).join('')}</select></label>
-    <label><span class="sr">프로그램</span><select class="sel" id="spSelP">${[['전체', '프로그램 전체'], ...SP.P.map(p => [p.k, p.n])].map(([k, l]) => `<option value="${k}" ${SP_O.prog === k ? 'selected' : ''}>${l}${k === '전체' ? '' : ` (${cnt(PB, c => c.prog === k)})`}</option>`).join('')}</select></label>
-    <label><span class="sr">월</span><select class="sel" id="spSelM">${[['전체', '월 전체'], ...mons.map(m => [m, yLb(m)])].map(([k, l]) => `<option value="${k}" ${SP_O.mon === k ? 'selected' : ''}>${l}${k === '전체' ? '' : ` (${cnt(MB, c => spMonth(c) === k)})`}</option>`).join('')}</select></label>
-    ${any ? '<button type="button" class="btn sm ghost" id="spSelX">모두 보기</button>' : ''}
-    </div>`;
-  /* 왼쪽 = 수업 목록(프로그램 · 학교명 · 일자, 머리에서 각각 거르기), 오른쪽 = 고른 수업 자세히(사용자 12-22) */
-  const R = [...L].sort((a, b) => (a.start || '').localeCompare(b.start || '') || a.sch.localeCompare(b.sch, 'ko'));
-  if (!R.some(c => c.id === SP_O.open)) SP_O.open = R[0]?.id || '';
-  const md = d => d ? `${+d.slice(5, 7)}.${+d.slice(8, 10)}` : '-', dd = c => c.start === c.end ? md(c.start) : `${md(c.start)}–${md(c.end)}`;   /* 목록용 짧은 날짜 12.28–12.30 */
-  const colHead = `<div class="spl-h" role="group" aria-label="목록 거르기">
-     <label class="spl-f"><span class="sr">프로그램</span><select id="spCP"><option value="전체">프로그램</option>${SP.P.map(p => `<option value="${p.k}" ${SP_O.prog === p.k ? 'selected' : ''}>${esc(p.n)} (${cnt(PB, c => c.prog === p.k)})</option>`).join('')}</select></label>
-     <label class="spl-f"><span class="sr">학교명</span><input id="spCS" type="search" placeholder="학교명" value="${esc(SP_O.sq)}" autocomplete="off"></label>
-     <label class="spl-f"><span class="sr">일자</span><select id="spCM"><option value="전체">일자</option>${mons.map(m => `<option value="${m}" ${SP_O.mon === m ? 'selected' : ''}>${+m.slice(5, 7)}월 (${cnt(MB, c => spMonth(c) === m)})</option>`).join('')}</select></label></div>`;
-  el.innerHTML = `<div class="sp-ops ${SP_ORG === 'kw' ? 'kw' : ''}">${spOrgBar()}${SP_ORG === 'kw' ? '' : spFormBar() + spAppsBar()}${topHtml}
-   <div class="spx spx2">
-    <nav class="sn-l spl" aria-label="수업 ${R.length}건">${colHead}
-     ${R.length ? `<ul class="spl-l">${R.map(c => `<li><button type="button" class="spl-i" data-id="${c.id}" aria-current="${c.id === SP_O.open}" style="--pc:${SP_PC[c.prog] || '#2E9E62'}">
-       <span class="spl-p">${esc(spProg(c).n)}</span><span class="spl-s" title="${esc(c.sch)}">${esc(c.sch)}${c.no ? `<small>${c.no}분반</small>` : ''}</span><span class="spl-d num">${dd(c)}</span></button></li>`).join('')}</ul>`
-       : `<p class="spl-none">조건에 맞는 수업이 없어요${any ? ' · 「모두 보기」로 거르기를 풀 수 있어요' : ''}</p>`}
-     <p class="spl-n"><b class="num">${R.length}</b>건 · 일자 순</p></nav>
-    <section class="sn-p spl-p2" id="spDBox" aria-live="polite"></section></div>
-   <p class="sp-demo">왼쪽에서 수업을 누르면 오른쪽에 진행 단계 · 교구 · 비용 · 강사 서류가 바로 보여요.</p></div>`;
-  const detail = (ani) => { const B = $('#spDBox', el); if (!B) return; const c = R.find(x => x.id === SP_O.open);
-    B.innerHTML = c ? spDetail(c) : '<p class="spl-none">왼쪽에서 수업을 골라 주세요</p>';
-    if (c) { spDetailBind(B, c); if (ani && !UI.calm) B.firstElementChild.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.23,1,.32,1)' });
-      if (SP_O.focus) { SP_O.focus = false; $(`.spl-i[data-id="${c.id}"]`, el)?.scrollIntoView({ block: 'nearest' }); if (matchMedia('(max-width:1180px)').matches) B.scrollIntoView({ behavior: UI.calm ? 'auto' : 'smooth', block: 'start' }); $('#spDH', B)?.focus({ preventScroll: !matchMedia('(max-width:1180px)').matches }); } } };
-  detail(false);
-  $$('.spl-i', el).forEach(b => b.onclick = () => { if (SP_O.open === b.dataset.id) return; SP_O.open = b.dataset.id; $$('.spl-i', el).forEach(x => x.setAttribute('aria-current', String(x === b)));
-    if (matchMedia('(max-width:1180px)').matches) SP_O.focus = true; detail(true); });
-  const cp = $('#spCP', el); if (cp) cp.onchange = e => { SP_O.prog = e.target.value; re('#spCP'); };
-  const cm = $('#spCM', el); if (cm) cm.onchange = e => { SP_O.mon = e.target.value; re('#spCM'); };
-  const cs = $('#spCS', el); if (cs) cs.oninput = () => { clearTimeout(cs._t); cs._t = setTimeout(() => { SP_O.sq = cs.value; re(); const n2 = $('#spCS', el); n2.focus(); n2.setSelectionRange(n2.value.length, n2.value.length); }, 220); };
+   <section class="spt" aria-label="수업 목록">
+    <div class="spt-h"><p id="spCnt" aria-live="polite"><b>${tabLb} <span class="num">${n(L.length)}</span>건</b> 학교 <span class="num">${n(new Set(L.map(c => c.sch)).size)}</span>곳, 교육 인원 <span class="num">${n(L.reduce((a, c) => a + (+c.n || 0), 0))}</span>명</p>
+     <label class="spt-so"><span class="sr">정렬</span><select class="sel" id="spSo">${Object.entries(SP_SORT).flatMap(([k, [l]]) => [[k + ':1', `${l} 오름차순`], [k + ':-1', `${l} 내림차순`]]).map(([v, l]) => opt(v, l, v === `${SP_O.sk}:${SP_O.sd}`)).join('')}</select></label>
+     <label class="spt-so"><span class="sr">필터할 항목</span><select class="sel" id="spFl"><option value="" selected>필터${fx.length ? ` ${fx.length}개 적용 중` : ''}</option>${Object.entries(SP_SORT).map(([k, [l]]) => opt(k, spFlOn(k).length ? `${l}: ${spFlSum(k, ALL)}` : l)).join('')}</select></label>
+     ${whoL.length ? `<div class="spt-who" role="group" aria-label="처리한 사람"><span>처리한 사람</span>${whoL.map(([nm, k]) => `<button type="button" data-who="${esc(nm)}" aria-pressed="${SP_O.who === nm}" style="--pc:${spPColor(nm)}"><i aria-hidden="true"></i>${esc(nm)}<span class="num">${k}</span></button>`).join('')}</div>` : ''}</div>
+    ${fx.length ? `<div class="spt-fx" role="group" aria-label="적용 중인 필터">${fx.map(k => `<button type="button" data-fx="${k}" aria-label="${SP_SORT[k][0]} 필터 해제, ${esc(spFlSum(k, ALL))}">${SP_SORT[k][0]} <b>${esc(spFlSum(k, ALL))}</b>${ic('x')}</button>`).join('')}</div>` : ''}
+    ${ALL.length ? `<div class="spt-w"><table class="spt-t"><thead><tr>${Object.entries(SP_SORT).map(th).join('')}<th scope="col" style="width:2.4%"><span class="sr">펼치기</span></th></tr></thead><tbody id="spTb">${R.length ? R.map(spRow).join('') : `<tr class="spt-nr"><td colspan="${Object.keys(SP_SORT).length + 1}"><p class="spl-none">조건에 맞는 수업이 없어요 · 「모두 보기」로 필터를 풀 수 있어요</p></td></tr>`}</tbody></table></div>`
+      : '<p class="spl-none">아직 수업이 없어요 · 「업데이트하기」로 시트에서 가져올 수 있어요</p>'}
+   </section></div>`;
+  const body = $('#spTb', el), rowOf = id => id ? $(`tr[data-id="${CSS.escape(id)}"]`, body) : null;
+  /* 펼치기: 고른 줄 바로 아래에 세부 내용 한 줄을 넣고, 다른 줄은 접음. 누른 줄이 화면에서 움직이지 않게 스크롤을 맞춤 */
+  const paint = ani => { const tr = rowOf(SP_O.open), c = R.find(x => x.id === SP_O.open); $('.spt-dr', body)?.remove(); if (!tr || !c) return;
+    tr.insertAdjacentHTML('afterend', `<tr class="spt-dr"><td colspan="${Object.keys(SP_SORT).length + 1}"><div class="spt-d">${spRowDetail(c)}</div></td></tr>`);
+    const box = $('.spt-d', body); spDetailBind(box, c, () => paint(false));
+    if (ani && spMotionOK()) box.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.23,1,.32,1)' }); };
+  const toggle = tr => { const id = tr.dataset.id, y = tr.getBoundingClientRect().top, old = rowOf(SP_O.open), open = SP_O.open !== id;
+    if (old) { old.classList.remove('on'); $('.spt-nm', old).setAttribute('aria-expanded', 'false'); }
+    SP_O.open = open ? id : ''; SP_O.dl = '';
+    if (open) { tr.classList.add('on'); $('.spt-nm', tr).setAttribute('aria-expanded', 'true'); }
+    paint(true); const dy = tr.getBoundingClientRect().top - y; if (Math.abs(dy) > 1) scrollBy(0, dy); };
+  if (body) { paint(false);
+    body.onclick = e => { const tr = e.target.closest('tr[data-id]'); if (!tr || (!e.target.closest('button') && String(getSelection()).trim())) return; toggle(tr); };   /* 글자를 끌어 고르는 중이면 펼치지 않음 */
+    if (SP_O.fk) { $(SP_O.fk, body)?.focus({ preventScroll: true }); SP_O.fk = ''; }
+    if (SP_O.focus) { SP_O.focus = false; setTimeout(() => { const tr = rowOf(SP_O.open); if (!tr) return; tr.scrollIntoView({ behavior: spMotionOK() ? 'smooth' : 'auto', block: 'start' }); $('.spt-nm', tr).focus({ preventScroll: true }); }, 0); } }
   const re = id => { VIEWS.cls(el); if (id) $(id, el)?.focus(); };
-  $$('[data-rg]', el).forEach(b => b.onclick = () => { const v = b.dataset.rg; SP_O.reg = SP_O.reg === v && v !== '전체' ? (v.startsWith('A:') ? 'R:' + regSel : '전체') : v; re(`[data-rg="${CSS.escape(SP_O.reg)}"]`); });
+  $$('[data-so]', el).forEach(b => b.onclick = () => { const k = b.dataset.so; SP_O.sd = SP_O.sk === k ? -SP_O.sd : 1; SP_O.sk = k; re(`[data-so="${k}"]`); });
+  const so = $('#spSo', el); so.onchange = () => { const [k, d] = so.value.split(':'); SP_O.sk = k; SP_O.sd = +d; re('#spSo'); };
+  $$('[data-who]', el).forEach(b => b.onclick = () => { const nm = b.dataset.who; SP_O.who = SP_O.who === nm ? '' : nm; re(`[data-who="${CSS.escape(nm)}"]`); });
   $$('[data-tab]', el).forEach(b => b.onclick = () => { SP_O.tab = b.dataset.tab; re(`[data-tab="${SP_O.tab}"]`); });
   $('#spSelL', el).onchange = e => { SP_O.lv = e.target.value; re('#spSelL'); };
-  $('#spSelP', el).onchange = e => { SP_O.prog = e.target.value; re('#spSelP'); };
-  $('#spSelM', el).onchange = e => { SP_O.mon = e.target.value; re('#spSelM'); };
+  [['#spSelR', 'area'], ['#spSelP', 'prog'], ['#spSelM', 'date']].forEach(([id, k]) => { $(id, el).onchange = e => { const v = e.target.value; spFlSet(k, v === '전체' ? [] : v.startsWith('R:') ? inReg(v.slice(2)) : [v]); re(id); }; });
+  const fOpen = (k, ani) => spFlOpen(k, but(k), el, () => re(), ani), fs = $('#spFl', el);
+  $$('[data-fl]', el).forEach(b => b.onclick = e => fOpen(b.dataset.fl, e.detail > 0)); fs.onchange = () => { const k = fs.value; fs.value = ''; if (k) fOpen(k, true); };
+  $$('[data-fx]', el).forEach(b => b.onclick = () => { const k = b.dataset.fx; spFlSet(k, []); re($(`[data-fl="${k}"]`, el)?.getClientRects().length ? `[data-fl="${k}"]` : '#spFl'); });
   const qi = $('#spQ', el); qi.oninput = () => { clearTimeout(qi._t); qi._t = setTimeout(() => { SP_O.q = qi.value; re(); const n2 = $('#spQ', el); n2.focus(); n2.setSelectionRange(n2.value.length, n2.value.length); }, 220); };
-  const sx = $('#spSelX', el); if (sx) sx.onclick = () => { Object.assign(SP_O, { reg: '전체', tab: 'all', lv: '전체', prog: '전체', mon: '전체', q: '', sq: '' }); re('#spQ'); };
+  const sx = $('#spSelX', el); if (sx) sx.onclick = () => { Object.assign(SP_O, { cf: {}, tab: 'all', lv: '전체', q: '' }); re('#spQ'); };
   const nb = $('#spNew', el); if (nb) nb.onclick = spNewCls;
   spAppsBind(el); spOrgBind(el);
-  $('#spXl', el).onclick = e => spXlsx(L, [regLb, SP_O.tab === 'all' ? '' : SP_TABS.find(t => t[0] === SP_O.tab)[1], SP_O.lv === '전체' ? '' : { 초: '초등학교', 중: '중학교', 고: '고등학교' }[SP_O.lv], SP_O.prog === '전체' ? '' : SP.PK[SP_O.prog].n, SP_O.mon === '전체' ? '' : yLb(SP_O.mon), q ? `검색 ${q}` : ''].filter(Boolean), e.currentTarget);
+  /* 엑셀 이름에 넣는 조건. 많으면 앞의 넷만 */
+  const tags = [SP_O.tab === 'all' ? '' : tabLb, SP_O.lv === '전체' ? '' : { 초: '초등학교', 중: '중학교', 고: '고등학교' }[SP_O.lv], ...fx.map(k => (['main', 'asst', 'step', 'doc'].includes(k) ? SP_SORT[k][0] + ' ' : '') + spFlSum(k, ALL)), q ? `검색 ${q}` : ''].filter(Boolean);
+  $('#spXl', el).onclick = e => spXlsx(L, tags.length > 4 ? [...tags.slice(0, 4), `외 조건 ${tags.length - 4}개`] : tags, e.currentTarget);
 };
 function spPanePaint(P, by, key, C, ani) {
   C = [...C].sort((a, b) => a.start.localeCompare(b.start));
@@ -1126,7 +1229,7 @@ const spNewCls = () => spClsDlg();
    다른 화면(현황 요약 · 지도 · 달력)에서 수업을 누르면 운영현황으로 와서 그 수업을 펼침 */
 function spDrOpen(id) {
   const c = spFind(id); if (!c) return; SP_ORG = c.org === SP_KW ? 'kw' : 'hs';
-  Object.assign(SP_O, { by: 'sch', reg: '전체', tab: 'all', lv: '전체', mon: '전체', prog: '전체', q: '', sq: '' }); SP_O.sel = c.sch; SP_O.open = id; SP_O.focus = true;
+  Object.assign(SP_O, { by: 'sch', cf: {}, tab: 'all', lv: '전체', q: '' }); SP_O.sel = c.sch; SP_O.open = id; SP_O.focus = true;
   if (location.hash.slice(1) === 'cls') refresh(); else location.hash = 'cls';
 }
 /* ───────── 강사 서류(사전 · 사후) — 강사 지원센터에서 낸 서류가 수업에 자동으로 뜸 (사용자 요청 12-17) ─────────
@@ -1190,43 +1293,36 @@ function spDocsApply(list, opt = {}) {   /* opt.quiet = 알림 없이(미리보�
 window.spDocsApply = spDocsApply;
 /* 원본 「강사 서류」 예시 접수 자료(DB.docs)는 디지털새싹에서 쓰지 않음 → 캔이 매니저에 「새로 접수된 강사 서류」 말풍선이 겹쳐 나오지 않게 비움 */
 if (Array.isArray(DB.docs) && DB.docs.length) DB.docs = [];   /* 서버 연결 뒤 강사 지원센터 서류 제출 기록을 받으면 이 함수로 넣음 */
-function spDocBlock(c) {
-  const box = (w, t) => { const s = spDocState(c, w);
-    return `<div class="spd-dc"><div class="spd-dh"><b>${t}</b><span class="pill ${s.all ? 'good' : s.need ? (s.got ? 'warn' : 'mute') : 'mute'} num">${s.need ? `${s.got} / ${s.need}` : '강사 배정 전'}</span>${c.st?.[w] ? `<small>단계 완료 ${spMD(c.st[w])}</small>` : ''}</div>
-     ${s.P.length ? s.P.map(p => { const g = p.rows.filter(x => x.at).length; if (!p.rows.length) return `<div class="spd-dp"><div class="spd-dpn"><b>${esc(p.name)}</b><small>${p.r} · ${esc(p.t || '-')}</small><span class="num ok">낼 서류 없음</span></div></div>`; return `<div class="spd-dp"><div class="spd-dpn"><b>${esc(p.name)}</b><small>${p.r} · ${esc(p.t || '-')}</small><span class="num ${g === p.rows.length ? 'ok' : ''}">${g === p.rows.length ? '모두 냄' : `${p.rows.length - g}개 안 냄`}</span></div>
-       <ul class="spd-dl2">${p.rows.map(x => { const man = c.docM?.[`${w}|${p.name}|${x.d}`]; return `<li><button type="button" class="spd-dk ${x.at ? 'ok' : ''}" data-dk="${w}" data-dp="${esc(p.name)}" data-dd="${esc(x.d)}" aria-pressed="${!!x.at}" aria-label="${esc(p.name)} ${esc(x.d)} ${x.at ? `${spMD(x.at)} 냄${man ? '(직접 확인)' : ''} · 누르면 안 냄으로` : '안 냄 · 누르면 받음으로 표시'}">${x.at ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : '<i aria-hidden="true"></i>'}<span>${esc(x.d)}</span><small class="num">${x.at ? `${man ? '<em>직접</em>' : ''}${spMD(x.at)}` : '안 냄'}</small></button></li>`; }).join('')}</ul></div>`; }).join('')
-       : '<p class="spd-none">강사를 배정하면 낼 서류가 나와요</p>'}</div>`; };
-  return `<section class="spd-docs" aria-label="강사 서류"><h3>강사 서류 <small>강사 지원센터에서 내면 자동으로 표시돼요 · 따로 받은 서류는 눌러서 체크 · 다 내면 단계도 자동 완료 · 낼 서류는 설정 > 강사 서류에서</small></h3><div class="spd-dg">${box('pre', '사전 서류 · 강의 전')}${box('post', '사후 서류 · 강의 후')}</div></section>`;
+/* 펼친 줄의 강사 서류 목록: 강사마다 사전 · 사후 한 칸씩. 누르면 받음 표시(직접 확인) */
+function spDocCols(c) {
+  return `<div class="spt-docs">${['pre', 'post'].flatMap(w => spDocState(c, w).P.filter(p => p.rows.length).map(p => `<section><h4>${w === 'pre' ? '사전' : '사후'} 서류 <b>${esc(p.name)}</b> ${p.r}</h4><ul>${p.rows.map(x => { const man = c.docM?.[`${w}|${p.name}|${x.d}`];
+    return `<li><button type="button" class="spt-dk" data-dk="${w}" data-dp="${esc(p.name)}" data-dd="${esc(x.d)}" aria-pressed="${!!x.at}" aria-label="${esc(p.name)} ${esc(x.d)} ${x.at ? `${spKD(x.at)} 제출${man ? '(직접 확인)' : ''}, 누르면 미제출로` : '미제출, 누르면 받음으로 표시'}"><i aria-hidden="true">${x.at ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}</i><span>${esc(x.d)}</span><small class="num">${x.at ? `${man ? '직접 ' : ''}${spMD(x.at)}` : '미제출'}</small></button></li>`; }).join('')}</ul></section>`)).join('')}</div>`;
 }
-function spDetail(c) {
-  const p = spProg(c), S = SP.steps(c), st = c.st || {}, x = SP.next(c), K = SP.kitsOf(c), f = SP.fee(c), ses = spSessions(c), out = Math.max(0, c.n - c.tn);
-  const person = (r, v) => v?.n ? `<div class="spd-pp"><span class="spd-role">${r}</span><b>${esc(v.n)}</b><small>${esc(v.t || '')}</small></div>` : `<div class="spd-pp none"><span class="spd-role">${r}</span><b>${r === '주강사' ? '배정 필요' : '없음'}</b></div>`;
-  return `<section class="spd" id="spD" style="--fc:${SP_PC[c.prog] || '#2E9E62'}" aria-labelledby="spDH">
-   <header class="spd-h"><div><small>${esc(c.reg === SP_OTHER ? (c.sido || c.reg) : c.reg)} · ${esc(c.area)}${c.sgg && c.sgg !== c.area && !c.sgg.startsWith(c.area) ? ' ' + esc(c.sgg) : ''}${c.no ? ` · ${c.no}분반` : ''}</small><h2 id="spDH" tabindex="-1">${esc(c.sch)} <span>${esc(p.n)}${c.topic ? ' · ' + esc(c.topic) : ''}</span></h2><p>${esc(p.full)} · ${esc(p.tgt)}</p></div>
-    <span class="spd-hb">${c.org === SP_KW ? `<a class="btn sm" href="${esc(SP_SHEET_URL)}" target="_blank" rel="noopener">시트에서 고치기 ↗</a>` : `<button type="button" class="btn sm" id="spDE">${ic('edit')}수업 고치기</button>`}<button type="button" class="btn sm" id="spDX">${ic('x')}닫기</button></span></header>
-   <ol class="spd-steps">${S.map(([k, l], i) => { const on = !!st[k], kit = SP.KIT_STEP[k], ds = (k === 'pre' || k === 'post') ? spDocState(c, k) : null;   /* 순서 없이 아무 단계나 처리(맡은 사람이 먼저 끝내면 먼저 완료) */
-     const sub = on ? spMD(st[k]) : c.org === SP_KW ? '미처리' : kit ? '교구 관리에서' : ds?.need ? `서류 ${ds.got}/${ds.need}` : '누르면 완료';
-     const by = on ? (c.stBy || {})[k] || '' : '';
-     return `<li class="${on ? 'on' : ''}" style="--pc:${spPColor(by)}"><button type="button" class="spd-sb" data-sk="${k}" aria-pressed="${on}" aria-label="${l} ${on ? spMD(st[k]) + (by ? ` ${by}` : '') + ' 끝남, 누르면 되돌리기' : kit ? '교구 관리에서 처리' : '누르면 처리'}"><span class="dot" aria-hidden="true">${on ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : i + 1}</span><b>${l}</b><small class="num">${sub}</small>${by ? `<em class="spd-by">${esc(by)}</em>` : ''}</button></li>`; }).join('')}</ol>
-   ${(() => { const P = [...new Set(S.map(([k]) => st[k] && (c.stBy || {})[k]).filter(Boolean))]; return P.length ? `<p class="spd-who"><span>처리한 사람</span>${P.map(x => `<i style="--pc:${spPColor(x)}">${esc(x)}</i>`).join('')}</p>` : ''; })()}
-   <div class="spd-g">
-    <section class="spd-c"><h3>수업</h3>
-     <div class="spd-when"><b class="num">${spMD(c.start)} – ${spMD(c.end)}</b><span>${c.ses}차시 · ${ses.length}회</span></div>
-     <ul class="spd-ses">${ses.map(o => `<li><b class="num">${+o.date.slice(5, 7)}/${+o.date.slice(8, 10)}</b><span class="num">${esc(o.t || '시간 협의')}</span></li>`).join('')}</ul>
-     <div class="spd-n"><span><b class="num">${c.n}</b>교육 인원</span><span><b class="num">${c.tn}</b>대상 인원</span><span class="${out ? 'w' : ''}"><b class="num">${out}</b>목표 외</span></div>
-     <dl class="spd-dl"><div><dt>진행 장소</dt><dd>${esc(c.place || '-')}</dd></div><div><dt>기기 대여</dt><dd>${esc(c.dev || '-')}</dd></div></dl>
-     <div class="spd-ppl">${person('주강사', c.main)}${person('보조강사', c.asst)}</div>
-     <label class="spd-sw"><input type="checkbox" id="spMeal" ${c.meal ? 'checked' : ''}><span><b>도시락 · 햄버거</b><small>준비하는 학교로 표시</small></span></label></section>
-    <section class="spd-c"><h3>교구 <small>인원 ${c.n}명 기준 자동</small></h3>
-     ${K.length ? `<ul class="spd-kit">${K.map(k => `<li><span>${esc(k.n)}</span><b class="num">${k.q}</b><small class="${k.back ? 'bk' : ''}">${k.back ? '반납' : '소모'}</small></li>`).join('')}</ul>
-      <div class="spd-kd"><span><small>배송 ${st.kout ? '완료' : '예정'}</small><b class="num">${spMD(st.kout || SP.sendDue(c)) || '미정'}</b>${c.kit?.vendor ? '<em>업체 배송</em>' : ''}</span><span><small>반납 ${st.kin ? '완료' : '예정'}</small><b class="num">${spMD(st.kin || SP.backDue(c)) || '미정'}</b>${K.some(k => !k.back) ? '<em>소모품은 반납 때 정리</em>' : ''}</span></div>`
-      : `<p class="spd-none">${esc(p.n)}는 보내는 교구가 없어요</p>`}</section>
-    <section class="spd-c"><h3>비용 <small>자동 계산</small></h3>
-     <ul class="spd-fee"><li><span>주강사 강사료</span><b class="num">${n(f.main)}</b></li><li><span>보조강사 강사료</span><b class="num">${f.asst ? n(f.asst) : '-'}</b></li><li><span>간식비<small>${c.n + 1}명 × 8,000원</small></span><b class="num">${n(f.snack)}</b></li></ul>
-     <div class="spd-tot"><span>합계</span><b class="num">${n(f.main + f.asst + f.snack)}<small>원</small></b></div></section>
-   </div>${spDocBlock(c)}</section>`;
+/* 펼친 줄: 진행 단계(체크 + 처리한 사람) → 강사 · 일정 · 수업 정보 · 교구 · 비용을 가로로 → 「서류 목록 보기」를 누르면 서류 목록 */
+function spRowDetail(c) {
+  const p = spProg(c), S = SP.steps(c), st = c.st || {}, by = c.stBy || {}, x = SP.next(c), K = SP.kitsOf(c), f = SP.fee(c), ses = spSessions(c), out = Math.max(0, c.n - c.tn), kw = c.org === SP_KW;
+  const D = { pre: spDocState(c, 'pre'), post: spDocState(c, 'post') }, hasDoc = D.pre.need + D.post.need > 0, dOpen = hasDoc && SP_O.dl === c.id;
+  const row = (l, v, cls = '') => `<div${cls ? ` class="${cls}"` : ''}><dt>${l}</dt><dd>${v}</dd></div>`;
+  const step = ([k, l]) => { const on = !!st[k], kit = SP.KIT_STEP[k], d = D[k], who = on ? by[k] || '' : '';   /* 순서 없이 아무 단계나 처리(맡은 사람이 먼저 끝내면 먼저 완료) */
+    const sub = on ? spMD(st[k]) : kw ? '미처리' : kit ? '교구 관리에서' : d?.need ? `서류 ${d.got}/${d.need}` : '누르면 완료';
+    return `<li><button type="button" class="spt-s ${on ? 'on' : x && x[0] === k ? 'nx' : ''} ${kit && !on ? 'kit' : ''}" style="--pc:${spByColor(who)}" data-sk="${k}" aria-pressed="${on}" aria-label="${l} ${on ? `${spKD(st[k])}${who ? ` ${esc(who)}` : ''} 완료, 두 번 누르면 되돌리기` : kit ? '교구 관리에서 처리' : '누르면 완료'}"><i aria-hidden="true">${on ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}</i><b>${l}</b>${who ? `<em>${esc(who)}</em>` : ''}<small class="num">${sub}</small></button></li>`; };
+  const person = (r, v) => { const left = w => (D[w].P.find(y => y.r === r)?.rows || []).filter(y => !y.at).length, a = left('pre'), b = left('post');
+    return `<div class="spt-p"><span>${r}</span><b class="${v?.n ? '' : 'none'}">${v?.n ? esc(v.n) : r === '주강사' ? '배정 전' : '없음'}</b>${v?.n && v.t ? `<span>${esc(v.t)}</span>` : ''}${v?.n ? `<small class="${a + b ? 'w' : ''}">${a + b ? `미제출 서류 ${[a ? `사전 ${a}개` : '', b ? `사후 ${b}개` : ''].filter(Boolean).join(', ')}` : '서류 모두 제출'}</small>` : ''}</div>`; };
+  const ship = (d, plan) => d ? `${spKD(d)} 완료` : plan ? `${spKD(plan)} 예정` : '미정';
+  return `<div class="spt-top"><ol class="spt-steps" style="--n:${S.length}">${S.map(step).join('')}</ol>
+    ${kw ? `<a class="btn" href="${esc(SP_SHEET_URL)}" target="_blank" rel="noopener">시트에서 고치기 ↗</a>` : '<button type="button" class="btn" id="spDE">수업 고치기</button>'}</div>
+   <div class="spt-g">
+    <section><h3>강사</h3>${person('주강사', c.main)}${person('보조강사', c.asst)}${hasDoc ? `<button type="button" class="btn" id="spDL" aria-expanded="${dOpen}">${dOpen ? '서류 목록 접기' : '서류 목록 보기'}</button>` : ''}</section>
+    <section><h3>일정</h3><dl>${ses.map(o => row(`${spKD(o.date)} ${'일월화수목금토'[new Date(o.date + 'T00:00:00').getDay()]}`, `<span class="num">${esc((o.t || '시간 협의').replace('–', '~'))}</span>`)).join('')}${row('차시', `${c.ses}차시, ${ses.length}회`)}</dl></section>
+    <section><h3>수업 정보</h3><dl>${row('프로그램', esc(p.full || p.n))}${c.topic ? row('주제', esc(c.topic)) : ''}${p.tgt ? row('대상', esc(p.tgt.replace(/_/g, ' '))) : ''}${row('인원', `${c.n}명${out ? `, 목표 외 ${out}명` : ''}`)}${row('지역', esc([c.reg === SP_OTHER ? (c.sido || c.reg) : c.reg, c.area, c.sgg && c.sgg !== c.area && !c.sgg.startsWith(c.area) ? c.sgg : ''].filter((v, i, A) => v && A.indexOf(v) === i).join(' ')))}${row('장소', esc(c.place || '미정'))}${row('기기 대여', esc(c.dev || '없음'))}</dl>
+     <label class="spt-m"><span>도시락, 햄버거 준비</span><input type="checkbox" id="spMeal" ${c.meal ? 'checked' : ''}></label></section>
+    <section><h3>교구</h3>${K.length ? `<dl>${K.map(k => row(esc(k.n), `<span class="num">${k.q}</span>개 ${k.back ? '반납' : '소모'}`)).join('')}${row('배송', ship(st.kout, SP.sendDue(c)) + (c.kit?.vendor ? ', 업체 배송' : ''))}${row('반납', ship(st.kin, SP.backDue(c)))}</dl>` : `<p>${esc(p.n)}는 보내는 교구가 없어요</p>`}</section>
+    <section><h3>비용</h3><dl>${row('주강사 강사료', `<span class="num">${n(f.main)}</span>`)}${row('보조강사 강사료', f.asst ? `<span class="num">${n(f.asst)}</span>` : '없음')}${row(`간식비 <small>${c.n + 1}명</small>`, `<span class="num">${n(f.snack)}</span>`)}${row('합계', `<span class="num">${n(f.main + f.asst + f.snack)}</span>원`, 'sum')}</dl></section>
+   </div>${dOpen ? spDocCols(c) : ''}`;
 }
-function spDetailBind(box, c) {
+function spDetailBind(box, c, repaint) {
+  /* 서류 목록 펴고 접기: 이 줄만 다시 그림 */
+  const dl = $('#spDL', box); if (dl) dl.onclick = () => { SP_O.dl = SP_O.dl === c.id ? '' : c.id; repaint(); $('#spDL')?.focus({ preventScroll: true }); };
   /* 서류 직접 체크: 안 낸 서류 → 오늘 날짜로 받음(직접), 낸 서류 → 한 번 더 눌러야 안 냄으로 */
   $$('[data-dk]', box).forEach(b => b.onclick = () => { const w = b.dataset.dk, nm = b.dataset.dp, d = b.dataset.dd, key = `${w}|${nm}|${d}`, at = c.docs?.[w]?.[nm]?.[d];
     const again = () => { const sel = `[data-dk="${w}"][data-dp="${CSS.escape(nm)}"][data-dd="${CSS.escape(d)}"]`; $(sel)?.focus({ preventScroll: true }); };
@@ -1238,17 +1334,17 @@ function spDetailBind(box, c) {
       save(); refresh(); again(); toastUndo(`${nm} · ${d} 받음으로 표시했어요${fin ? ` · ${w === 'pre' ? '사전' : '사후'} 서류 단계 완료` : ''}`, () => { delete c.docs[w][nm][d]; delete c.docM[key]; if (fin) delete c.st[w]; save(); refresh(); }); }, 250); });
   if (c.org === SP_KW) {   /* 강원대학교(컨소시엄) 수업은 보기 전용: 단계 · 서류 · 도시락 단추를 잠금 */
     $$('[data-sk],[data-dk],#spMeal', box).forEach(b => { b.disabled = true; b.title = '강원대학교 데이터는 보기 전용이에요'; });
-    $('#spDX', box).onclick = () => { const id = SP_O.open; SP_O.open = ''; refresh(); $(`.spc[data-id="${id}"]`)?.focus(); }; return; }
+    return; }
   $('#spDE', box).onclick = () => spClsDlg(c);
-  $('#spDX', box).onclick = () => { const id = SP_O.open; SP_O.open = ''; refresh(); $(`.spc[data-id="${id}"]`)?.focus(); };
   /* 단계 단추: 안 한 단계 → 오늘 날짜로 처리(저장 중 표시 + 되돌리기 알림), 끝난 단계 → 한 번 더 눌러야 되돌림, 교구 단계 → 교구 관리로 */
   $$('[data-sk]', box).forEach(b => { let armed = false; b.onclick = () => {
     const k = b.dataset.sk, done = !!c.st?.[k], sub = b.querySelector('small');
     if (!done && SP.KIT_STEP[k]) return spToKit(c);
-    if (!done) { b.disabled = true; sub.textContent = '저장 중…'; return spMark(c, k, null); }
+    SP_O.fk = '';
+    if (!done) { b.disabled = true; sub.textContent = '저장 중…'; SP_O.fk = `[data-sk="${k}"]`; return spMark(c, k, null); }
     if (!armed) { armed = true; b.classList.add('arm'); sub.textContent = '한 번 더 누르면 되돌려요'; setTimeout(() => { if (document.contains(b) && armed) { armed = false; b.classList.remove('arm'); sub.textContent = spMD(c.st[k]); } }, 2600); return; }
-    b.disabled = true; sub.textContent = '저장 중…'; setTimeout(() => { delete c.st[k]; spSetBy(c, k, ''); save(`${SP.SL[k]} 처리를 되돌렸어요`); refresh(); }, 320); }; });
-  $('#spMeal', box).onchange = e => { c.meal = e.target.checked; save(c.meal ? '도시락 준비 학교로 표시했어요' : '도시락 표시를 뺐어요'); refresh(); };
+    b.disabled = true; sub.textContent = '저장 중…'; SP_O.fk = `[data-sk="${k}"]`; setTimeout(() => { delete c.st[k]; spSetBy(c, k, ''); save(`${SP.SL[k]} 처리를 되돌렸어요`); refresh(); }, 320); }; });
+  $('#spMeal', box).onchange = e => { SP_O.fk = '#spMeal'; c.meal = e.target.checked; save(c.meal ? '도시락 준비 학교로 표시했어요' : '도시락 표시를 뺐어요'); refresh(); };
 }
 
 /* ───────── 교구 관리 ─────────
